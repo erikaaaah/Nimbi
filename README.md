@@ -23,8 +23,7 @@ We build first for the **Blank-page parent**: someone whose kid asked for a cost
 
 - **Main always runs.** Anything on `main` builds and opens. If it's broken, fixing it comes before anything else.
 - **One branch per feature.** Branch off `main`, name it for the work: `feature/try-on`, `fix/menu-close`, `chore/supabase-setup`.
-- **Every merge goes through a pull request.** Nobody pushes straight to `main`.
-- **Erika reviews Madison's pull requests before they merge.** Erika reads it, runs it, and approves or asks for changes. Erika's own pull requests don't need a review; she merges them when they're ready. GitHub requests Erika's review automatically (see `.github/CODEOWNERS`).
+- **Merge through a pull request.** Push your branch, open a pull request, and merge it yourself when it's ready. No review needed. The pull request keeps a record of what changed and why, and gives the other person a place to see it.
 
 A typical loop:
 
@@ -36,7 +35,7 @@ git push -u origin feature/your-thing
 gh pr create
 ```
 
-Fill in the pull request template (what changed, why, screenshots). Madison: wait for Erika's approval, then merge. Erika: merge when it's ready.
+Fill in the pull request template (what changed, why, screenshots), then merge it.
 
 ## Running it
 
