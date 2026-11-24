@@ -10,7 +10,7 @@ export default function WelcomeScreen() {
   return (
     <Screen>
       <Placeholder caption="Hero photo · one finished costume on a real person" height={320} />
-      <Title>Design a costume that fits, from things you can find.</Title>
+      <Title>cats</Title>
       <Button label="Start designing" onPress={() => router.push('/studio')} />
       <Button label="Watch how it works · 90 sec" variant="secondary" />
 
