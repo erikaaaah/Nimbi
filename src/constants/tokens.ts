@@ -218,6 +218,9 @@ export const shadow = {
   buttonInner: '#400F0073',
   /** Soft drop under floating buttons. */
   button: '#1A140F38',
+  /** Photo scrim, top (color/shade-0) to bottom (color/shade-60), so white labels read on any photo. */
+  scrimTop: '#00000000',
+  scrimBottom: '#00000099',
 } as const;
 
 /** Smallest tap target on any control. */

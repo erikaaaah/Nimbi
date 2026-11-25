@@ -7,8 +7,10 @@ import {
   View,
   type ImageSourcePropType,
   type StyleProp,
+  type TextInputProps,
   type ViewStyle,
 } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { borderWidth, elevation, hitTarget, radius, shadow, space, type } from '@/constants/tokens';
 
@@ -86,7 +88,7 @@ export function Button({
       <Pressable
         accessibilityRole={variant === 'link' ? 'link' : 'button'}
         accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityState={{ disabled: !!disabled }}
+        aria-disabled={!!disabled}
         disabled={disabled}
         focusable={!disabled}
         onPress={onPress}
@@ -119,7 +121,7 @@ export function BackButton({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityState={{ disabled: !!disabled }}
+        aria-disabled={!!disabled}
         disabled={disabled}
         onPress={onPress}
         {...handlers}
@@ -165,7 +167,7 @@ export function Chip({
     <FocusRing on={focused && !disabled} radius={radius.pill} style={styles.inline}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ selected: !!selected, disabled: !!disabled }}
+        aria-selected={!!selected} aria-disabled={!!disabled}
         disabled={disabled}
         onPress={onPress}
         {...handlers}
@@ -294,7 +296,7 @@ export function OptionCard({
       <Pressable
         accessibilityRole="radio"
         accessibilityLabel={description ? `${title}. ${description}` : title}
-        accessibilityState={{ checked: !!selected, disabled: !!disabled }}
+        aria-checked={!!selected} aria-disabled={!!disabled}
         disabled={disabled}
         onPress={onPress}
         {...handlers}
@@ -364,7 +366,7 @@ export function PhotoOption({
       <Pressable
         accessibilityRole="radio"
         accessibilityLabel={label}
-        accessibilityState={{ checked: !!selected, disabled: !!disabled }}
+        aria-checked={!!selected} aria-disabled={!!disabled}
         disabled={disabled}
         onPress={onPress}
         {...handlers}
@@ -402,36 +404,57 @@ export function PhotoTile({
   disabled,
   onPress,
   previewState,
+  fill,
 }: {
   label: string;
   source?: ImageSourcePropType;
   selected?: boolean;
   disabled?: boolean;
   onPress?: () => void;
+  /** Stretch to the width of its column (onboarding grids) instead of the fixed 168. */
+  fill?: boolean;
 } & Preview) {
   const { c } = useTheme();
   const { handlers, focused } = useInteraction(previewState);
   const stitch = selected ? c.selected : c.onAccent;
   return (
-    <FocusRing on={focused && !disabled} radius={radius.medium} style={styles.inline}>
+    <FocusRing on={focused && !disabled} radius={radius.medium} style={fill ? styles.tileFill : styles.inline}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={label}
-        accessibilityState={{ checked: !!selected, disabled: !!disabled }}
+        aria-checked={!!selected} aria-disabled={!!disabled}
         disabled={disabled}
         onPress={onPress}
         {...handlers}
         style={[
           styles.tile,
-          { backgroundColor: c.subtle, borderColor: selected ? c.selected : c.border, opacity: disabled ? 0.4 : 1 },
+          fill && styles.tileWide,
+          // The outline is always Violet (Figma O3 and the state matrix); selection shows in the stitches and name.
+          { backgroundColor: c.subtle, borderColor: disabled ? c.border : c.selected, opacity: disabled ? 0.4 : 1 },
         ]}>
-        {source ? <Image source={source} style={StyleSheet.absoluteFill} /> : null}
+        {source ? <Image source={source} style={styles.tilePhoto} resizeMode="cover" /> : null}
+        <Scrim />
         <View style={[styles.tileStitch, { borderColor: stitch }]} />
         <Txt variant="bodyStrong" style={{ color: selected ? c.accent : c.onAccent }}>
           {label}
         </Txt>
       </Pressable>
     </FocusRing>
+  );
+}
+
+/** Bottom-heavy dark gradient over a photo so a white label always reads (Figma shade-0 → shade-60). */
+function Scrim() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 1 1">
+      <Defs>
+        <LinearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0.35" stopColor={shadow.scrimTop.slice(0, 7)} stopOpacity={0} />
+          <Stop offset="1" stopColor={shadow.scrimBottom.slice(0, 7)} stopOpacity={0.6} />
+        </LinearGradient>
+      </Defs>
+      <Rect x="0" y="0" width="1" height="1" fill="url(#scrim)" />
+    </Svg>
   );
 }
 
@@ -451,6 +474,7 @@ export function Input({
   disabled,
   multiline,
   previewState,
+  inputProps,
 }: {
   label: string;
   value?: string;
@@ -461,6 +485,8 @@ export function Input({
   error?: string;
   disabled?: boolean;
   multiline?: boolean;
+  /** Keyboard, autofill and secure-entry settings passed straight to the TextInput. */
+  inputProps?: Omit<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'editable' | 'multiline' | 'style'>;
 } & Preview) {
   const { c } = useTheme();
   const [focusedReal, setFocused] = useState(false);
@@ -490,6 +516,7 @@ export function Input({
         // Hover is a web-only nicety; the field itself still takes the tap.
         {...({ onMouseEnter: () => setHovered(true), onMouseLeave: () => setHovered(false) } as object)}>
         <TextInput
+          {...inputProps}
           accessibilityLabel={label}
           accessibilityHint={message}
           editable={!disabled}
@@ -546,7 +573,7 @@ export function Switch({
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value, disabled: !!disabled }}
+      aria-checked={value} aria-disabled={!!disabled}
       disabled={disabled}
       onPress={() => onValueChange?.(!value)}
       {...handlers}
@@ -608,6 +635,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
+  tileFill: { flex: 1 },
+  tilePhoto: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  tileWide: { width: '100%' },
   tileStitch: {
     position: 'absolute',
     top: 4,

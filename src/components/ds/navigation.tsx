@@ -42,7 +42,7 @@ export function TabItem({
       <Pressable
         accessibilityRole="tab"
         accessibilityLabel={label}
-        accessibilityState={{ selected: !!selected }}
+        aria-selected={!!selected}
         onPress={onPress}
         {...handlers}
         style={[styles.tab, pressed && { backgroundColor: c.subtle }]}>
@@ -144,7 +144,7 @@ export function MenuRow({
     <FocusRing on={focused && !disabled} radius={0}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: !!disabled }}
+        aria-disabled={!!disabled}
         disabled={disabled}
         onPress={onPress}
         {...handlers}
