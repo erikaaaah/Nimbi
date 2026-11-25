@@ -33,6 +33,7 @@ Run typecheck and lint before every commit.
 - `src/constants/theme.ts`: the greyscale wireframe tokens the screens use today.
 - `src/constants/tokens.ts`: the Week 8 Carnival design system (colors light and dark, type, spacing, radius). It is the source of truth for the real look; screens move onto it from `theme.ts`.
 - `src/data/mock.ts`: placeholder content until Supabase is wired up.
+- `src/lib/supabase.ts`: the one Supabase client (project "Nimbi"). Import `supabase` from `@/lib/supabase`; never create a second client. Its URL and publishable key come from `.env` (copy `.env.example`), which is never committed. Only the publishable key goes in the app, never a secret or service_role key. Every table gets Row Level Security.
 
 ## Conventions
 

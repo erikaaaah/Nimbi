@@ -43,6 +43,7 @@ You need [Node.js](https://nodejs.org) (LTS). Then:
 
 ```bash
 npm install
+cp .env.example .env   # then paste the publishable key from Supabase (project "Nimbi" → Project Settings → API Keys)
 npm run web       # opens in the browser
 npm start         # scan the QR code with Expo Go on your phone
 ```
@@ -61,6 +62,7 @@ src/app/          screens (Expo Router: the file path is the URL)
 src/components/   shared UI: buttons, cards, top bar, the fairy
 src/constants/    design tokens: colors, spacing, type
 src/data/         placeholder content until Supabase is wired up
+src/lib/          the Supabase client
 ```
 
 Designs live in Figma: *Team 9 · Erika Hallquist · Madison Jakub*, Week 6 · Wireframes + styles.
