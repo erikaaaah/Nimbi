@@ -31,7 +31,8 @@ Run typecheck and lint before every commit.
 - `src/app/`: screens only (Expo Router; the file path is the URL). `design/` holds the Design it flow.
 - `src/components/`: shared UI (`ui.tsx`, `top-bar.tsx`, `fairy.tsx`).
 - `src/constants/theme.ts`: the greyscale wireframe tokens the screens use today.
-- `src/constants/tokens.ts`: the Week 8 Carnival design system (colors light and dark, type, spacing, radius). It is the source of truth for the real look; screens move onto it from `theme.ts`.
+- `src/constants/tokens.ts`: the Carnival design system (colors light and dark, type, spacing, radius, borders), named after the Figma variables in "Foundations · Hallola". It is the source of truth for the real look; screens move onto it from `theme.ts`.
+- `src/components/ds/`: the Carnival components, built from the Figma state matrix ("State matrix · 02 · Components and states"). Colors come from `useTheme()` so every component follows light and dark. `artwork.ts` is generated from Figma SVG exports (fit figures, tab icons); change the drawing in Figma and re-export rather than editing paths. `/design-system` shows every token and every component in every state.
 - `src/data/mock.ts`: placeholder content until Supabase is wired up.
 
 ## Conventions
