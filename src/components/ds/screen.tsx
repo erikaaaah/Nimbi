@@ -16,9 +16,12 @@ const MAX_WIDTH = 480;
 export function DsScreen({
   topBar,
   background,
+  barTone = 'background',
   children,
 }: {
   topBar?: ReactNode;
+  /** Fill behind the top bar; match it to the TopBar's tone. */
+  barTone?: 'background' | 'subtle';
   background?: ReactNode;
   children: ReactNode;
 }) {
@@ -27,7 +30,7 @@ export function DsScreen({
     <SafeAreaView style={[styles.fill, { backgroundColor: c.background }]} edges={['top', 'left', 'right', 'bottom']}>
       {background}
       {topBar ? (
-        <View style={{ backgroundColor: c.background }}>
+        <View style={{ backgroundColor: c[barTone] }}>
           <View style={styles.bar}>{topBar}</View>
         </View>
       ) : null}

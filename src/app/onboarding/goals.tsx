@@ -20,7 +20,6 @@ export default function GoalsScreen() {
       title="What would you like to do?"
       help="Pick any. Most people do a bit of everything, and you can change this anytime."
       next={next}
-      canNext={picked.length > 0}
       skip={next}>
       <OptionList options={GOALS} value={picked} onChange={setPicked} multi />
     </OnboardingStep>

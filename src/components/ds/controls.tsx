@@ -257,7 +257,7 @@ export function Check({
 /* ------------------------------------------------------------ Option card */
 
 /**
- * One choice in a question (onboarding, + Post). Selected = 2 px Violet outline, the sewn
+ * One choice in a question (onboarding, + Post). Selected = 2 px Graphite outline, the sewn
  * button and words in Orange Pressed. Error = 2 px Alert outline when a required question
  * has no answer.
  */
@@ -290,7 +290,8 @@ export function OptionCard({
     fill = c.background;
     words = sub = c.inkDisabled;
   } else if (selected) {
-    border = c.selected;
+    // Week 8: selected options are outlined in Graphite (Figma O5bs), not Violet.
+    border = c.ink;
     bw = borderWidth.strong;
     words = sub = c.accentPressed;
   } else if (error) {
@@ -362,7 +363,8 @@ export function PhotoOption({
     fill = c.background;
     text = c.inkDisabled;
   } else if (selected) {
-    border = c.selected;
+    // Week 8: selected options are outlined in Graphite (Figma O5bs), not Violet.
+    border = c.ink;
     bw = borderWidth.strong;
     text = c.accentPressed;
   } else if (state === 'pressed') {
@@ -486,8 +488,11 @@ export function Input({
   multiline,
   previewState,
   inputProps,
+  hideLabel,
 }: {
   label: string;
+  /** Keep the label for screen readers only, when the placeholder already says it (a search field). */
+  hideLabel?: boolean;
   value?: string;
   onChangeText?: (text: string) => void;
   placeholder?: string;
@@ -520,9 +525,11 @@ export function Input({
 
   return (
     <View style={styles.field}>
-      <Txt variant="label" color={disabled ? 'inkDisabled' : 'ink'} style={styles.fieldLabel}>
-        {label}
-      </Txt>
+      {hideLabel ? null : (
+        <Txt variant="label" color={disabled ? 'inkDisabled' : 'ink'} style={styles.fieldLabel}>
+          {label}
+        </Txt>
+      )}
       <View
         // Hover is a web-only nicety; the field itself still takes the tap.
         {...({ onMouseEnter: () => setHovered(true), onMouseLeave: () => setHovered(false) } as object)}>
