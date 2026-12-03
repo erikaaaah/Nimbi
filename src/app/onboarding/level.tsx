@@ -20,7 +20,6 @@ export default function LevelScreen() {
       title="How much have you made?"
       help="Pick the one that fits best. You can change it anytime."
       next={next}
-      canNext={picked.length > 0}
       skip={next}>
       <OptionList options={LEVELS} value={picked} onChange={setPicked} />
     </OnboardingStep>

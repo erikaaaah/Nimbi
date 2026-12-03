@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { CraftPicker, OnboardingStep } from '@/components/app/onboarding';
 
-/** O5b · What can you make? Craft tiles, plus anything typed. */
+/** O5b · What can you make? Craft tiles; Needlework opens its skills (O5bs). Plus anything typed. */
 export default function SkillsScreen() {
   const [picked, setPicked] = useState<string[]>([]);
   const next = () => router.push('/onboarding/learn');
@@ -14,7 +14,7 @@ export default function SkillsScreen() {
       help="Tap a craft to choose your skills. Anything we don't list, just type it."
       next={next}
       skip={next}>
-      <CraftPicker value={picked} onChange={setPicked} />
+      <CraftPicker value={picked} onChange={setPicked} skillSheets />
     </OnboardingStep>
   );
 }

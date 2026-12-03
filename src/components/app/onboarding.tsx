@@ -1,17 +1,21 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { WorkroomPattern } from '@/components/ds/brand';
-import { Button, Input, OptionCard, PhotoTile } from '@/components/ds/controls';
+import { GraphPaper } from '@/components/ds/brand';
+import { Button, Input, OptionCard } from '@/components/ds/controls';
 import { TopBar } from '@/components/ds/navigation';
 import { DsScreen } from '@/components/ds/screen';
-import { Txt } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
+import { FocusRing, Txt, useInteraction, useTheme } from '@/components/ds/theme';
+import { borderWidth, radius, screenMargin, shadow, space } from '@/constants/tokens';
 
 import { TextLink, toggle } from './blocks';
+import { Sheet } from './sheet';
 
-/** One onboarding question: "2 of 7", a heading, a line of help, the answers, Next and Skip. */
+/**
+ * One onboarding question (Figma O3–O5c): "2 of 7", then a Linen header band with the
+ * question and a line of help, then the answers on graph paper, Next and Skip.
+ */
 export function OnboardingStep({
   step,
   title,
@@ -31,9 +35,13 @@ export function OnboardingStep({
   skip?: () => void;
   nextLabel?: string;
 }) {
+  const { c } = useTheme();
   return (
-    <DsScreen background={<WorkroomPattern />} topBar={<TopBar title={step ?? ''} onBack={() => router.back()} />}>
-      <View style={styles.head}>
+    <DsScreen
+      background={<GraphPaper />}
+      barTone="subtle"
+      topBar={<TopBar title={step ?? ''} tone="subtle" onBack={() => router.back()} />}>
+      <View style={[styles.band, { backgroundColor: c.subtle }]}>
         <Txt variant="heading" accessibilityRole="header">
           {title}
         </Txt>
@@ -41,7 +49,7 @@ export function OnboardingStep({
       </View>
       {children}
       <Button label={nextLabel} block disabled={!canNext} onPress={next} />
-      {skip ? <TextLink center label="Skip" tone="ink" onPress={skip} /> : null}
+      {skip ? <TextLink center label="Skip" onPress={skip} /> : null}
     </DsScreen>
   );
 }
@@ -53,7 +61,7 @@ export function OptionList({
   onChange,
   multi,
 }: {
-  options: { title: string; body: string }[];
+  options: { title: string; body?: string }[];
   value: string[];
   onChange: (v: string[]) => void;
   multi?: boolean;
@@ -73,50 +81,202 @@ export function OptionList({
   );
 }
 
-const CRAFTS = ['Sewing', 'Foam and armor', 'Props', 'Wigs', 'Clay and sculpting', 'Painting', 'Lights and LEDs', 'Leatherwork'];
+export type Tile = { title: string; body: string };
 
-/** O5b and O5c: craft photo tiles, plus "search, or type your own" for anything not listed. */
-export function CraftPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+/**
+ * A stitched card: white, with a dashed Violet seam just inside the edge. Picked = Graphite
+ * with light words (Figma O5bd). Used for styles (O3) and crafts (O5b, O5c).
+ */
+export function StitchedTile({ title, body, selected, onPress }: Tile & { selected: boolean; onPress: () => void }) {
+  const { c } = useTheme();
+  const { handlers, focused } = useInteraction();
+  return (
+    <FocusRing on={focused} radius={radius.small} style={styles.flex}>
+      <Pressable
+        accessibilityRole="checkbox"
+        aria-checked={selected}
+        accessibilityLabel={`${title}. ${body}`}
+        onPress={onPress}
+        {...handlers}
+        style={[
+          styles.tile,
+          { backgroundColor: selected ? c.ink : c.surface, borderColor: selected ? c.ink : c.border },
+        ]}>
+        <View style={[styles.seam, { borderColor: c.selected }]}>
+          <Txt variant="bodyStrong" color={selected ? 'onInk' : 'ink'}>
+            {title}
+          </Txt>
+          <Txt variant="caption" color={selected ? 'onInk' : 'inkMuted'}>
+            {body}
+          </Txt>
+        </View>
+      </Pressable>
+    </FocusRing>
+  );
+}
+
+/** Stitched tiles two to a row. */
+export function TileGrid({
+  tiles,
+  isSelected,
+  onPress,
+}: {
+  tiles: Tile[];
+  isSelected: (title: string) => boolean;
+  onPress: (title: string) => void;
+}) {
+  const rows: Tile[][] = [];
+  for (let i = 0; i < tiles.length; i += 2) rows.push(tiles.slice(i, i + 2));
+  return (
+    <View style={styles.grid} accessibilityRole="list">
+      {rows.map((row) => (
+        <View key={row[0].title} style={styles.row}>
+          {row.map((t) => (
+            <StitchedTile key={t.title} {...t} selected={isSelected(t.title)} onPress={() => onPress(t.title)} />
+          ))}
+          {row.length === 1 ? <View style={styles.flex} /> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export const CRAFTS: Tile[] = [
+  { title: 'Needlework', body: 'Sewing, embroidery, knitting and crochet' },
+  { title: 'Foam and armor', body: 'EVA foam and Worbla' },
+  { title: 'Props', body: 'Weapons, wands and 3D prints' },
+  { title: 'Wigs', body: 'Styling, cutting and coloring' },
+  { title: 'Clay and sculpting', body: 'Horns, ears and small details' },
+  { title: 'Painting', body: 'Brush, airbrush and weathering' },
+  { title: 'Lights and LEDs', body: 'Wiring and light-up pieces' },
+  { title: 'Leatherwork', body: 'Belts, straps and tooling' },
+];
+
+/** The skills behind a craft (O5bs). Only Needlework has its sheet in Figma so far. */
+const CRAFT_SKILLS: Record<string, string[]> = {
+  Needlework: ['Machine sewing', 'Hand sewing', 'Pattern drafting', 'Alterations', 'Embroidery', 'Knitting and crochet'],
+};
+
+/** "Machine sewing", "Hand sewing", "Alterations" → "Machine, hand and alterations" (Figma O5bd). */
+function summarize(skills: string[]) {
+  const words = skills.map((s, i) => {
+    const w = s.replace(/ sewing$/, '');
+    return i === 0 ? w : w.charAt(0).toLowerCase() + w.slice(1);
+  });
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0];
+}
+
+/**
+ * O5b and O5c: stitched craft tiles, plus "search, or type your own" for anything not listed.
+ * With `skillSheets`, a craft that has skills opens a sheet to pick them (O5bs); the rest toggle.
+ * `value` holds craft names, skill names and anything typed.
+ */
+export function CraftPicker({
+  value,
+  onChange,
+  skillSheets,
+}: {
+  value: string[];
+  onChange: (v: string[]) => void;
+  skillSheets?: boolean;
+}) {
   const [text, setText] = useState('');
-  const extra = value.filter((v) => !CRAFTS.includes(v));
-  const all = [...CRAFTS, ...extra];
-  const shown = text.trim() ? all.filter((c) => c.toLowerCase().includes(text.trim().toLowerCase())) : all;
-  const rows = [];
-  for (let i = 0; i < shown.length; i += 2) rows.push(shown.slice(i, i + 2));
+  const [open, setOpen] = useState<string | null>(null);
+  const known = CRAFTS.map((t) => t.title);
+  const allSkills = Object.values(CRAFT_SKILLS).flat();
+  const typed = value.filter((v) => !known.includes(v) && !allSkills.includes(v));
+  const tiles = [...CRAFTS, ...typed.map((t) => ({ title: t, body: 'Added by you' }))];
+  const query = text.trim().toLowerCase();
+  const shown = query ? tiles.filter((t) => `${t.title} ${t.body}`.toLowerCase().includes(query)) : tiles;
+
+  const skillsOf = (craft: string) => (CRAFT_SKILLS[craft] ?? []).filter((s) => value.includes(s));
+  const withSummary = shown.map((t) => {
+    const picked = skillSheets ? skillsOf(t.title) : [];
+    return picked.length ? { ...t, body: summarize(picked) } : t;
+  });
+
+  const press = (craft: string) => {
+    if (skillSheets && CRAFT_SKILLS[craft]) setOpen(craft);
+    else onChange(toggle(value, craft));
+  };
+
+  const sheetSkills = open ? CRAFT_SKILLS[open] : [];
+  const setSheetSkills = (picked: string[]) => {
+    if (!open) return;
+    const others = value.filter((v) => !sheetSkills.includes(v) && v !== open);
+    onChange(picked.length ? [...others, open, ...picked] : others);
+  };
+
   return (
     <>
-      <View style={styles.grid}>
-        {rows.map((row) => (
-          <View key={row[0]} style={styles.row}>
-            {row.map((c) => (
-              <PhotoTile key={c} label={c} selected={value.includes(c)} onPress={() => onChange(toggle(value, c))} fill />
-            ))}
-            {row.length === 1 ? <View style={styles.flex} /> : null}
-          </View>
-        ))}
-      </View>
+      <TileGrid tiles={withSummary} isSelected={(t) => value.includes(t)} onPress={press} />
       <Input
         label="Search, or type your own"
-        placeholder="⌕ Search, or type your own"
+        hideLabel
+        placeholder="⌕  Search, or type your own"
         value={text}
         onChangeText={setText}
         inputProps={{
           returnKeyType: 'done',
           onSubmitEditing: () => {
             const t = text.trim();
-            if (t && !all.some((c) => c.toLowerCase() === t.toLowerCase())) onChange([...value, t]);
+            if (t && !tiles.some((c) => c.title.toLowerCase() === t.toLowerCase())) onChange([...value, t]);
             setText('');
           },
         }}
       />
+      <Sheet
+        visible={open !== null}
+        onClose={() => setOpen(null)}
+        footer={
+          <View style={styles.flex}>
+            <Button label="Done" block onPress={() => setOpen(null)} />
+          </View>
+        }>
+        {/* Figma O5bs uses the full heading size here, so the title is drawn in the body. */}
+        <Txt variant="heading" accessibilityRole="header">
+          {open ? `Which ${open.toLowerCase()} skills?` : ''}
+        </Txt>
+        <Txt color="inkMuted">Pick any. They show on your profile, and you can change them anytime.</Txt>
+        <OptionList
+          options={sheetSkills.map((title) => ({ title }))}
+          value={value.filter((v) => sheetSkills.includes(v))}
+          onChange={setSheetSkills}
+          multi
+        />
+      </Sheet>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  head: { gap: space[8] },
+  // Full-bleed Linen band under the top bar: undo the column's margin and top padding.
+  band: {
+    gap: space[8],
+    marginHorizontal: -screenMargin,
+    marginTop: -space[16],
+    paddingHorizontal: screenMargin,
+    paddingTop: space[24],
+    paddingBottom: space[16],
+  },
   list: { gap: space[12] },
   grid: { gap: space[12] },
   row: { flexDirection: 'row', gap: space[12] },
+  tile: {
+    flex: 1,
+    borderRadius: radius.small,
+    borderWidth: borderWidth.default,
+    padding: space[4],
+    boxShadow: `0 1px 3px ${shadow.button}`,
+  },
+  seam: {
+    flex: 1,
+    gap: space[4],
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderRadius: radius.small - 2,
+    paddingHorizontal: space[12],
+    paddingVertical: space[12],
+  },
 });

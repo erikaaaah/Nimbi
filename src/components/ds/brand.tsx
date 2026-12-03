@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 
 import { wordmarkArt, workroomPatternArt } from './brand-artwork';
 import { useTheme } from './theme';
@@ -42,6 +42,29 @@ export function WorkroomPattern() {
             strokeDasharray={p.dash}
           />
         ))}
+      </Svg>
+    </View>
+  );
+}
+
+/** Grid size of the graph paper, from the Figma "fabric" behind the Week 8 onboarding questions. */
+const GRID = 31;
+
+/**
+ * Graph paper: a cutting-mat grid behind onboarding questions (Figma O3–O5c).
+ * Faint Ink Muted lines, so it reads in light and dark. Purely decorative.
+ */
+export function GraphPaper() {
+  const { c } = useTheme();
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" importantForAccessibility="no-hide-descendants">
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id="graph-paper" width={GRID} height={GRID} patternUnits="userSpaceOnUse">
+            <Path d={`M ${GRID} 0 L 0 0 0 ${GRID}`} fill="none" stroke={c.inkMuted} strokeOpacity={0.22} strokeWidth={1} />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#graph-paper)" />
       </Svg>
     </View>
   );

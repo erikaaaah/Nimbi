@@ -96,8 +96,11 @@ export function TopBar({
   action,
   onAction,
   right,
+  tone = 'background',
 }: {
   title: string;
+  /** The bar's fill: the page ground, or Linen when it sits on a header band (onboarding questions). */
+  tone?: 'background' | 'subtle';
   /** Replaces the title text (e.g. an avatar and a name in a conversation). `title` stays the accessible name. */
   titleNode?: ReactNode;
   onBack?: () => void;
@@ -108,7 +111,7 @@ export function TopBar({
 }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.topBar, { backgroundColor: c.background }]}>
+    <View style={[styles.topBar, { backgroundColor: c[tone] }]}>
       <View style={styles.slot}>{onBack ? <BackButton iconOnly onPress={onBack} /> : null}</View>
       {titleNode ? (
         <View accessibilityRole="header" accessibilityLabel={title} style={styles.titleNode}>
