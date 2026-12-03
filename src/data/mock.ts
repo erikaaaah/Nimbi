@@ -31,6 +31,7 @@ export const menuItems = [
   { name: 'Build steps', hint: 'what to do next' },
   { name: 'The tool rack', hint: 'what you own' },
   { name: 'Make for others', hint: 'open your studio, sell what you’ve made' },
+  { name: 'Design system', hint: 'every token and component, for the team', href: '/design-system' },
 ] as const;
 
 export const ideaPrompts = ['Scary', 'Funny', 'Something that flies'];
