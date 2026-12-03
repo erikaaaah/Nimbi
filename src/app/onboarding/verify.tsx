@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { TextLink } from '@/components/app/blocks';
+import { Texture } from '@/components/ds/art';
 import { Button } from '@/components/ds/controls';
 import { TopBar } from '@/components/ds/navigation';
 import { DsScreen } from '@/components/ds/screen';
@@ -26,7 +27,9 @@ export default function VerifyScreen() {
   }, [wait]);
 
   return (
-    <DsScreen topBar={<TopBar title="Verify email" onBack={() => router.back()} />}>
+    <DsScreen
+      background={<Texture name="linen" flat style={StyleSheet.absoluteFill} />}
+      topBar={<TopBar title="Verify email" onBack={() => router.back()} />}>
       <Txt variant="heading" accessibilityRole="header">
         Check your email
       </Txt>
@@ -47,28 +50,36 @@ export default function VerifyScreen() {
           style={styles.hidden}
         />
         <View style={styles.boxes} onTouchEnd={() => input.current?.focus()}>
-          {Array.from({ length: LENGTH }).map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.box,
-                { backgroundColor: c.surface, borderColor: i === code.length ? c.ink : c.border, borderWidth: i === code.length ? borderWidth.strong : borderWidth.default },
-              ]}>
-              <Txt variant="heading">{code[i] ?? ''}</Txt>
-            </View>
-          ))}
+          {Array.from({ length: LENGTH }).map((_, i) => {
+            // Filled boxes are outlined in ink, the next one is ringed, and the rest stay faint.
+            const filled = i < code.length;
+            const next = i === code.length;
+            return (
+              <View
+                key={i}
+                style={[
+                  styles.box,
+                  {
+                    borderColor: filled || next ? c.ink : c.border,
+                    borderWidth: next ? borderWidth.strong : borderWidth.default,
+                  },
+                ]}>
+                <Txt style={styles.digit}>{code[i] ?? ''}</Txt>
+              </View>
+            );
+          })}
         </View>
       </View>
 
       <Button label="Verify" block disabled={code.length < LENGTH} onPress={() => router.replace('/onboarding/interests')} />
-      <TextLink
-        center
-        tone={wait > 0 ? 'inkMuted' : 'accentPressed'}
-        underline={false}
-        label={wait > 0 ? `Resend code · 0:${String(wait).padStart(2, '0')}` : 'Resend code'}
-        onPress={() => (wait > 0 ? undefined : setWait(42))}
-      />
-      <TextLink center label="Change email" tone="ink" onPress={() => router.back()} />
+      <View style={styles.links}>
+        <TextLink
+          center
+          label={wait > 0 ? `Resend code · 0:${String(wait).padStart(2, '0')}` : 'Resend code'}
+          onPress={() => (wait > 0 ? undefined : setWait(42))}
+        />
+        <TextLink center label="Change email" onPress={() => router.back()} />
+      </View>
     </DsScreen>
   );
 }
@@ -76,5 +87,8 @@ export default function VerifyScreen() {
 const styles = StyleSheet.create({
   hidden: { ...type.body, position: 'absolute', opacity: 0, width: 1, height: 1 },
   boxes: { flexDirection: 'row', gap: space[8] },
-  box: { flex: 1, aspectRatio: 0.85, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
+  // Figma: 48 × 56 boxes, left-aligned, digits in 24 px DM Sans regular.
+  box: { width: 48, height: 56, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
+  digit: { ...type.body, fontSize: 24, lineHeight: 30 },
+  links: { gap: space[32], paddingTop: space[8] },
 });
