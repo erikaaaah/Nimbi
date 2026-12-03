@@ -113,10 +113,17 @@ export function Button({
 /** Top bar back link: chevron + "Back". Hit area 44 × 44. No hover tint. */
 export function BackButton({
   label = 'Back',
+  iconOnly,
   onPress,
   disabled,
   previewState,
-}: { label?: string; onPress?: () => void; disabled?: boolean } & Preview) {
+}: {
+  label?: string;
+  /** Just the chevron, as in the top bar. `label` stays the accessible name. */
+  iconOnly?: boolean;
+  onPress?: () => void;
+  disabled?: boolean;
+} & Preview) {
   const { c } = useTheme();
   const { state, handlers, focused } = useInteraction(previewState);
   const tone = disabled ? c.inkDisabled : state === 'pressed' ? c.inkMuted : c.ink;
@@ -131,7 +138,7 @@ export function BackButton({
         {...handlers}
         style={styles.back}>
         <ChevronLeft color={tone} />
-        <Txt style={{ color: tone }}>{label}</Txt>
+        {iconOnly ? null : <Txt style={{ color: tone }}>{label}</Txt>}
       </Pressable>
     </FocusRing>
   );
@@ -513,7 +520,7 @@ export function Input({
 
   return (
     <View style={styles.field}>
-      <Txt variant="label" color={disabled ? 'inkDisabled' : 'ink'}>
+      <Txt variant="label" color={disabled ? 'inkDisabled' : 'ink'} style={styles.fieldLabel}>
         {label}
       </Txt>
       <View
@@ -606,6 +613,8 @@ export function Note({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   inline: { alignSelf: 'flex-start' },
+  // Field labels are sentence case ("Name"), not the all-caps section label.
+  fieldLabel: { textTransform: 'none', letterSpacing: 0, fontSize: 14, lineHeight: 20 },
   block: { alignSelf: 'stretch' },
   fill: { width: '100%', height: '100%' },
   faded: { opacity: 0.4 },

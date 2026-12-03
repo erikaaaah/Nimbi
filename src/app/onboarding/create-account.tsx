@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { TextLink } from '@/components/app/blocks';
 
 import { Texture } from '@/components/ds/art';
 import { Button, Input } from '@/components/ds/controls';
@@ -104,15 +106,14 @@ export default function CreateAccountScreen() {
 
       <Button label="Continue" block onPress={submit} />
 
-      <Txt variant="caption" color="inkMuted">
-        By continuing you agree to the Terms and the Community guidelines.
-      </Txt>
-
-      <Pressable accessibilityRole="link" onPress={() => router.push('/auth/login')} hitSlop={8} style={styles.login}>
-        <Txt variant="bodyStrong" style={styles.underline}>
-          Already have an account? Log in
+      <View style={styles.notes}>
+        <Txt color="inkMuted">
+          {"You need to be 18 or older to create a Hallola account. Kids can join through a parent's account."}
         </Txt>
-      </Pressable>
+        <Txt color="inkMuted">By continuing you agree to the Terms and the Community guidelines.</Txt>
+      </View>
+
+      <TextLink center label="Already have an account? Log in" href="/auth/login" />
     </DsScreen>
   );
 }
@@ -120,6 +121,5 @@ export default function CreateAccountScreen() {
 const styles = StyleSheet.create({
   stack: { gap: space[16] },
   or: { textAlign: 'center' },
-  login: { alignSelf: 'center', paddingVertical: space[8] },
-  underline: { textDecorationLine: 'underline' },
+  notes: { gap: space[16] },
 });

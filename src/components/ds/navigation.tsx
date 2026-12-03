@@ -109,7 +109,7 @@ export function TopBar({
   const { c } = useTheme();
   return (
     <View style={[styles.topBar, { backgroundColor: c.background }]}>
-      <View style={styles.slot}>{onBack ? <BackButton onPress={onBack} /> : null}</View>
+      <View style={styles.slot}>{onBack ? <BackButton iconOnly onPress={onBack} /> : null}</View>
       {titleNode ? (
         <View accessibilityRole="header" accessibilityLabel={title} style={styles.titleNode}>
           {titleNode}
