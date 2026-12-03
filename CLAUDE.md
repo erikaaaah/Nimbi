@@ -37,6 +37,7 @@ Run typecheck and lint before every commit.
 - `src/components/app/`: blocks the app screens share (cards, rows, sheets, chips, steps). Build new screens from these and `src/components/ds/` before adding anything new.
 - `src/data/hallola.ts` and `conversations.ts`: placeholder content copied from the Figma screens. Real photos only where Figma has them; everywhere else a labeled placeholder says what belongs there. Buttons for screens that don't exist yet call `notYet()` instead of doing nothing.
 - `src/data/mock.ts`: placeholder content until Supabase is wired up.
+- `src/lib/supabase.ts`: the one Supabase client (project "Nimbi"). Import `supabase` from `@/lib/supabase`; never create a second client. Its URL and publishable key come from `.env` (copy `.env.example`), which is never committed. Only the publishable key goes in the app, never a secret or service_role key. Every table gets Row Level Security.
 
 ## Conventions
 
