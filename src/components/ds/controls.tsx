@@ -68,7 +68,8 @@ export function Button({
         : s === 'pressed'
           ? `inset 0 ${elevation.raised}px 0 ${shadow.buttonInner}`
           : undefined,
-      transform: s === 'pressed' ? [{ translateY: elevation.raised }] : undefined,
+      // Always an array: on native, a transform that goes away between renders is sent as null and crashes.
+      transform: [{ translateY: s === 'pressed' ? elevation.raised : 0 }],
     };
     text = s === 'disabled' ? c.inkDisabled : c.onAccent;
   } else if (variant === 'secondary') {
