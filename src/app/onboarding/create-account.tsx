@@ -31,7 +31,7 @@ export default function CreateAccountScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [tried, setTried] = useState(false);
 
-  const next = () => router.push('/onboarding/interests');
+  const next = () => router.push({ pathname: '/onboarding/verify', params: email.trim() ? { email: email.trim() } : {} });
 
   const submit = () => {
     const found = check(name, email, password);
@@ -108,7 +108,7 @@ export default function CreateAccountScreen() {
         By continuing you agree to the Terms and the Community guidelines.
       </Txt>
 
-      <Pressable accessibilityRole="link" accessibilityHint="Log in is not built yet" hitSlop={8} style={styles.login}>
+      <Pressable accessibilityRole="link" onPress={() => router.push('/auth/login')} hitSlop={8} style={styles.login}>
         <Txt variant="bodyStrong" style={styles.underline}>
           Already have an account? Log in
         </Txt>

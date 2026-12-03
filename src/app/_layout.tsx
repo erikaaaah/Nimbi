@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { AppearanceProvider, useTheme } from '@/components/ds/theme';
 import { Colors } from '@/constants/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -29,17 +30,28 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
+    <AppearanceProvider>
+      <AppStack />
+    </AppearanceProvider>
+  );
+}
+
+/** One stack for every screen. Each Carnival screen draws its own top bar and tab bar. */
+function AppStack() {
+  const { scheme, c } = useTheme();
+  return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: Colors.background },
+          contentStyle: { backgroundColor: c.background },
         }}>
-        <Stack.Screen name="index" options={{ title: 'Hallola' }} />
-        <Stack.Screen name="studio" options={{ title: 'The Studio' }} />
-        <Stack.Screen name="menu" options={{ title: 'Menu', presentation: 'modal' }} />
+        <Stack.Screen name="index" options={{ title: 'Hallola', contentStyle: { backgroundColor: Colors.background } }} />
+        <Stack.Screen name="studio" options={{ title: 'The Studio', contentStyle: { backgroundColor: Colors.background } }} />
+        <Stack.Screen name="menu" options={{ title: 'Menu', presentation: 'modal', contentStyle: { backgroundColor: Colors.background } }} />
         <Stack.Screen name="design-system" options={{ title: 'Design system' }} />
+        <Stack.Screen name="projects/markup" options={{ title: 'Mark up', presentation: 'fullScreenModal' }} />
       </Stack>
     </>
   );

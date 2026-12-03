@@ -28,7 +28,7 @@ export default function WelcomeScreen() {
       <Button label="Create an account" block onPress={() => router.push('/onboarding/create-account')} />
       <Pressable
         accessibilityRole="link"
-        accessibilityHint="Log in is not built yet"
+        onPress={() => router.push('/auth/login')}
         hitSlop={8}
         style={styles.login}>
         <Txt variant="bodyStrong" style={styles.underline}>

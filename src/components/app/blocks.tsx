@@ -1,0 +1,780 @@
+import { router, type Href } from 'expo-router';
+import type { ReactNode } from 'react';
+import {
+  Alert,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+
+import { Chip, Tag, type TagKind } from '@/components/ds/controls';
+import { ChevronRight } from '@/components/ds/icons';
+import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
+import { borderWidth, font, radius, space } from '@/constants/tokens';
+import { people, type Person, type PersonId } from '@/data/hallola';
+
+/**
+ * For buttons whose screen isn't built yet: says so plainly instead of doing nothing.
+ * Remove the call when the real screen lands.
+ */
+export function notYet(what: string) {
+  const msg = `${what} isn't built yet.`;
+  if (Platform.OS === 'web') window.alert(msg);
+  else Alert.alert('Coming soon', msg);
+}
+
+/* ----------------------------------------------------------------- Avatar */
+
+/** A person's photo, or their initials on a soft disc. */
+export function Avatar({ person, name, size = 44 }: { person?: PersonId; name?: string; size?: number }) {
+  const { c } = useTheme();
+  const p: Person | undefined = person ? people[person] : undefined;
+  const label = p?.name ?? name ?? '';
+  const initials = label
+    .split(/\s+/)
+    .map((w) => w[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+  const box = { width: size, height: size, borderRadius: size / 2 };
+  if (p?.photo) {
+    return (
+      <View style={[box, styles.avatarPhoto, { backgroundColor: c.surface, borderColor: c.border }]}>
+        <Image source={p.photo} style={styles.fill} accessibilityLabel={label} resizeMode="cover" />
+      </View>
+    );
+  }
+  return (
+    <View
+      style={[box, styles.avatar, { backgroundColor: c.subtle, borderColor: c.border }]}
+      accessibilityLabel={label}>
+      <Txt variant="caption" style={{ fontFamily: font.textSemiBold, fontSize: Math.max(11, size * 0.3) }}>
+        {initials}
+      </Txt>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------ Typography */
+
+/** Small label above a group of fields: "Handover", "Pay with", "Who is it for?". */
+export function FieldLabel({ children }: { children: ReactNode }) {
+  return (
+    <Txt variant="caption" style={styles.fieldLabel}>
+      {children}
+    </Txt>
+  );
+}
+
+/** Quiet heading for a run of cards: "Commissions open", "From makers' collections". */
+export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={styles.sectionHead}>
+      <Txt color="inkMuted" accessibilityRole="header">
+        {title}
+      </Txt>
+      {action ? (
+        <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button">
+          <Txt>{action}</Txt>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** Inline text link. Orange Pressed by default; `ink` for the quieter underlined links. */
+export function TextLink({
+  label,
+  onPress,
+  href,
+  tone = 'accentPressed',
+  underline = true,
+  center,
+}: {
+  label: string;
+  onPress?: () => void;
+  href?: Href;
+  tone?: 'accentPressed' | 'ink' | 'inkMuted' | 'alert';
+  underline?: boolean;
+  center?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={onPress ?? (href ? () => router.push(href) : undefined)}
+      hitSlop={10}
+      style={center ? styles.center : undefined}>
+      <Txt variant="bodyStrong" color={tone} style={underline ? styles.underline : undefined}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/* ---------------------------------------------------------- Choosing */
+
+/** Two-way switch between views: Everyone / Following, List / Map. */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.segmented, { backgroundColor: c.subtle }]} accessibilityRole="tablist">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="tab"
+            aria-selected={on}
+            onPress={() => onChange(o.value)}
+            style={[styles.segment, on && { backgroundColor: c.ink }]}>
+            <Txt variant={on ? 'bodyStrong' : 'body'} style={{ color: on ? c.onInk : c.inkMuted }}>
+              {o.label}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A wrapping row of chips. Single choice by default; `multi` for pick-any. */
+export function ChipChoice({
+  options,
+  value,
+  onChange,
+  multi,
+}: {
+  options: string[];
+  value: string | string[] | null;
+  onChange: (v: string) => void;
+  multi?: boolean;
+}) {
+  const isOn = (o: string) => (multi ? (value as string[]).includes(o) : value === o);
+  return (
+    <View style={styles.wrapRow}>
+      {options.map((o) => (
+        <Chip key={o} label={o} selected={isOn(o)} onPress={() => onChange(o)} />
+      ))}
+    </View>
+  );
+}
+
+/** Toggle helper for multi-select chip groups. */
+export function toggle(list: string[], item: string) {
+  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+}
+
+/** A filter chip with a ▾ that opens a picker. Shows how many are picked. */
+export function FilterChip({ label, count, onPress }: { label: string; count?: number; onPress: () => void }) {
+  return <Chip label={`${label}${count ? ` · ${count}` : ''} ▾`} selected={!!count} onPress={onPress} />;
+}
+
+/** A row with a square checkbox, for multi-pick lists in sheets and menus. */
+export function CheckRow({ label, checked, onPress }: { label: string; checked: boolean; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Pressable accessibilityRole="checkbox" aria-checked={checked} onPress={onPress} style={styles.checkRow}>
+      <Txt style={styles.flex}>{label}</Txt>
+      <View
+        style={[
+          styles.box,
+          { borderColor: checked ? c.selected : c.ink, backgroundColor: checked ? c.selected : 'transparent' },
+        ]}>
+        {checked ? (
+          <Svg width={14} height={14} viewBox="0 0 14 14">
+            <Path d="M3 7.5 6 10l5-6" stroke={c.onAccent} strokeWidth={2} fill="none" strokeLinecap="round" />
+          </Svg>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/* ------------------------------------------------------------ Surfaces */
+
+/** A plain outlined card on surface. */
+export function Panel({ children, style, tone }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'note' | 'surface' }) {
+  const { c } = useTheme();
+  return (
+    <View
+      style={[
+        styles.panel,
+        tone === 'note'
+          ? { backgroundColor: c.note, borderColor: c.note }
+          : { backgroundColor: c.surface, borderColor: c.border },
+        style,
+      ]}>
+      {children}
+    </View>
+  );
+}
+
+/** "Needs attention" banner with an avatar and one action: a quote waiting, an offer to answer. */
+export function Banner({
+  person,
+  title,
+  body,
+  action,
+  onPress,
+}: {
+  person?: PersonId;
+  title: string;
+  body?: string;
+  action?: string;
+  onPress?: () => void;
+}) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[title, body, action].filter(Boolean).join('. ')}
+      onPress={onPress}
+      style={[styles.banner, { backgroundColor: c.note, borderColor: c.attention }]}>
+      {person ? <Avatar person={person} size={36} /> : null}
+      <View style={styles.flex}>
+        <Txt variant="caption" style={{ fontFamily: font.textSemiBold }}>
+          {title}
+        </Txt>
+        {body ? (
+          <Txt variant="caption" color="inkMuted">
+            {body}
+          </Txt>
+        ) : null}
+      </View>
+      {action ? (
+        <Txt variant="caption" color="accentPressed" style={{ fontFamily: font.textSemiBold }}>
+          {action} ›
+        </Txt>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** The big orange invitation: "Commission or collaborate". */
+export function CtaCard({ title, body, onPress }: { title: string; body: string; onPress: () => void }) {
+  const { c } = useTheme();
+  const { state, handlers } = useInteraction();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${body}`}
+      onPress={onPress}
+      {...handlers}
+      style={[styles.cta, { backgroundColor: state === 'pressed' ? c.accentPressed : c.accent }]}>
+      <View style={styles.flex}>
+        <Txt variant="headingSmall" style={{ color: c.onAccent }}>
+          {title}
+        </Txt>
+        <Txt variant="caption" style={{ color: c.onAccent }}>
+          {body}
+        </Txt>
+      </View>
+      <ChevronRight color={c.onAccent} />
+    </Pressable>
+  );
+}
+
+/** A tappable card with a title, a line of detail and a chevron. Used for "what next" choices. */
+export function ChoiceCard({
+  title,
+  body,
+  onPress,
+  trailing,
+  disabled,
+}: {
+  title: string;
+  body?: string;
+  onPress?: () => void;
+  trailing?: ReactNode;
+  disabled?: boolean;
+}) {
+  const { c } = useTheme();
+  const { state, handlers } = useInteraction();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={body ? `${title}. ${body}` : title}
+      aria-disabled={!!disabled}
+      disabled={disabled}
+      onPress={onPress}
+      {...handlers}
+      style={[
+        styles.choice,
+        {
+          backgroundColor: state === 'pressed' ? c.subtle : c.surface,
+          borderColor: state === 'hover' ? c.inkMuted : c.border,
+        },
+      ]}>
+      <View style={styles.flex}>
+        <Txt variant="bodyStrong" color={disabled ? 'inkDisabled' : 'ink'}>
+          {title}
+        </Txt>
+        {body ? (
+          <Txt variant="caption" color={disabled ? 'inkDisabled' : 'inkMuted'}>
+            {body}
+          </Txt>
+        ) : null}
+      </View>
+      {trailing ?? <ChevronRight color={c.inkMuted} />}
+    </Pressable>
+  );
+}
+
+/** A list row without a card: label, optional value, chevron, divider below. Settings and account. */
+export function ListRow({
+  label,
+  value,
+  onPress,
+  href,
+  danger,
+  trailing,
+}: {
+  label: string;
+  value?: string;
+  onPress?: () => void;
+  href?: Href;
+  danger?: boolean;
+  trailing?: ReactNode;
+}) {
+  const { c } = useTheme();
+  const { state, handlers } = useInteraction();
+  const press = onPress ?? (href ? () => router.push(href) : undefined);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${label}, ${value}` : label}
+      onPress={press}
+      {...handlers}
+      style={[styles.listRow, { borderBottomColor: c.border }, state === 'pressed' && { backgroundColor: c.subtle }]}>
+      <Txt color={danger ? 'alert' : 'ink'} style={styles.flex}>
+        {label}
+      </Txt>
+      {value ? (
+        <Txt variant="caption" color="inkMuted">
+          {value}
+        </Txt>
+      ) : null}
+      {trailing ?? (press ? <ChevronRight color={c.inkMuted} size={16} /> : null)}
+    </Pressable>
+  );
+}
+
+/** Label / value lines, with an optional strong total. Prices, quotes, request details. */
+export function Receipt({
+  rows,
+  boxed = true,
+}: {
+  rows: { label: string; value: string; strong?: boolean; muted?: boolean }[];
+  boxed?: boolean;
+}) {
+  const { c } = useTheme();
+  return (
+    <View style={[boxed && styles.panel, boxed && { backgroundColor: c.surface, borderColor: c.border }, styles.receipt]}>
+      {rows.map((r) => (
+        <View key={r.label} style={styles.receiptRow}>
+          <Txt
+            variant={r.strong ? 'bodyStrong' : 'caption'}
+            color={r.muted ? 'inkMuted' : r.strong ? 'ink' : 'inkMuted'}
+            style={styles.flex}>
+            {r.label}
+          </Txt>
+          <Txt variant={r.strong ? 'bodyStrong' : 'caption'} color={r.muted ? 'inkMuted' : 'ink'} style={{ fontFamily: font.textSemiBold }}>
+            {r.value}
+          </Txt>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Looks like an input; opens a picker. "Mia · Measured Oct 12 ▾". */
+export function SelectField({
+  value,
+  detail,
+  person,
+  onPress,
+  placeholder,
+}: {
+  value?: string;
+  detail?: string;
+  person?: PersonId | string;
+  onPress: () => void;
+  placeholder?: string;
+}) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${value}${detail ? `, ${detail}` : ''}. Change` : placeholder}
+      onPress={onPress}
+      style={[styles.select, { backgroundColor: c.surface, borderColor: c.border }]}>
+      {person ? <Avatar name={person in people ? undefined : person} person={person in people ? (person as PersonId) : undefined} size={36} /> : null}
+      <View style={styles.flex}>
+        <Txt variant={detail ? 'bodyStrong' : 'body'} color={value ? 'ink' : 'inkMuted'}>
+          {value ?? placeholder}
+        </Txt>
+        {detail ? (
+          <Txt variant="caption" color="inkMuted">
+            {detail}
+          </Txt>
+        ) : null}
+      </View>
+      <Txt variant="caption">▾</Txt>
+    </Pressable>
+  );
+}
+
+/** Dashed outline button for optional extras: "+ Attach a look board". */
+export function DashedButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.dashed, { borderColor: c.ink }]}>
+      <Txt variant="bodyStrong">{label}</Txt>
+    </Pressable>
+  );
+}
+
+/* ------------------------------------------------------------- Pictures */
+
+/**
+ * A picture, or a labeled placeholder where the real photo will go. Placeholders say what
+ * belongs there ("Fabric", "Armor"), as in the Figma file.
+ */
+export function Thumb({
+  label,
+  image,
+  size,
+  height,
+  dashed,
+  style,
+}: {
+  label?: string;
+  image?: ImageSourcePropType;
+  size?: number;
+  height?: number;
+  dashed?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { c } = useTheme();
+  const dims = size ? { width: size, height: size } : { height: height ?? 180 };
+  return (
+    <View
+      style={[
+        styles.thumb,
+        dims,
+        { backgroundColor: c.subtle },
+        dashed && { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.ink },
+        style,
+      ]}
+      accessibilityLabel={image ? label : undefined}>
+      {image ? (
+        <Image source={image} style={styles.fill} resizeMode="cover" />
+      ) : label ? (
+        <Txt variant="caption" color="inkMuted" style={styles.centerText}>
+          {label}
+        </Txt>
+      ) : null}
+    </View>
+  );
+}
+
+/* --------------------------------------------------------------- Cards */
+
+/** A listing in a list: picture, tag, title, who and where, the key fact, and the price. */
+export function ListingRow({
+  image,
+  imageLabel,
+  tag,
+  tagKind = 'forSale',
+  title,
+  meta,
+  fact,
+  price,
+  href,
+}: {
+  image?: ImageSourcePropType;
+  imageLabel?: string;
+  tag?: string;
+  tagKind?: TagKind;
+  title: string;
+  meta: string;
+  fact?: string;
+  price?: string;
+  href?: Href;
+}) {
+  const { c } = useTheme();
+  const { state, handlers } = useInteraction();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[tag, title, meta, fact, price].filter(Boolean).join('. ')}
+      onPress={href ? () => router.push(href) : undefined}
+      {...handlers}
+      style={[
+        styles.listing,
+        {
+          backgroundColor: state === 'pressed' ? c.subtle : c.background,
+          borderColor: state === 'hover' ? c.inkMuted : c.border,
+        },
+      ]}>
+      <Thumb image={image} label={imageLabel} size={72} />
+      <View style={[styles.flex, styles.listingText]}>
+        {tag ? <Tag kind={tagKind} label={tag} /> : null}
+        <Txt>{title}</Txt>
+        <Txt variant="caption" color="inkMuted">
+          {meta}
+        </Txt>
+        {fact ? <Txt variant="bodyStrong">{fact}</Txt> : null}
+        {price ? <Txt variant="bodyStrong">{price}</Txt> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/** Who posted it: avatar, name, and a line of detail. */
+export function Byline({
+  person,
+  detail,
+  size = 44,
+  prefix,
+  onPress,
+}: {
+  person: PersonId;
+  detail?: string;
+  size?: number;
+  prefix?: string;
+  onPress?: () => void;
+}) {
+  const p = people[person];
+  return (
+    <Pressable
+      accessibilityRole={onPress ? 'link' : undefined}
+      onPress={onPress}
+      disabled={!onPress}
+      style={styles.byline}>
+      <Avatar person={person} size={size} />
+      <View style={styles.flex}>
+        <Txt variant="bodyStrong">{prefix ? `${prefix} ${p.name}` : p.name}</Txt>
+        <Txt variant="caption" color="inkMuted">
+          {detail ?? p.about}
+        </Txt>
+      </View>
+    </Pressable>
+  );
+}
+
+/* ------------------------------------------------------------- Messages */
+
+/** One chat message. Theirs on surface, yours on ink. */
+export function Bubble({ mine, text, from }: { mine?: boolean; text: string; from?: string }) {
+  const { c } = useTheme();
+  return (
+    <View
+      style={[
+        styles.bubble,
+        mine
+          ? { backgroundColor: c.ink, alignSelf: 'flex-end' }
+          : { backgroundColor: c.surface, alignSelf: 'flex-start' },
+      ]}>
+      {from ? (
+        <Txt variant="caption" style={{ fontFamily: font.textSemiBold, color: mine ? c.onInk : c.ink }}>
+          {from}
+        </Txt>
+      ) : null}
+      <Txt style={{ color: mine ? c.onInk : c.ink }}>{text}</Txt>
+    </View>
+  );
+}
+
+/** A quote in someone's own words, on the cream note fill. */
+export function Quote({ text }: { text: string }) {
+  return (
+    <Panel tone="note">
+      <Txt>{`"${text}"`}</Txt>
+    </Panel>
+  );
+}
+
+/* --------------------------------------------------------------- Progress */
+
+export type StepState = 'done' | 'current' | 'todo';
+
+/** Where a commission or order is: each step, when it happened, the current one in bold. */
+export function Steps({ steps }: { steps: { label: string; date?: string; state: StepState }[] }) {
+  const { c } = useTheme();
+  return (
+    <View style={styles.steps}>
+      {steps.map((s) => (
+        <View key={s.label} style={styles.step} accessibilityLabel={`${s.label}${s.date ? `, ${s.date}` : ''}${s.state === 'todo' ? ', not yet' : ''}`}>
+          <View
+            style={[
+              styles.dot,
+              s.state === 'todo'
+                ? { backgroundColor: c.subtle, borderColor: c.subtle }
+                : s.state === 'done'
+                  ? { backgroundColor: c.success, borderColor: c.ink }
+                  : { backgroundColor: 'transparent', borderColor: c.ink },
+            ]}
+          />
+          <Txt
+            variant={s.state === 'current' ? 'bodyStrong' : 'caption'}
+            color={s.state === 'todo' ? 'inkDisabled' : 'ink'}
+            style={styles.flex}>
+            {s.label}
+          </Txt>
+          {s.date ? (
+            <Txt variant="caption" color="inkMuted">
+              {s.date}
+            </Txt>
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A big, calm confirmation: what happened and what happens next. */
+export function Done({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={styles.done}>
+      <View style={[styles.doneMark, { backgroundColor: c.success }]}>
+        <Svg width={36} height={36} viewBox="0 0 36 36">
+          <Path d="M9 19l6 6 12-14" stroke={c.onStatus} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      </View>
+      <Txt variant="heading" accessibilityRole="header" style={styles.centerText}>
+        {title}
+      </Txt>
+      <Txt color="inkMuted" style={styles.centerText}>
+        {body}
+      </Txt>
+      {children}
+    </View>
+  );
+}
+
+/* ---------------------------------------------------------------- Counter */
+
+/** − 3 + : a small counter with 44 pt buttons. */
+export function Stepper({ value, onChange, min, max, label }: { value: number; onChange: (n: number) => void; min: number; max: number; label: string }) {
+  const { c } = useTheme();
+  const btn = (txt: string, next: number, disabled: boolean) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${txt === '+' ? 'More' : 'Fewer'} ${label.toLowerCase()}`}
+      aria-disabled={disabled}
+      disabled={disabled}
+      onPress={() => onChange(next)}
+      style={[styles.stepBtn, { borderColor: c.border, backgroundColor: c.surface, opacity: disabled ? 0.4 : 1 }]}>
+      <Txt variant="headingSmall">{txt}</Txt>
+    </Pressable>
+  );
+  return (
+    <View style={styles.stepper} accessibilityLabel={`${label}: ${value}`}>
+      {btn('−', value - 1, value <= min)}
+      <Txt variant="headingSmall" style={styles.stepValue}>
+        {value}
+      </Txt>
+      {btn('+', value + 1, value >= max)}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  fill: { width: '100%', height: '100%' },
+  center: { alignSelf: 'center' },
+  centerText: { textAlign: 'center' },
+  underline: { textDecorationLine: 'underline' },
+  avatar: { alignItems: 'center', justifyContent: 'center', borderWidth: borderWidth.default },
+  avatarPhoto: { overflow: 'hidden', borderWidth: borderWidth.default },
+  fieldLabel: { fontFamily: font.textSemiBold, marginBottom: -space[8] },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  segmented: { flexDirection: 'row', borderRadius: radius.medium, padding: 4, gap: 4 },
+  segment: { flex: 1, minHeight: 40, borderRadius: radius.small + 2, alignItems: 'center', justifyContent: 'center' },
+  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 44 },
+  box: { width: 22, height: 22, borderRadius: 4, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  panel: { borderRadius: radius.large, borderWidth: borderWidth.default, padding: space[16], gap: space[8] },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    padding: space[12],
+    borderRadius: radius.large,
+    borderWidth: 1.5,
+  },
+  cta: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[16], borderRadius: radius.large },
+  choice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    padding: space[16],
+    borderRadius: radius.large,
+    borderWidth: borderWidth.default,
+  },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[8],
+    minHeight: 53,
+    borderBottomWidth: borderWidth.default,
+  },
+  receipt: { gap: space[8] },
+  receiptRow: { flexDirection: 'row', alignItems: 'baseline', gap: space[12] },
+  select: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    padding: space[12],
+    borderRadius: radius.medium,
+    borderWidth: borderWidth.default,
+    minHeight: 48,
+  },
+  dashed: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderRadius: radius.medium,
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thumb: { borderRadius: radius.medium, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', padding: 4 },
+  listing: {
+    flexDirection: 'row',
+    gap: space[12],
+    padding: space[12],
+    borderRadius: radius.large,
+    borderWidth: borderWidth.default,
+  },
+  listingText: { gap: 2, alignItems: 'flex-start' },
+  byline: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  bubble: { maxWidth: '85%', borderRadius: radius.large, paddingHorizontal: space[12], paddingVertical: space[8], gap: 2 },
+  steps: { gap: space[8] },
+  step: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 24 },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
+  done: { alignItems: 'center', gap: space[12], paddingVertical: space[32] },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  stepBtn: { width: 44, height: 44, borderRadius: radius.medium, borderWidth: borderWidth.default, alignItems: 'center', justifyContent: 'center' },
+  stepValue: { minWidth: 24, textAlign: 'center' },
+  doneMark: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+});

@@ -38,11 +38,14 @@ export function Button({
   accessibilityLabel,
   previewState,
   style,
+  small,
 }: {
   label: string;
   variant?: ButtonVariant;
   disabled?: boolean;
   block?: boolean;
+  /** Smaller label (Body strong) and padding, for two or three buttons side by side. */
+  small?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -93,9 +96,9 @@ export function Button({
         focusable={!disabled}
         onPress={onPress}
         {...handlers}
-        style={[styles.button, { borderRadius: r }, variant !== 'link' && styles.buttonSized, box]}>
+        style={[styles.button, { borderRadius: r }, variant !== 'link' && (small ? styles.buttonSmall : styles.buttonSized), box]}>
         <Txt
-          variant={variant === 'link' ? 'bodyStrong' : 'button'}
+          variant={variant === 'link' || small ? 'bodyStrong' : 'button'}
           style={{ color: text, textDecorationLine: underline ? 'underline' : 'none' }}>
           {label}
         </Txt>
@@ -607,6 +610,7 @@ const styles = StyleSheet.create({
   faded: { opacity: 0.4 },
   button: { alignItems: 'center', justifyContent: 'center' },
   buttonSized: { minHeight: 48, paddingHorizontal: space[24], paddingVertical: space[12] },
+  buttonSmall: { minHeight: hitTarget, paddingHorizontal: space[8], paddingVertical: space[8] },
   back: { flexDirection: 'row', alignItems: 'center', gap: space[4], minHeight: hitTarget, minWidth: hitTarget },
   chip: {
     borderRadius: radius.pill,

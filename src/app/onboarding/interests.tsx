@@ -71,8 +71,7 @@ export default function InterestsScreen() {
         block
         disabled={!ready}
         accessibilityLabel={ready ? 'Next' : 'Next. Pick at least one style first'}
-        // Steps 2 to 7 aren't built yet; for now the flow ends in the Studio.
-        onPress={() => router.replace('/studio')}
+        onPress={() => router.push('/onboarding/goals')}
       />
     </DsScreen>
   );

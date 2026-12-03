@@ -33,6 +33,9 @@ Run typecheck and lint before every commit.
 - `src/constants/theme.ts`: the greyscale wireframe tokens the screens use today.
 - `src/constants/tokens.ts`: the Carnival design system (colors light and dark, type, spacing, radius, borders), named after the Figma variables in "Foundations · Hallola". It is the source of truth for the real look; screens move onto it from `theme.ts`.
 - `src/components/ds/`: the Carnival components, built from the Figma state matrix ("State matrix · 02 · Components and states"). Colors come from `useTheme()` so every component follows light and dark. `artwork.ts` is generated from Figma SVG exports (fit figures, tab icons); change the drawing in Figma and re-export rather than editing paths. `/design-system` shows every token and every component in every state.
+- The Week 8 app screens (Figma page "Week 8 Build Clean Up"): `src/app/discover`, `market`, `create` (the + Post tab), `projects`, `profile`, `inbox`, `requests` (the maker's side of a commission), `account`, `fit-models`, `onboarding`, `auth`. One root stack; each screen draws its own chrome with `AppScreen` (`src/components/app/app-screen.tsx`), which takes the tab to light, because a flow keeps its tab wherever you came from. Onboarding and auth have no tab bar and use `DsScreen`.
+- `src/components/app/`: blocks the app screens share (cards, rows, sheets, chips, steps). Build new screens from these and `src/components/ds/` before adding anything new.
+- `src/data/hallola.ts` and `conversations.ts`: placeholder content copied from the Figma screens. Real photos only where Figma has them; everywhere else a labeled placeholder says what belongs there. Buttons for screens that don't exist yet call `notYet()` instead of doing nothing.
 - `src/data/mock.ts`: placeholder content until Supabase is wired up.
 
 ## Conventions
