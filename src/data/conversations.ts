@@ -1,0 +1,123 @@
+/**
+ * Conversations from the Figma inbox screens (I1, I2, I2k, I2m, I2r, I2v, I2n, I2s).
+ * Each id is what the Inbox and "Message …" buttons link to.
+ */
+import type { PersonId } from './hallola';
+
+export type Message = { mine: boolean; text: string };
+
+export type Context =
+  | { kind: 'request'; label: string; title: string; rows: { label: string; value: string }[]; action: string }
+  | { kind: 'about'; label: string; title: string; detail: string };
+
+export type Conversation = {
+  id: string;
+  with: PersonId;
+  /** Whose phone we're looking at, when it isn't Marisol's. */
+  view?: string;
+  tag?: string;
+  preview?: string;
+  when?: string;
+  context?: Context;
+  messages: Message[];
+};
+
+export const conversations: Conversation[] = [
+  {
+    id: 'dev',
+    with: 'dev',
+    tag: 'Swap',
+    preview: 'Swap offer: paint set for foam',
+    when: '1h',
+    context: { kind: 'about', label: 'Swap offer', title: 'Paint set for EVA foam offcuts', detail: 'Meet Sat, Nov 7 · Fruitvale BART' },
+    messages: [{ mine: false, text: 'Swap offer: paint set for foam' }],
+  },
+  {
+    id: 'marisol',
+    with: 'marisol',
+    view: "Sam's view",
+    tag: 'Commission',
+    preview: 'Request: Vigilante chest armor painted',
+    when: '3h',
+    context: {
+      kind: 'request',
+      label: 'Commission request',
+      title: 'Space cowboy chest plate · for Leo',
+      rows: [
+        { label: 'Wearer', value: 'Leo' },
+        { label: 'Needed by', value: 'Sat, Nov 21' },
+        { label: 'Age', value: '10' },
+        { label: 'Budget', value: '$150–$250' },
+        { label: 'Measurements', value: '6 added' },
+      ],
+      action: 'Write a quote',
+    },
+    messages: [
+      { mine: false, text: 'Hi! My son wants to be a space cowboy for his birthday party. Can you do a chest plate he can run around in?' },
+      { mine: true, text: "Definitely. I'll use 6mm foam on the sides so it bends. Quote coming tonight." },
+    ],
+  },
+  {
+    id: 'dani',
+    with: 'dani',
+    tag: 'Order',
+    preview: 'Order shipped · tracking added',
+    when: 'Yesterday',
+    context: { kind: 'about', label: 'About a tutorial', title: 'Spiky anime wig, from a flat lace-front', detail: 'Video · 12 min' },
+    messages: [
+      { mine: true, text: "Hi Dani! Loved the wig tutorial. Does the gel hold up outside, if it's damp on Halloween night?" },
+      {
+        mine: false,
+        text: "Thanks! Yes, use a strong-hold gel and finish with hairspray. Mine held through a whole outdoor convention. Pin the tallest spikes from inside if it's windy.",
+      },
+    ],
+  },
+  {
+    id: 'ana',
+    with: 'ana',
+    tag: 'Chat',
+    preview: 'Love your wings! How did you hinge them?',
+    when: 'Mon',
+    messages: [{ mine: false, text: 'Love your wings! How did you hinge them?' }],
+  },
+  {
+    id: 'alex',
+    with: 'alex',
+    tag: 'Question',
+    preview: "Can you work from my measurements? Off-the-rack never fits my shoulders.",
+    when: 'Sun',
+    messages: [{ mine: false, text: "Can you work from my measurements? Off-the-rack never fits my shoulders." }],
+  },
+  {
+    id: 'rosa',
+    with: 'rosa',
+    context: { kind: 'about', label: 'Commission · Fairy wings', title: 'Fairy wings for Mia', detail: 'ready Wed, Oct 29' },
+    messages: [
+      { mine: true, text: 'Mia tried the wings on and loves them! Could the straps be a little shorter so they sit higher?' },
+      { mine: false, text: "Easy fix: I'll take an inch off the elastic. Try-on photo coming Monday." },
+    ],
+  },
+  {
+    id: 'dani-velvet',
+    with: 'dani',
+    context: { kind: 'about', label: 'For sale · 1960s velvet', title: '1960s velvet, 3 yd, emerald', detail: '$45' },
+    messages: [
+      { mine: true, text: "Hi! Is the velvet stretchy at all? I'm making a cape for my Vigilante costume." },
+      { mine: false, text: "No stretch, it's a cotton velvet with a heavy drape. Perfect for a cape, and there's enough for a full circle." },
+    ],
+  },
+  {
+    id: 'sam',
+    with: 'sam',
+    context: { kind: 'about', label: 'Commission · Space cowboy chest plate', title: 'Chest plate for Leo', detail: 'Waiting on Sam’s quote · ready Nov 21' },
+    messages: [
+      { mine: true, text: 'Hi! My son wants to be a space cowboy for his birthday party. Can you do a chest plate he can run around in?' },
+      { mine: false, text: "Definitely. I'll use 6mm foam on the sides so it bends. Quote coming tonight." },
+    ],
+  },
+];
+
+/** The inbox list (I1), in order. */
+export const inbox = ['dev', 'marisol', 'dani', 'ana', 'alex'].map((id) => conversations.find((c) => c.id === id)!);
+
+export const conversationById = (id: string) => conversations.find((c) => c.id === id);

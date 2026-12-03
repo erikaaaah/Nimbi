@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { screenMargin, space } from '@/constants/tokens';
+
+import { useTheme } from './theme';
+
+/** Phone-width column, centred on tablets and in the browser. */
+const MAX_WIDTH = 480;
+
+/**
+ * A Carnival screen: background fill, safe areas, an optional top bar, and a scrolling
+ * column with the 20 px screen margin. `background` sits behind everything (a texture or pattern).
+ */
+export function DsScreen({
+  topBar,
+  background,
+  children,
+}: {
+  topBar?: ReactNode;
+  background?: ReactNode;
+  children: ReactNode;
+}) {
+  const { c } = useTheme();
+  return (
+    <SafeAreaView style={[styles.fill, { backgroundColor: c.background }]} edges={['top', 'left', 'right', 'bottom']}>
+      {background}
+      {topBar ? (
+        <View style={{ backgroundColor: c.background }}>
+          <View style={styles.bar}>{topBar}</View>
+        </View>
+      ) : null}
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <View style={styles.column}>{children}</View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  bar: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  scroll: { flexGrow: 1, alignItems: 'center', paddingBottom: space[32] },
+  column: { width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: screenMargin, paddingTop: space[16], gap: space[16] },
+});

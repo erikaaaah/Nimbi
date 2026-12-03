@@ -31,6 +31,9 @@ export const menuItems = [
   { name: 'Build steps', hint: 'what to do next' },
   { name: 'The tool rack', hint: 'what you own' },
   { name: 'Make for others', hint: 'open your studio, sell what you’ve made' },
+  { name: 'The Hallola app', hint: 'Discover, Market, + Post, Projects, Profile', href: '/discover' },
+  { name: 'Onboarding', hint: 'welcome, create account, the first questions', href: '/onboarding' },
+  { name: 'Design system', hint: 'every token and component, for the team', href: '/design-system' },
 ] as const;
 
 export const ideaPrompts = ['Scary', 'Funny', 'Something that flies'];

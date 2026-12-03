@@ -1,0 +1,76 @@
+import type { ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Txt, useTheme } from '@/components/ds/theme';
+import { radius, screenMargin, shadow, space } from '@/constants/tokens';
+
+import { MAX_WIDTH } from './app-screen';
+
+/**
+ * A bottom sheet: slides up over a dimmed screen, with a grabber, a title and an optional
+ * note. Tap outside or swipe the system back gesture to close.
+ */
+export function Sheet({
+  visible,
+  onClose,
+  title,
+  note,
+  footer,
+  children,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  title?: string;
+  note?: string;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <View style={styles.wrap}>
+        <Pressable
+          style={[StyleSheet.absoluteFill, { backgroundColor: shadow.scrimBottom }]}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+        />
+        <View
+          style={[
+            styles.sheet,
+            { backgroundColor: c.surface, paddingBottom: Math.max(insets.bottom, space[16]) },
+          ]}
+          accessibilityViewIsModal>
+          <View style={[styles.grabber, { backgroundColor: c.border }]} />
+          <ScrollView contentContainerStyle={styles.body} bounces={false}>
+            {title ? (
+              <Txt variant="headingSmall" accessibilityRole="header">
+                {title}
+              </Txt>
+            ) : null}
+            {note ? <Txt color="inkMuted">{note}</Txt> : null}
+            {children}
+          </ScrollView>
+          {footer ? <View style={styles.footer}>{footer}</View> : null}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
+  sheet: {
+    width: '100%',
+    maxWidth: MAX_WIDTH,
+    maxHeight: '85%',
+    borderTopLeftRadius: radius.large + 6,
+    borderTopRightRadius: radius.large + 6,
+    paddingTop: space[12],
+  },
+  grabber: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: space[8] },
+  body: { paddingHorizontal: screenMargin, paddingBottom: space[16], gap: space[12] },
+  footer: { paddingHorizontal: screenMargin, flexDirection: 'row', alignItems: 'center', gap: space[16] },
+});

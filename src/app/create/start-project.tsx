@@ -1,0 +1,136 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { AppScreen } from '@/components/app/app-screen';
+import { ChipChoice, ChoiceCard, DashedButton, FieldLabel, SelectField, TextLink } from '@/components/app/blocks';
+import { Sheet } from '@/components/app/sheet';
+import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
+import { Txt, useTheme } from '@/components/ds/theme';
+import { borderWidth, radius, space } from '@/constants/tokens';
+import { fitModels } from '@/data/hallola';
+
+type How = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
+const HOW: { how: How; title: string; body: string; detail: string }[] = [
+  { how: 'Commission', title: 'Commission it', body: 'Find a maker to make it for you', detail: 'Commission from a maker' },
+  { how: 'Me', title: 'Make it yourself', body: 'Tips, tutorials, or ask the community', detail: "I'll make it" },
+  { how: 'Buy', title: 'Buy it', body: 'Search the Market', detail: 'Buy it on the Market' },
+  { how: 'Swap', title: 'Swap for it', body: 'Pieces others are trading or giving away', detail: 'Swap for them' },
+];
+const TONE: Record<How, TagKind> = { Commission: 'project', Me: 'new', Buy: 'forSale', Swap: 'forSale', 'Not decided': 'forSale' };
+
+/** P6 · Start a project, and P6b · How will you get it? (one piece at a time). */
+export default function StartProjectScreen() {
+  const { c } = useTheme();
+  const [name, setName] = useState('');
+  const [who, setWho] = useState<string | null>(null);
+  const [notes, setNotes] = useState('');
+  const [pieces, setPieces] = useState<{ name: string; how: How }[]>([]);
+  const [newPiece, setNewPiece] = useState('');
+  const [choosing, setChoosing] = useState<number | null>(null);
+  const [whoOpen, setWhoOpen] = useState(false);
+  const [visibility, setVisibility] = useState('Only me');
+
+  const model = fitModels.find((f) => f.id === who);
+  const addPiece = () => {
+    const n = newPiece.trim();
+    if (!n) return;
+    setPieces([...pieces, { name: n, how: 'Not decided' }]);
+    setNewPiece('');
+  };
+
+  return (
+    <AppScreen title="New project" tab="post">
+      <DashedButton label="+ Add pictures for the look" onPress={() => router.push('/projects/look-board')} />
+      <Input label="Name" placeholder="e.g. Fairy costume for Halloween" value={name} onChangeText={setName} />
+
+      <FieldLabel>Who wears it</FieldLabel>
+      <SelectField
+        value={model?.name}
+        detail={model?.detail}
+        person={model?.name}
+        placeholder="Choose a fit model"
+        onPress={() => setWhoOpen(true)}
+      />
+      <Txt variant="caption" color="inkMuted">
+        Pick from your fit models, or leave it open.
+      </Txt>
+
+      <Input label="Notes (optional)" placeholder="What's it for? Anything a maker should know?" value={notes} onChangeText={setNotes} multiline />
+
+      <FieldLabel>Pieces · how each one gets made</FieldLabel>
+      {pieces.length === 0 ? (
+        <Txt variant="caption" color="inkMuted">
+          {"Break the costume into pieces: wings, mask, armor… Then choose how you'll get each one."}
+        </Txt>
+      ) : null}
+      {pieces.map((p, i) => (
+        <Pressable
+          key={`${p.name}${i}`}
+          accessibilityRole="button"
+          accessibilityLabel={`${p.name}. ${p.how}. Change`}
+          onPress={() => setChoosing(i)}
+          style={[styles.piece, { borderColor: c.border, backgroundColor: c.surface }]}>
+          <View style={styles.flex}>
+            <Txt variant="bodyStrong">{p.name}</Txt>
+            <Txt variant="caption" color="inkMuted">
+              {p.how === 'Not decided' ? 'Not decided yet · tap to choose' : HOW.find((h) => h.how === p.how)?.detail}
+            </Txt>
+          </View>
+          <Tag kind={TONE[p.how]} label={p.how} />
+        </Pressable>
+      ))}
+      <View style={styles.addRow}>
+        <View style={styles.flex}>
+          <Input label="+ Add a piece" placeholder="e.g. Escrima sticks" value={newPiece} onChangeText={setNewPiece} inputProps={{ onSubmitEditing: addPiece, returnKeyType: 'done' }} />
+        </View>
+        <Button label="Add" variant="secondary" onPress={addPiece} disabled={!newPiece.trim()} />
+      </View>
+
+      <FieldLabel>Who can see it</FieldLabel>
+      <ChipChoice options={['Only me', 'Makers I send it to', 'Everyone']} value={visibility} onChange={setVisibility} />
+
+      <Button label="Create project" block disabled={!name.trim()} onPress={() => router.replace('/projects')} />
+
+      <Sheet visible={whoOpen} onClose={() => setWhoOpen(false)} title="Who wears it">
+        {fitModels.map((f) => (
+          <ChoiceCard
+            key={f.id}
+            title={f.name}
+            body={f.detail}
+            onPress={() => {
+              setWho(f.id);
+              setWhoOpen(false);
+            }}
+          />
+        ))}
+        <TextLink label="+ Add a fit model" underline={false} onPress={() => { setWhoOpen(false); router.push('/fit-models/add'); }} />
+      </Sheet>
+
+      <Sheet
+        visible={choosing !== null}
+        onClose={() => setChoosing(null)}
+        title={choosing !== null ? `How will you get the ${pieces[choosing]?.name.toLowerCase()}?` : undefined}
+        note="You can change your mind any time.">
+        {HOW.map((h) => (
+          <ChoiceCard
+            key={h.how}
+            title={h.title}
+            body={h.body}
+            onPress={() => {
+              if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, how: h.how } : p)));
+              setChoosing(null);
+            }}
+          />
+        ))}
+        <TextLink center label="Decide later" tone="ink" onPress={() => setChoosing(null)} />
+      </Sheet>
+    </AppScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  piece: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[12], borderRadius: radius.medium, borderWidth: borderWidth.default },
+  addRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space[12] },
+});
