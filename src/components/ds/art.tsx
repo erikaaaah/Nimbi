@@ -64,16 +64,23 @@ export type TextureName = keyof typeof TEXTURES;
 export function Texture({
   name,
   style,
+  flat,
   children,
 }: {
   name: TextureName;
   style?: StyleProp<ViewStyle>;
+  /** Square corners, for a full-screen background. */
+  flat?: boolean;
   children?: ReactNode;
 }) {
   const { c } = useTheme();
   const t = TEXTURES[name];
   return (
-    <ImageBackground source={t.source} resizeMode="cover" style={[styles.texture, style]} imageStyle={styles.image}>
+    <ImageBackground
+      source={t.source}
+      resizeMode="cover"
+      style={[flat ? styles.clip : styles.texture, style]}
+      imageStyle={[styles.imageFill, !flat && styles.image]}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: c.background, opacity: t.tint }]} />
       {children}
     </ImageBackground>
@@ -82,5 +89,8 @@ export function Texture({
 
 const styles = StyleSheet.create({
   texture: { borderRadius: radius.large, overflow: 'hidden' },
+  clip: { overflow: 'hidden' },
+  // Without this the web build keeps the photo at its own pixel size instead of covering the surface.
+  imageFill: { width: '100%', height: '100%' },
   image: { borderRadius: radius.large },
 });

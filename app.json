@@ -32,6 +32,19 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Hallola uses your approximate area to show makers, materials and tools near you. Your exact address is never shared."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Hallola only receives the photos you add: your profile photo and pictures of your work.",
+          "cameraPermission": "Take a profile photo or a picture of something you've made."
+        }
       ]
     ],
     "experiments": {

@@ -17,16 +17,38 @@ import { borderWidth, color, type, type Colors, type ColorScheme, type ColorToke
 
 const SchemeOverride = createContext<ColorScheme | null>(null);
 
-/** Forces light or dark for everything inside it (the design system page uses this). Omit `scheme` to follow the device. */
+/** The person's choice in Account › Appearance. "system" follows the phone. */
+export type AppearancePref = ColorScheme | 'system';
+const Appearance = createContext<{ pref: AppearancePref; setPref: (p: AppearancePref) => void }>({
+  pref: 'system',
+  setPref: () => {},
+});
+
+/** Holds the Appearance setting for the whole app. Wraps the root layout. */
+export function AppearanceProvider({ children }: { children: ReactNode }) {
+  const [pref, setPref] = useState<AppearancePref>('system');
+  return <Appearance.Provider value={{ pref, setPref }}>{children}</Appearance.Provider>;
+}
+
+/** Read and change the Appearance setting (AP1). */
+export function useAppearance() {
+  return useContext(Appearance);
+}
+
+/** Forces light or dark for everything inside it (the design system page uses this). Omit `scheme` to follow the app setting. */
 export function ThemeProvider({ scheme, children }: { scheme?: ColorScheme; children: ReactNode }) {
   return <SchemeOverride.Provider value={scheme ?? null}>{children}</SchemeOverride.Provider>;
 }
 
-/** The current colors. Follows the device's light or dark setting unless a ThemeProvider overrides it. */
+/**
+ * The current colors. In order: a ThemeProvider override, then the Appearance setting, then
+ * the device's light or dark setting.
+ */
 export function useTheme(): { scheme: ColorScheme; c: Colors } {
   const override = useContext(SchemeOverride);
+  const { pref } = useContext(Appearance);
   const device = useColorScheme();
-  const scheme: ColorScheme = override ?? (device === 'dark' ? 'dark' : 'light');
+  const scheme: ColorScheme = override ?? (pref !== 'system' ? pref : device === 'dark' ? 'dark' : 'light');
   return { scheme, c: color[scheme] };
 }
 

@@ -13,7 +13,7 @@ import { FocusRing, Txt, useInteraction, useTheme, type InteractionState } from 
 export const TABS: { name: TabIconName; label: string }[] = [
   { name: 'discover', label: 'Discover' },
   { name: 'market', label: 'Market' },
-  { name: 'post', label: 'Post' },
+  { name: 'post', label: '+ Post' },
   { name: 'projects', label: 'Projects' },
   { name: 'profile', label: 'Profile' },
 ];
@@ -42,7 +42,7 @@ export function TabItem({
       <Pressable
         accessibilityRole="tab"
         accessibilityLabel={label}
-        accessibilityState={{ selected: !!selected }}
+        aria-selected={!!selected}
         onPress={onPress}
         {...handlers}
         style={[styles.tab, pressed && { backgroundColor: c.subtle }]}>
@@ -66,7 +66,8 @@ export function TabBar({
   onChange,
   inset = 0,
 }: {
-  active: TabIconName;
+  /** The lit tab. Omit on screens outside the tabs (Inbox, Notifications). */
+  active?: TabIconName;
   onChange?: (name: TabIconName) => void;
   inset?: number;
 }) {
@@ -90,23 +91,36 @@ export function TabBar({
  */
 export function TopBar({
   title,
+  titleNode,
   onBack,
   action,
   onAction,
+  right,
 }: {
   title: string;
+  /** Replaces the title text (e.g. an avatar and a name in a conversation). `title` stays the accessible name. */
+  titleNode?: ReactNode;
   onBack?: () => void;
   action?: string;
   onAction?: () => void;
+  /** Anything else for the right slot, such as "Alerts · 2" or a ⋯ menu. */
+  right?: ReactNode;
 }) {
   const { c } = useTheme();
   return (
     <View style={[styles.topBar, { backgroundColor: c.background }]}>
       <View style={styles.slot}>{onBack ? <BackButton onPress={onBack} /> : null}</View>
-      <Txt variant="bodyStrong" accessibilityRole="header" numberOfLines={1} style={styles.title}>
-        {title}
-      </Txt>
+      {titleNode ? (
+        <View accessibilityRole="header" accessibilityLabel={title} style={styles.titleNode}>
+          {titleNode}
+        </View>
+      ) : (
+        <Txt variant="bodyStrong" accessibilityRole="header" numberOfLines={1} style={styles.title}>
+          {title}
+        </Txt>
+      )}
       <View style={[styles.slot, styles.slotRight]}>
+        {right}
         {action ? (
           <Pressable accessibilityRole="button" onPress={onAction} hitSlop={12} style={styles.action}>
             <Txt variant="bodyStrong" color="accentPressed">
@@ -144,7 +158,7 @@ export function MenuRow({
     <FocusRing on={focused && !disabled} radius={0}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: !!disabled }}
+        aria-disabled={!!disabled}
         disabled={disabled}
         onPress={onPress}
         {...handlers}
@@ -177,6 +191,7 @@ const styles = StyleSheet.create({
   slot: { width: 96, alignItems: 'flex-start' },
   slotRight: { alignItems: 'flex-end' },
   title: { flex: 1, textAlign: 'center' },
+  titleNode: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[8] },
   action: { minHeight: hitTarget, justifyContent: 'center' },
   menuRow: {
     flexDirection: 'row',
