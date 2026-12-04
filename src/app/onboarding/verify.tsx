@@ -9,15 +9,20 @@ import { TopBar } from '@/components/ds/navigation';
 import { DsScreen } from '@/components/ds/screen';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
+import { authMessage } from '@/lib/auth-errors';
+import { supabase } from '@/lib/supabase';
 
 const LENGTH = 6;
 
-/** O2b · Verify your email: a 6-digit code, with resend after a short wait. */
+/** O2b · Verify your email: the 6-digit code Supabase emailed, with resend after a short wait. */
 export default function VerifyScreen() {
-  const { email = 'marisol.m@email.com' } = useLocalSearchParams<{ email?: string }>();
+  const { email = '' } = useLocalSearchParams<{ email?: string }>();
   const { c } = useTheme();
   const [code, setCode] = useState('');
   const [wait, setWait] = useState(42);
+  const [checking, setChecking] = useState(false);
+  const [problem, setProblem] = useState<string | undefined>();
+  const [notice, setNotice] = useState<string | undefined>();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
   useEffect(() => {
@@ -26,6 +31,26 @@ export default function VerifyScreen() {
     return () => clearTimeout(t);
   }, [wait]);
 
+  const verify = async () => {
+    setProblem(undefined);
+    setNotice(undefined);
+    setChecking(true);
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
+    setChecking(false);
+    if (error) return setProblem(authMessage(error));
+    // Verified and signed in: on to the first onboarding question.
+    router.replace('/onboarding/interests');
+  };
+
+  const resend = async () => {
+    setProblem(undefined);
+    setWait(42);
+    const { error } = await supabase.auth.resend({ type: 'signup', email });
+    if (error) return setProblem(authMessage(error));
+    setCode('');
+    setNotice(`We sent a new code to ${email}.`);
+  };
+
   return (
     <DsScreen
       background={<Texture name="linen" flat style={StyleSheet.absoluteFill} />}
@@ -33,7 +58,7 @@ export default function VerifyScreen() {
       <Txt variant="heading" accessibilityRole="header">
         Check your email
       </Txt>
-      <Txt color="inkMuted">{`We sent a 6-digit code to ${email}.`}</Txt>
+      <Txt color="inkMuted">{`We sent a 6-digit code to ${email || 'your email'}.`}</Txt>
 
       {/* One real field, drawn as six boxes, so paste and autofill both work. */}
       <View>
@@ -41,7 +66,10 @@ export default function VerifyScreen() {
           ref={input}
           accessibilityLabel="6-digit code"
           value={code}
-          onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, LENGTH))}
+          onChangeText={(t) => {
+            setCode(t.replace(/\D/g, '').slice(0, LENGTH));
+            setProblem(undefined);
+          }}
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           autoComplete="one-time-code"
@@ -60,7 +88,7 @@ export default function VerifyScreen() {
                 style={[
                   styles.box,
                   {
-                    borderColor: filled || next ? c.ink : c.border,
+                    borderColor: problem ? c.alert : filled || next ? c.ink : c.border,
                     borderWidth: next ? borderWidth.strong : borderWidth.default,
                   },
                 ]}>
@@ -71,12 +99,27 @@ export default function VerifyScreen() {
         </View>
       </View>
 
-      <Button label="Verify" block disabled={code.length < LENGTH} onPress={() => router.replace('/onboarding/interests')} />
+      {problem ? (
+        <Txt variant="caption" color="alert" accessibilityRole="alert">
+          {problem}
+        </Txt>
+      ) : notice ? (
+        <Txt variant="caption" color="inkMuted" accessibilityLiveRegion="polite">
+          {notice}
+        </Txt>
+      ) : null}
+
+      <Button
+        label={checking ? 'Checking…' : 'Verify'}
+        block
+        disabled={code.length < LENGTH || checking || !email}
+        onPress={verify}
+      />
       <View style={styles.links}>
         <TextLink
           center
           label={wait > 0 ? `Resend code · 0:${String(wait).padStart(2, '0')}` : 'Resend code'}
-          onPress={() => (wait > 0 ? undefined : setWait(42))}
+          onPress={() => (wait > 0 || !email ? undefined : resend())}
         />
         <TextLink center label="Change email" onPress={() => router.back()} />
       </View>

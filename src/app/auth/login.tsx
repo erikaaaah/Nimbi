@@ -2,23 +2,36 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { TextLink } from '@/components/app/blocks';
+import { TextLink, notYet } from '@/components/app/blocks';
 import { Texture } from '@/components/ds/art';
 import { Wordmark } from '@/components/ds/brand';
 import { Button, Input } from '@/components/ds/controls';
 import { DsScreen } from '@/components/ds/screen';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
+import { authMessage } from '@/lib/auth-errors';
+import { supabase } from '@/lib/supabase';
 
-/** A1 · Log in. Nobody is signed in yet: every path opens the app. */
+/** A1 · Log in with email and password (Supabase). Apple and Google aren't set up yet. */
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | undefined>();
-  const enter = () => router.replace('/discover');
-  const submit = () => {
-    if (!/^\S+@\S+\.\S+$/.test(email.trim()) || !password) return setError('Check your email and password.');
-    enter();
+  const [checking, setChecking] = useState(false);
+  const submit = async () => {
+    const address = email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(address) || !password) return setError('Check your email and password.');
+    setChecking(true);
+    const { error: failed } = await supabase.auth.signInWithPassword({ email: address, password });
+    if (failed?.code === 'email_not_confirmed') {
+      // They signed up but never entered the code: send a fresh one and finish verifying.
+      await supabase.auth.resend({ type: 'signup', email: address });
+      setChecking(false);
+      return router.push({ pathname: '/onboarding/verify', params: { email: address } });
+    }
+    setChecking(false);
+    if (failed) return setError(authMessage(failed));
+    router.replace('/discover');
   };
   return (
     <DsScreen background={<Texture name="linen" flat style={StyleSheet.absoluteFill} />}>
@@ -28,8 +41,8 @@ export default function LoginScreen() {
           Welcome back
         </Txt>
       </View>
-      <Button label="Continue with Apple" block onPress={enter} />
-      <Button label="Continue with Google" block onPress={enter} />
+      <Button label="Continue with Apple" block onPress={() => notYet('Logging in with Apple')} />
+      <Button label="Continue with Google" block onPress={() => notYet('Logging in with Google')} />
       <Txt variant="caption" color="inkMuted" style={styles.center}>
         or
       </Txt>
@@ -53,7 +66,7 @@ export default function LoginScreen() {
         inputProps={{ secureTextEntry: true, autoComplete: 'current-password', textContentType: 'password', onSubmitEditing: submit }}
       />
       <TextLink label="Forgot password?" underline={false} href="/auth/reset-password" />
-      <Button label="Log in" block onPress={submit} />
+      <Button label={checking ? 'Logging in…' : 'Log in'} block disabled={checking} onPress={submit} />
       <TextLink center label="New here? Create an account" tone="ink" onPress={() => router.replace('/onboarding/create-account')} />
     </DsScreen>
   );
