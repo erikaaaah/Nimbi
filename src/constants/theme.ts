@@ -15,8 +15,6 @@ export const Colors = {
   borderSoft: '#D4D4D4',
   primary: '#111111',
   onPrimary: '#FFFFFF',
-  // Reserved for the studio assistant ("fairy"). In the brand this becomes #FFD426.
-  assistant: '#FFFFFF',
 } as const;
 
 export const Spacing = {

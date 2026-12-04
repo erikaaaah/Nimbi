@@ -36,7 +36,7 @@ export function Eyebrow({ children, style }: TextProps) {
   return <Text style={[styles.eyebrow, style]}>{children}</Text>;
 }
 
-/** Scrolling page column with safe-area padding. Leaves room at the bottom for the fairy. */
+/** Scrolling page column with safe-area padding. */
 export function Screen({
   children,
   header,

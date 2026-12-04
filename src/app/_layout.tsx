@@ -48,7 +48,6 @@ function AppStack() {
           contentStyle: { backgroundColor: c.background },
         }}>
         <Stack.Screen name="index" options={{ title: 'Hallola', contentStyle: { backgroundColor: Colors.background } }} />
-        <Stack.Screen name="studio" options={{ title: 'The Studio', contentStyle: { backgroundColor: Colors.background } }} />
         <Stack.Screen name="menu" options={{ title: 'Menu', presentation: 'modal', contentStyle: { backgroundColor: Colors.background } }} />
         <Stack.Screen name="design-system" options={{ title: 'Design system' }} />
         <Stack.Screen name="projects/markup" options={{ title: 'Mark up', presentation: 'fullScreenModal' }} />
