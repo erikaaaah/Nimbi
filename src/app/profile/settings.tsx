@@ -27,7 +27,7 @@ export default function SellerSettingsScreen() {
       <Switch label="Meet in public for swaps" value={publicMeet} onValueChange={setPublicMeet} />
       <View>
         <ListRow label="Blocked makers" value="0" />
-        <ListRow label="Community guidelines" href="/account/help" />
+        <ListRow label="Community guidelines" href="/help/guidelines" />
       </View>
       <TextLink center label="Log out" tone="alert" onPress={() => router.replace('/onboarding')} />
     </AppScreen>

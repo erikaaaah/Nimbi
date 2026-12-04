@@ -32,7 +32,7 @@ export default function DeliveredScreen() {
       <Button label="Confirm it arrived · pay $28" block onPress={() => router.replace({ pathname: '/market/review', params: { with: 'rosa' } })} />
       <View style={styles.row}>
         <Button label="Ask for a fix" variant="secondary" block style={styles.flex} small onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: 'rosa' } })} />
-        <Button label="Report a problem" variant="secondary" block style={styles.flex} small onPress={() => router.push('/account/help')} />
+        <Button label="Report a problem" variant="secondary" block style={styles.flex} small onPress={() => router.push('/help/problem')} />
       </View>
       <TextLink center label="Add it to Mia's collection" tone="ink" href="/profile/saved" />
     </AppScreen>

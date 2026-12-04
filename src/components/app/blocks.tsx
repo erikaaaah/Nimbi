@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { Chip, Tag, type TagKind } from '@/components/ds/controls';
+import { Check, Chip, Tag, type TagKind } from '@/components/ds/controls';
 import { ChevronRight } from '@/components/ds/icons';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space } from '@/constants/tokens';
@@ -205,10 +205,44 @@ export function CheckRow({ label, checked, onPress }: { label: string; checked: 
   );
 }
 
+/**
+ * Figma "Check row": the round check and its label, for "pick any that apply" lists
+ * (report reasons). The whole row is the tap target; keyboard focus rings the check.
+ */
+export function CheckOption({ label, checked, onPress }: { label: string; checked: boolean; onPress: () => void }) {
+  const { handlers, focused } = useInteraction();
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      aria-checked={checked}
+      accessibilityLabel={label}
+      onPress={onPress}
+      {...handlers}
+      style={styles.checkOption}>
+      <Check on={checked} focused={focused} />
+      <Txt style={styles.flex}>{label}</Txt>
+    </Pressable>
+  );
+}
+
+/** An outlined box of Check rows under a small label: "What's wrong?". Pick any. */
+export function CheckGroup({ title, options, value, onChange }: { title: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <Panel tone="outline" style={styles.infoBox}>
+      <Txt variant="label" color="inkMuted" style={styles.labelPlain}>
+        {title}
+      </Txt>
+      {options.map((o) => (
+        <CheckOption key={o} label={o} checked={value.includes(o)} onPress={() => onChange(toggle(value, o))} />
+      ))}
+    </Panel>
+  );
+}
+
 /* ------------------------------------------------------------ Surfaces */
 
-/** A plain outlined card on surface. */
-export function Panel({ children, style, tone }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'note' | 'surface' }) {
+/** A plain outlined card on surface. `outline` drops the fill: a box of notes on the page background. */
+export function Panel({ children, style, tone }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'note' | 'surface' | 'outline' }) {
   const { c } = useTheme();
   return (
     <View
@@ -216,11 +250,29 @@ export function Panel({ children, style, tone }: { children: ReactNode; style?: 
         styles.panel,
         tone === 'note'
           ? { backgroundColor: c.note, borderColor: c.note }
-          : { backgroundColor: c.surface, borderColor: c.border },
+          : tone === 'outline'
+            ? { backgroundColor: 'transparent', borderColor: c.border }
+            : { backgroundColor: c.surface, borderColor: c.border },
         style,
       ]}>
       {children}
     </View>
+  );
+}
+
+/** An outlined box of short notes under a small label: "Safety basics", a guideline, "What happens next". */
+export function InfoBox({ title, lines }: { title: string; lines: string[] }) {
+  return (
+    <Panel tone="outline" style={styles.infoBox}>
+      <Txt variant="label" color="inkMuted" style={styles.labelPlain}>
+        {title}
+      </Txt>
+      {lines.map((line) => (
+        <Txt key={line} variant="caption" color="inkMuted">
+          {line}
+        </Txt>
+      ))}
+    </Panel>
   );
 }
 
@@ -713,8 +765,13 @@ const styles = StyleSheet.create({
   segment: { flex: 1, minHeight: 40, borderRadius: radius.small + 2, alignItems: 'center', justifyContent: 'center' },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 44 },
+  // The focus ring on the check is the indicator, so the browser's own outline is off.
+  checkOption: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, outlineStyle: 'solid', outlineWidth: 0 },
   box: { width: 22, height: 22, borderRadius: 4, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   panel: { borderRadius: radius.large, borderWidth: borderWidth.default, padding: space[16], gap: space[8] },
+  infoBox: { borderRadius: 12, gap: 6 },
+  // These box titles are sentence case in Figma, unlike the all-caps section label.
+  labelPlain: { textTransform: 'none', letterSpacing: 0 },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',

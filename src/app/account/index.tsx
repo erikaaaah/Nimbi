@@ -31,7 +31,7 @@ export default function AccountScreen() {
         <ListRow label="Notifications" href="/account/notifications" />
         <ListRow label="Purchases and orders" href="/account/orders" />
         <ListRow label="Saved" value="12" href="/profile/saved" />
-        <ListRow label="Help and safety" href="/account/help" />
+        <ListRow label="Help and safety" href="/help" />
       </View>
       <TextLink center label="Log out" tone="alert" onPress={() => router.replace('/onboarding')} />
     </AppScreen>

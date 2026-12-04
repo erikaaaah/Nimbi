@@ -164,7 +164,7 @@ export default function ConversationScreen() {
           <ChoiceCard title="Write a quote" onPress={() => { setMenu(false); router.push('/requests/quote'); }} />
         ) : null}
         <ChoiceCard title="Mute notifications" onPress={() => setMenu(false)} />
-        <ChoiceCard title="Report or block" onPress={() => { setMenu(false); router.push('/account/help'); }} />
+        <ChoiceCard title="Report or block" onPress={() => { setMenu(false); router.push('/help/report'); }} />
       </Sheet>
     </AppScreen>
   );
