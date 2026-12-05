@@ -59,7 +59,7 @@ npx eslint .      # lint
 
 ```
 src/app/          screens (Expo Router: the file path is the URL)
-src/components/   shared UI: buttons, cards, top bar, the fairy
+src/components/   shared UI: the design system (ds/) and app blocks (app/)
 src/constants/    design tokens: colors, spacing, type
 src/data/         placeholder content until Supabase is wired up
 src/lib/          the Supabase client
