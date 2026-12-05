@@ -16,7 +16,7 @@ export default function ListingScreen() {
   const message = () => router.push({ pathname: '/inbox/[id]', params: { id: `new-${l.seller}` } });
 
   return (
-    <AppScreen title="Listing" tab="market">
+    <AppScreen title="Listing" tab="discover">
       <Thumb label={l.label} height={260} />
       <View style={styles.head}>
         <Tag kind="forSale" label={l.kind} />

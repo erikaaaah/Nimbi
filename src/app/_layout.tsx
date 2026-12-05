@@ -1,4 +1,4 @@
-import { DMSans_400Regular, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
+import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 import { Fasthand_400Regular } from '@expo-google-fonts/fasthand';
 import { Sora_600SemiBold, Sora_700Bold } from '@expo-google-fonts/sora';
 import { useFonts } from 'expo-font';
@@ -16,6 +16,7 @@ export default function RootLayout() {
   // The Carnival type faces. Keys match `font` in constants/tokens.ts.
   const [loaded, error] = useFonts({
     DMSans_400Regular,
+    DMSans_500Medium,
     DMSans_600SemiBold,
     DMSans_700Bold,
     Sora_600SemiBold,

@@ -23,7 +23,7 @@ export default function SwapAgreedScreen() {
   const [directions, setDirections] = useState(false);
   const [copied, setCopied] = useState(false);
   return (
-    <AppScreen title="Swap agreed" tab="market">
+    <AppScreen title="Swap agreed" tab="discover">
       <Done title="Swap agreed" body="Paint set for foam offcuts, with Dev Patel." />
       <Receipt
         rows={[

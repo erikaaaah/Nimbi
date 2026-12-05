@@ -10,7 +10,7 @@ import { space } from '@/constants/tokens';
 /** S2 · Swap offer received (Dev's view): what Sam offers, for what, and accept, counter or decline. */
 export default function SwapOfferScreen() {
   return (
-    <AppScreen title="Swap offer" tab="market">
+    <AppScreen title="Swap offer" tab="discover">
       <Tag kind="commission" label="Dev's view" />
       <Txt variant="heading" accessibilityRole="header">
         Sam wants to swap

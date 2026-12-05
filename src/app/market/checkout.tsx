@@ -23,7 +23,7 @@ export default function CheckoutScreen() {
   const total = price + (ship ? SHIPPING : 0);
 
   return (
-    <AppScreen title="Checkout" tab="market">
+    <AppScreen title="Checkout" tab="discover">
       <Txt variant="heading" accessibilityRole="header">
         Checkout
       </Txt>

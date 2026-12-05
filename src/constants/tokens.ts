@@ -145,6 +145,8 @@ export const font = {
   text: 'DMSans_400Regular',
   textSemiBold: 'DMSans_600SemiBold',
   textBold: 'DMSans_700Bold',
+  /** Hallola/Caption medium: segmented controls, list labels. */
+  textMedium: 'DMSans_500Medium',
 } as const;
 
 /** Type scale (Figma text styles Hallola/…): size / line height in px. */

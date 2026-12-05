@@ -13,7 +13,7 @@ export default function CommissionSettingsScreen() {
   const [open, setOpen] = useState(true);
   const [slots, setSlots] = useState(3);
   return (
-    <AppScreen title="Commissions" tab="post">
+    <AppScreen title="Commissions">
       <Panel>
         <Switch label="Taking commissions" value={open} onValueChange={setOpen} />
         <Txt variant="caption" color="inkMuted">

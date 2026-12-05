@@ -21,7 +21,7 @@ export default function ShareTutorialScreen() {
   const [time, setTime] = useState('2 hours');
 
   return (
-    <AppScreen title="Share a tutorial" tab="post">
+    <AppScreen title="Share a tutorial">
       <Thumb label={video ?? 'Wig'} height={180} />
       <FieldLabel>Video · recommended</FieldLabel>
       <Txt variant="caption" color="inkMuted">

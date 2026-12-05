@@ -1,6 +1,6 @@
 import { router, Stack } from 'expo-router';
 
-import { AppScreen, BarLink } from '@/components/app/app-screen';
+import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
 import { ChoiceCard } from '@/components/app/blocks';
 import { Txt } from '@/components/ds/theme';
 
@@ -12,10 +12,10 @@ const CHOICES = [
   { title: 'Share a tutorial', body: 'Step by step, with photos', href: '/create/tutorial' as const },
 ];
 
-/** P1 · What are you sharing? The + Post tab. */
+/** P1 · What are you sharing? Reached from Projects and Profile (v3 has no + Post tab). */
 export default function CreateScreen() {
   return (
-    <AppScreen title="Post" tab="post" home right={<BarLink label="Inbox · 2" href="/inbox" strong />}>
+    <AppScreen title="Post" home right={<HeaderIcons />}>
       <Stack.Screen options={{ animation: 'none' }} />
       <Txt variant="heading" accessibilityRole="header">
         What are you sharing?

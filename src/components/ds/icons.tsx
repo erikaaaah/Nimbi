@@ -78,3 +78,44 @@ export function SewnButton({
     </Svg>
   );
 }
+
+/* Top bar icons (Figma: Icon/Search, Icon/Bell, Icon/Inbox, from the Step 5 audit). */
+
+export function SearchIcon({ color, size = 22 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 22 22">
+      <Circle cx={9.5} cy={9.5} r={6} fill="none" stroke={color} strokeWidth={1.6} />
+      <Path d="M14 14 19 19" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function BellIcon({ color, size = 22 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 22 22">
+      <Path
+        d="M6 15v-5a5 5 0 0 1 10 0v5l1.5 2h-13L6 15Z"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+      <Path d="M9 19a2 2 0 0 0 4 0" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
+      <Circle cx={16.5} cy={5.5} r={3} fill="none" stroke={color} strokeWidth={1} />
+    </Svg>
+  );
+}
+
+export function EnvelopeIcon({ color, size = 24 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M5.5 6h13A2.5 2.5 0 0 1 21 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-8A2.5 2.5 0 0 1 5.5 6Z"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.6}
+      />
+      <Path d="m4 8 8 6 8-6" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

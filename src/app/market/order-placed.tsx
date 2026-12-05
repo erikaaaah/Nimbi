@@ -11,7 +11,7 @@ export default function OrderPlacedScreen() {
   const l = listingById(id);
   const first = people[l.seller].name.split(' ')[0];
   return (
-    <AppScreen title="Order" tab="market">
+    <AppScreen title="Order" tab="discover">
       <Done title="Order placed" body={`${first} ships within 2 days. We'll tell you when it's on its way.`} />
       <Panel>
         <Steps

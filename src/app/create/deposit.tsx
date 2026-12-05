@@ -11,7 +11,7 @@ export default function DepositScreen() {
   const [much, setMuch] = useState('40%');
   const [when, setWhen] = useState('When the buyer accepts');
   return (
-    <AppScreen title="Deposit" tab="post">
+    <AppScreen title="Deposit">
       <Txt variant="heading" accessibilityRole="header">
         Deposit
       </Txt>

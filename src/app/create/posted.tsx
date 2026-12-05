@@ -33,7 +33,7 @@ export default function PostedScreen() {
   const { kind = 'work' } = useLocalSearchParams<{ kind?: keyof typeof KINDS }>();
   const k = KINDS[kind] ?? KINDS.work;
   return (
-    <AppScreen title="Posted" tab="post" back={false}>
+    <AppScreen title="Posted" back={false}>
       <Done title={k.title} body={k.body} />
       <ListingRow imageLabel={k.item.label} title={k.item.title} meta={k.item.meta} href={k.href} />
       <Button label={k.view} block onPress={() => router.navigate(k.href)} />
