@@ -2,13 +2,15 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { TextLink } from '@/components/app/blocks';
+import { TextLink, notYet } from '@/components/app/blocks';
 import { Texture } from '@/components/ds/art';
 import { Button, Check, Input } from '@/components/ds/controls';
 import { TopBar } from '@/components/ds/navigation';
 import { DsScreen } from '@/components/ds/screen';
 import { Txt, useInteraction } from '@/components/ds/theme';
 import { hitTarget, space } from '@/constants/tokens';
+import { authMessage } from '@/lib/auth-errors';
+import { supabase } from '@/lib/supabase';
 
 type Errors = { name?: string; email?: string; password?: string; terms?: string };
 type Values = { name: string; email: string; password: string; agreed: boolean };
@@ -26,21 +28,37 @@ function check({ name, email, password, agreed }: Values): Errors {
 /**
  * O2 · Create account, with its states O2e (errors) and O2f–O2i (keyboard focus).
  * Apple or Google first, or name, email, password and the terms.
- * Accounts aren't created yet: every path goes on to verify the email.
+ * Creates the account in Supabase, which emails a 6-digit code, then goes on to verify it (O2b).
  */
 export default function CreateAccountScreen() {
   const [values, setValues] = useState<Values>({ name: '', email: '', password: '', agreed: false });
   const [errors, setErrors] = useState<Errors>({});
   const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<string | undefined>();
 
-  const next = () =>
-    router.push({ pathname: '/onboarding/verify', params: values.email.trim() ? { email: values.email.trim() } : {} });
-
-  const submit = () => {
+  const submit = async () => {
     const found = check(values);
     setErrors(found);
     setTried(true);
-    if (Object.keys(found).length === 0) next();
+    setProblem(undefined);
+    if (Object.keys(found).length > 0) return;
+
+    const email = values.email.trim();
+    setSending(true);
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: values.password,
+      options: { data: { name: values.name.trim() } },
+    });
+    setSending(false);
+    if (error) return setProblem(authMessage(error));
+    // With "Confirm email" on, Supabase doesn't say an email is taken (so nobody can fish for
+    // accounts); it returns a user with no identities instead.
+    if (data.user && data.user.identities?.length === 0) {
+      return setProblem('There’s already an account with this email. Log in instead.');
+    }
+    router.push({ pathname: '/onboarding/verify', params: { email } });
   };
 
   // After the first try, errors clear as soon as a field is fixed.
@@ -59,8 +77,8 @@ export default function CreateAccountScreen() {
       </Txt>
 
       <View style={styles.stack}>
-        <Button label="Continue with Apple" block onPress={next} />
-        <Button label="Continue with Google" block onPress={next} />
+        <Button label="Continue with Apple" block onPress={() => notYet('Signing up with Apple')} />
+        <Button label="Continue with Google" block onPress={() => notYet('Signing up with Google')} />
       </View>
 
       <Txt variant="caption" color="inkMuted" style={styles.or}>
@@ -115,7 +133,12 @@ export default function CreateAccountScreen() {
         {"You need to be 18 or older to create a Hallola account. Kids can join through a parent's account."}
       </Txt>
 
-      <Button label="Create account" block onPress={submit} />
+      {problem ? (
+        <Txt variant="caption" color="alert" accessibilityRole="alert">
+          {problem}
+        </Txt>
+      ) : null}
+      <Button label={sending ? 'Creating your account…' : 'Create account'} block disabled={sending} onPress={submit} />
       <TextLink center label="Already have an account? Log in" href="/auth/login" />
     </DsScreen>
   );
