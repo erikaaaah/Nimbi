@@ -17,7 +17,7 @@ const ADVISORS: { id: PersonId; skills: string; reply: string }[] = [
 /** AQ1 · Ask for advice: pick a maker who answers questions. Asking is free. */
 export default function AskAdviceScreen() {
   return (
-    <AppScreen title="Ask for advice" tab="post">
+    <AppScreen title="Ask for advice">
       <Txt variant="heading" accessibilityRole="header">
         Who would you like to ask?
       </Txt>

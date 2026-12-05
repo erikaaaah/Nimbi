@@ -22,7 +22,7 @@ export default function WhatYouMakeScreen() {
   const [extra, setExtra] = useState<string[]>([]);
   const [text, setText] = useState('');
   return (
-    <AppScreen title="What you make" tab="post">
+    <AppScreen title="What you make">
       <Txt variant="headingSmall" accessibilityRole="header">
         What you take commissions for
       </Txt>

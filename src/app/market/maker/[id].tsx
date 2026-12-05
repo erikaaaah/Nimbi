@@ -17,7 +17,7 @@ export default function MakerCommissionsScreen() {
   const [kind, setKind] = useState<string | null>(null);
 
   return (
-    <AppScreen title="Commissions" tab="market">
+    <AppScreen title="Commissions" tab="discover">
       <Byline person={m.id} detail={m.detail ?? m.stats} onPress={() => router.push({ pathname: '/profile/maker/[id]', params: { id: m.id } })} />
       <Panel tone="note">
         <Txt variant="bodyStrong">{m.open ?? m.stats}</Txt>

@@ -40,7 +40,7 @@ export default function StartProjectScreen() {
   };
 
   return (
-    <AppScreen title="New project" tab="post">
+    <AppScreen title="New project">
       <DashedButton label="+ Add pictures for the look" onPress={() => router.push('/projects/look-board')} />
       <Input label="Name" placeholder="e.g. Fairy costume for Halloween" value={name} onChangeText={setName} />
 

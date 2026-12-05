@@ -20,7 +20,7 @@ export default function ShareWorkScreen() {
   const [commission, setCommission] = useState(true);
 
   return (
-    <AppScreen title="Share work" tab="post">
+    <AppScreen title="Share work">
       <View style={styles.photos}>
         {Array.from({ length: photos }).map((_, i) => (
           <Thumb key={i} label={`Photo ${i + 1}`} size={96} />

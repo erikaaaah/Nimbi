@@ -3,17 +3,15 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { type TabIconName } from '@/components/ds/artwork';
 import { Wordmark } from '@/components/ds/brand';
-import { TabBar, TopBar } from '@/components/ds/navigation';
+import { BellIcon, EnvelopeIcon, SearchIcon } from '@/components/ds/icons';
+import { TabBar, TopBar, type AppTab } from '@/components/ds/navigation';
 import { Txt, useTheme } from '@/components/ds/theme';
-import { borderWidth, screenMargin, space } from '@/constants/tokens';
+import { borderWidth, font, radius, screenMargin, space } from '@/constants/tokens';
 
 /** Where each bottom tab goes. */
-export const TAB_HOME: Record<TabIconName, Href> = {
+export const TAB_HOME: Record<AppTab, Href> = {
   discover: '/discover',
-  market: '/market',
-  post: '/create',
   projects: '/projects',
   profile: '/profile',
 };
@@ -25,7 +23,7 @@ type Props = {
   /** The screen's name: shown in the top bar, and the accessible name of the header. */
   title: string;
   /** Which tab is lit. Omit for screens that sit outside the tabs (Inbox, Notifications). */
-  tab?: TabIconName;
+  tab?: AppTab;
   /** Tab home screens show the wordmark header instead of Back. */
   home?: boolean;
   /** Hide Back (a flow's first screen opened from a tab home shows it; a tab home doesn't). */
@@ -115,12 +113,53 @@ export function AppScreen({
 function HomeHeader({ title, right }: { title: string; right?: ReactNode }) {
   return (
     <View style={styles.home}>
-      <Wordmark width={96} />
+      <View style={styles.homeLeft}>
+        <Wordmark width={98} />
+      </View>
       <Txt variant="bodyStrong" accessibilityRole="header" style={styles.homeTitle}>
         {title}
       </Txt>
       <View style={styles.homeRight}>{right}</View>
     </View>
+  );
+}
+
+/**
+ * The right side of a tab home's top bar (v3): Search, Alerts and Inbox as icons, with the
+ * unread count on the envelope. Pass `account` on Profile to show the Account link first.
+ */
+export function HeaderIcons({ search = true, account, unread = 2 }: { search?: boolean; account?: boolean; unread?: number }) {
+  const { c } = useTheme();
+  return (
+    <>
+      {account ? <BarLink label="Account" href="/account" /> : null}
+      {search ? (
+        <IconLink label="Search" href="/discover/search">
+          <SearchIcon color={c.ink} />
+        </IconLink>
+      ) : null}
+      <IconLink label="Alerts" href="/notifications">
+        <BellIcon color={c.ink} />
+      </IconLink>
+      <IconLink label={unread ? `Inbox, ${unread} unread` : 'Inbox'} href="/inbox">
+        <View style={styles.inbox}>
+          <EnvelopeIcon color={c.ink} />
+          {unread ? (
+            <View style={[styles.badge, { backgroundColor: c.accent }]}>
+              <Txt style={[styles.badgeText, { color: c.onAccent }]}>{unread}</Txt>
+            </View>
+          ) : null}
+        </View>
+      </IconLink>
+    </>
+  );
+}
+
+function IconLink({ label, href, children }: { label: string; href: Href; children: ReactNode }) {
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={() => router.push(href)} hitSlop={8}>
+      {children}
+    </Pressable>
   );
 }
 
@@ -147,10 +186,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: screenMargin,
-    paddingVertical: space[8],
-    minHeight: 64,
-    gap: space[12],
+    paddingVertical: space[16],
+    minHeight: 70,
   },
+  homeLeft: { width: 128 },
   homeTitle: { flex: 1, textAlign: 'center' },
-  homeRight: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
+  homeRight: { width: 128, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 14 },
+  inbox: { width: 30, height: 26, paddingTop: 1 },
+  badge: {
+    position: 'absolute',
+    left: 16,
+    top: -2,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontFamily: font.textBold, fontSize: 11, lineHeight: 14 },
 });

@@ -120,7 +120,7 @@ export function TextLink({
 
 /* ---------------------------------------------------------- Choosing */
 
-/** Two-way switch between views: Everyone / Following, List / Map. */
+/** Switch between views: Commissioning / Making / Swaps, List / Map. Figma Segmented/2 and /3. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -132,7 +132,7 @@ export function Segmented<T extends string>({
 }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.segmented, { backgroundColor: c.subtle }]} accessibilityRole="tablist">
+    <View style={[styles.segmented, { backgroundColor: c.surface }]} accessibilityRole="tablist">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -141,8 +141,8 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             aria-selected={on}
             onPress={() => onChange(o.value)}
-            style={[styles.segment, on && { backgroundColor: c.ink }]}>
-            <Txt variant={on ? 'bodyStrong' : 'body'} style={{ color: on ? c.onInk : c.inkMuted }}>
+            style={[styles.segment, on && { backgroundColor: c.background }]}>
+            <Txt variant="caption" numberOfLines={1} style={{ fontFamily: font.textMedium, color: on ? c.ink : c.inkMuted }}>
               {o.label}
             </Txt>
           </Pressable>
@@ -590,11 +590,17 @@ export function ListingRow({
       <Thumb image={image} label={imageLabel} size={72} />
       <View style={[styles.flex, styles.listingText]}>
         {tag ? <Tag kind={tagKind} label={tag} /> : null}
-        <Txt>{title}</Txt>
+        <Txt variant="caption" style={styles.medium}>
+          {title}
+        </Txt>
         <Txt variant="caption" color="inkMuted">
           {meta}
         </Txt>
-        {fact ? <Txt variant="bodyStrong">{fact}</Txt> : null}
+        {fact ? (
+          <Txt variant="caption" style={styles.medium}>
+            {fact}
+          </Txt>
+        ) : null}
         {price ? <Txt variant="bodyStrong">{price}</Txt> : null}
       </View>
     </Pressable>
@@ -762,7 +768,8 @@ const styles = StyleSheet.create({
   fieldLabel: { fontFamily: font.textSemiBold, marginBottom: -space[8] },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   segmented: { flexDirection: 'row', borderRadius: radius.medium, padding: 4, gap: 4 },
-  segment: { flex: 1, minHeight: 40, borderRadius: radius.small + 2, alignItems: 'center', justifyContent: 'center' },
+  segment: { flexGrow: 1, minHeight: 36, paddingHorizontal: space[12], borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  medium: { fontFamily: font.textMedium },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 44 },
   // The focus ring on the check is the indicator, so the browser's own outline is off.
@@ -823,7 +830,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.large,
     borderWidth: borderWidth.default,
   },
-  listingText: { gap: 2, alignItems: 'flex-start' },
+  listingText: { gap: space[4], alignItems: 'flex-start' },
   byline: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   bubble: { maxWidth: '85%', borderRadius: radius.large, paddingHorizontal: space[12], paddingVertical: space[8], gap: 2 },
   steps: { gap: space[8] },

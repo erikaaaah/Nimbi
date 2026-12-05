@@ -12,7 +12,7 @@ export default function TurnaroundScreen() {
   const [rush, setRush] = useState(true);
   const [fee, setFee] = useState('+20%');
   return (
-    <AppScreen title="Turnaround" tab="post">
+    <AppScreen title="Turnaround">
       <Txt variant="heading" accessibilityRole="header">
         How long you usually need
       </Txt>

@@ -22,7 +22,7 @@ export default function OfferScreen() {
   const ready = value > 0 && !tooLow;
 
   return (
-    <AppScreen title="Offer" tab="market">
+    <AppScreen title="Offer" tab="discover">
       <Txt variant="heading" accessibilityRole="header">
         Make an offer
       </Txt>

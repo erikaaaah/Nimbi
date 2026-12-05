@@ -10,15 +10,16 @@ import { FocusRing, Txt, useInteraction, useTheme, type InteractionState } from 
 
 /* --------------------------------------------------------------- Tab item */
 
-export const TABS: { name: TabIconName; label: string }[] = [
+/** The three main tabs (v3). Market lives under Discover; + Post is reached from Projects. */
+export type AppTab = 'discover' | 'projects' | 'profile';
+
+export const TABS: { name: AppTab; label: string }[] = [
   { name: 'discover', label: 'Discover' },
-  { name: 'market', label: 'Market' },
-  { name: 'post', label: '+ Post' },
   { name: 'projects', label: 'Projects' },
   { name: 'profile', label: 'Profile' },
 ];
 
-/** One of five bottom tabs. Selected = Orange icon + Orange Pressed label. */
+/** One of the bottom tabs. Selected = Orange icon + Orange Pressed label. */
 export function TabItem({
   name,
   label,
@@ -58,7 +59,7 @@ export function TabItem({
 /* ---------------------------------------------------------------- Tab bar */
 
 /**
- * Bottom navigation on every main screen: five Tab items, one Selected. White fill, 1 px
+ * Bottom navigation on every main screen: three Tab items, one Selected. White fill, 1 px
  * top border. Pass the device's bottom safe-area inset as `inset`.
  */
 export function TabBar({
@@ -67,8 +68,8 @@ export function TabBar({
   inset = 0,
 }: {
   /** The lit tab. Omit on screens outside the tabs (Inbox, Notifications). */
-  active?: TabIconName;
-  onChange?: (name: TabIconName) => void;
+  active?: AppTab;
+  onChange?: (name: AppTab) => void;
   inset?: number;
 }) {
   const { c } = useTheme();
@@ -183,7 +184,7 @@ export function MenuRow({
 const styles = StyleSheet.create({
   tabSlot: { flex: 1 },
   tab: { alignItems: 'center', gap: 2, paddingVertical: space[8], borderRadius: 8, minHeight: hitTarget },
-  tabBar: { flexDirection: 'row', borderTopWidth: borderWidth.default, paddingTop: space[4], paddingHorizontal: space[4] },
+  tabBar: { flexDirection: 'row', borderTopWidth: borderWidth.default, paddingTop: space[4], paddingHorizontal: space[8] },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',

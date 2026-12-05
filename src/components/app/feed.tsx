@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Tag } from '@/components/ds/controls';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { type Post } from '@/data/hallola';
 
 import { Byline, Thumb } from './blocks';
 
-/** A post in the Discover feed. The whole card opens the post. */
-export function PostCard({ post }: { post: Post }) {
+/**
+ * A post in the Discover feed (Figma Post card): maker header, the photo edge to edge, and the
+ * caption. `lead` is the first post, shown with a tall photo. The whole card opens the post.
+ */
+export function PostCard({ post, lead }: { post: Post; lead?: boolean }) {
   const { c } = useTheme();
   const { state, handlers } = useInteraction();
   return (
@@ -20,23 +22,22 @@ export function PostCard({ post }: { post: Post }) {
       {...handlers}
       style={[
         styles.card,
-        { backgroundColor: c.surface, borderColor: state === 'hover' || state === 'pressed' ? c.inkMuted : c.border },
+        { backgroundColor: state === 'pressed' ? c.subtle : c.background, borderColor: state === 'hover' || state === 'pressed' ? c.inkMuted : c.border },
       ]}>
       <View style={styles.head}>
-        <Byline person={post.author} detail={post.meta} />
+        <Byline person={post.author} detail={post.meta} size={40} />
       </View>
-      <Thumb image={post.image} label={post.imageLabel} height={post.image ? 320 : 220} style={styles.image} />
+      <Thumb image={post.image} label={post.imageLabel} height={lead ? 522 : 220} style={styles.image} />
       <View style={styles.body}>
-        {post.kind ? <Tag kind="forSale" label={post.kind} /> : null}
-        <Txt>{post.blurb}</Txt>
+        <Txt variant="caption">{post.blurb}</Txt>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.large, borderWidth: borderWidth.default, overflow: 'hidden' },
-  head: { padding: space[12] },
+  card: { borderRadius: radius.medium + 2, borderWidth: borderWidth.default, overflow: 'hidden', paddingTop: space[12], paddingBottom: space[16], gap: 10 },
+  head: { paddingHorizontal: space[12] },
   image: { borderRadius: 0 },
-  body: { padding: space[12], gap: space[8], alignItems: 'flex-start' },
+  body: { paddingHorizontal: space[12], paddingBottom: space[4] },
 });

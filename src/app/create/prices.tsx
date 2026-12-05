@@ -18,7 +18,7 @@ export default function PricesScreen() {
   ]);
   const set = (i: number, key: 'name' | 'price', v: string) => setBands(bands.map((b, j) => (j === i ? { ...b, [key]: v } : b)));
   return (
-    <AppScreen title="Prices" tab="post">
+    <AppScreen title="Prices">
       <Txt variant="headingSmall" accessibilityRole="header">
         Your price bands
       </Txt>

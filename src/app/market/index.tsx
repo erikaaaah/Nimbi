@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { AppScreen, BarLink } from '@/components/app/app-screen';
+import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
 import { ChipChoice, ListingRow, SectionHead } from '@/components/app/blocks';
 import { ListingItem, MakerCard } from '@/components/app/market';
 import { listings, makers, photos } from '@/data/hallola';
@@ -20,14 +20,9 @@ export default function MarketScreen() {
   return (
     <AppScreen
       title="Market"
-      tab="market"
+      tab="discover"
       home
-      right={
-        <>
-          <BarLink label="Search" href="/discover/search" />
-          <BarLink label="Inbox · 2" href="/inbox" strong />
-        </>
-      }>
+      right={<HeaderIcons />}>
       <Stack.Screen options={{ animation: 'none' }} />
       <ChipChoice options={[...SHOW]} value={show} onChange={(o) => setShow(o as Show)} />
 

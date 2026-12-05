@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 
-import { AppScreen, BarLink } from '@/components/app/app-screen';
+import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
 import { SectionHead, TextLink } from '@/components/app/blocks';
 import { MakerCard } from '@/components/app/market';
 import { Txt } from '@/components/ds/theme';
@@ -11,13 +11,8 @@ export default function FindMakerScreen() {
   return (
     <AppScreen
       title="Market"
-      tab="market"
-      right={
-        <>
-          <BarLink label="Search" href="/discover/search" />
-          <BarLink label="Inbox · 2" href="/inbox" strong />
-        </>
-      }>
+      tab="discover"
+      right={<HeaderIcons />}>
       <Txt variant="heading" accessibilityRole="header">
         Find a maker for your escrima sticks
       </Txt>

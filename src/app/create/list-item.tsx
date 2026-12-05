@@ -27,7 +27,7 @@ export default function ListItemScreen() {
   const youGet = (amount * (1 - FEE)).toFixed(2);
 
   return (
-    <AppScreen title="List an item" tab="post">
+    <AppScreen title="List an item">
       <FieldLabel>How</FieldLabel>
       <ChipChoice options={['Sell', 'Swap', 'Sell or swap']} value={how} onChange={setHow} />
       <Pressable

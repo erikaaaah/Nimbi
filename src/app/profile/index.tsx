@@ -2,7 +2,7 @@ import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
-import { AppScreen, BarLink } from '@/components/app/app-screen';
+import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
 import { Avatar, Banner, ChipChoice, Thumb } from '@/components/app/blocks';
 import { Button, Chip, Tag } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
@@ -16,7 +16,7 @@ const SOCIALS = [
   { label: 'YouTube', url: 'https://www.youtube.com/' },
 ];
 
-/** PR1 · Your profile, as a maker (Sam): who you are, what you're open to, and your work. */
+/** PR1 · Your profile (Figma v3), as a maker (Sam): who you are, what you're open to, and your work. */
 export default function ProfileScreen() {
   const [tab, setTab] = useState('Work');
   return (
@@ -24,12 +24,7 @@ export default function ProfileScreen() {
       title="Profile"
       tab="profile"
       home
-      right={
-        <>
-          <BarLink label="Account" href="/account" />
-          <BarLink label="Inbox · 2" href="/inbox" strong />
-        </>
-      }>
+      right={<HeaderIcons account search={false} />}>
       <Stack.Screen options={{ animation: 'none' }} />
       <View style={styles.head}>
         <Avatar person="sam" size={72} />
@@ -61,6 +56,7 @@ export default function ProfileScreen() {
         <Button label="Your shop" variant="secondary" block style={styles.flex} small onPress={() => router.push('/profile/shop')} />
         <Button label="Fit models" variant="secondary" block style={styles.flex} small onPress={() => router.push('/fit-models')} />
       </View>
+      <Button label="+ Share something" variant="secondary" block small onPress={() => router.push('/create')} />
       <ChipChoice
         options={TABS}
         value={tab}

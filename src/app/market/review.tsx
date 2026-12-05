@@ -16,7 +16,7 @@ export default function ReviewScreen() {
   const [picked, setPicked] = useState<string[]>([]);
   const [note, setNote] = useState('');
   return (
-    <AppScreen title="Review" tab="market">
+    <AppScreen title="Review" tab="discover">
       <Txt variant="heading" accessibilityRole="header">
         {`How did it go with ${first}?`}
       </Txt>
