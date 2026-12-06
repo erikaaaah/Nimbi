@@ -17,7 +17,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Check, Chip, Tag, type TagKind } from '@/components/ds/controls';
 import { ChevronRight } from '@/components/ds/icons';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
-import { borderWidth, font, radius, space } from '@/constants/tokens';
+import { borderWidth, font, radius, space, shadow } from '@/constants/tokens';
 import { people, type Person, type PersonId } from '@/data/hallola';
 
 import { STUDIO_LOGOS } from './studio-logos';
@@ -359,12 +359,21 @@ export function ChoiceCard({
   onPress,
   trailing,
   disabled,
+  stitched,
+  tilt = 0,
+  children,
 }: {
   title: string;
   body?: string;
   onPress?: () => void;
   trailing?: ReactNode;
   disabled?: boolean;
+  /** Studio look (P1): a sewn line just inside the edge and a soft shadow, like a patch on the board. */
+  stitched?: boolean;
+  /** Degrees off straight, for cards laid on the board by hand. */
+  tilt?: number;
+  /** Extras drawn over the card, such as a sewing pin. */
+  children?: ReactNode;
 }) {
   const { c } = useTheme();
   const { state, handlers } = useInteraction();
@@ -382,7 +391,10 @@ export function ChoiceCard({
           backgroundColor: state === 'pressed' ? c.subtle : c.surface,
           borderColor: state === 'hover' ? c.inkMuted : c.border,
         },
+        stitched && styles.stitchedCard,
+        tilt ? { transform: [{ rotate: `${tilt}deg` }] } : null,
       ]}>
+      {stitched ? <View pointerEvents="none" style={[styles.stitch, { borderColor: c.inkMuted }]} /> : null}
       <View style={styles.flex}>
         <Txt variant="bodyStrong" color={disabled ? 'inkDisabled' : 'ink'}>
           {title}
@@ -394,6 +406,7 @@ export function ChoiceCard({
         ) : null}
       </View>
       {trailing ?? <ChevronRight color={c.inkMuted} />}
+      {children}
     </Pressable>
   );
 }
@@ -815,6 +828,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   cta: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[16], borderRadius: radius.large },
+  stitchedCard: { boxShadow: `0 2px 6px ${shadow.button}` },
+  stitch: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderWidth: 1.25, borderStyle: 'dashed', borderRadius: radius.medium },
   choice: {
     flexDirection: 'row',
     alignItems: 'center',

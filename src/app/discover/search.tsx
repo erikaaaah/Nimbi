@@ -62,7 +62,9 @@ export default function SearchScreen() {
       pathname: '/discover/results',
       params: shopOnly
         ? { q: term.trim(), shop: '1', cats: picked.Category.join('|'), types: picked['Item type'].join('|'), cond: cond.join('|') }
-        : { q: term.trim() || 'foam' },
+        : scope.length === 1 && scope[0] === 'Tutorials'
+          ? { q: term.trim(), tutorials: '1' }
+          : { q: term.trim() || 'foam' },
     });
   const clearAll = () => {
     setScope([]);

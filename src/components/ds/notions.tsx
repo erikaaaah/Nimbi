@@ -18,8 +18,9 @@ export function Notion({ name, size = 34 }: { name: NotionName; size?: number })
     // A needle with orange thread looping off it (Notion/Needle and thread).
     needle: (
       <G>
+        {/* One solid thread (not dashed), as in Figma. */}
         <Path
-          d="M14 52c-.4-.8-.7-1.6-1-2.4M52 40c-.5.8-1 1.6-1.5 2.2M12 45.6c-.2-1.8-.2-3.6.1-5.2M13.3 36.4c.8-1.6 1.8-3 3-4.2M19.8 30c1.6-.6 3.4-.7 5-.2M28.4 32c.6.6 1.1 1.2 1.6 2 .5.8 1 1.5 1.5 2.2M34.2 39.6c1.3 1.5 2.6 2.7 3.9 3.7M41.9 45.3c1.8.6 3.6.5 5.3-.3"
+          d="M14 52C11.5 47 11 40 14 35.5C17 31 22 29 27 31C31 33.5 34 39 38 43C42 46.5 48 46.5 52 40"
           stroke={palette.orange}
           strokeWidth={2.5}
           strokeLinecap="round"
