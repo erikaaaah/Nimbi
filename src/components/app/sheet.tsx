@@ -18,9 +18,12 @@ export function Sheet({
   note,
   footer,
   children,
+  onDismiss,
 }: {
   visible: boolean;
   onClose: () => void;
+  /** iOS: called once the sheet has finished sliding away. */
+  onDismiss?: () => void;
   title?: string;
   note?: string;
   footer?: ReactNode;
@@ -29,7 +32,7 @@ export function Sheet({
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent>
       <View style={styles.wrap}>
         <Pressable
           style={[StyleSheet.absoluteFill, { backgroundColor: shadow.scrimBottom }]}
