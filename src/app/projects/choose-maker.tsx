@@ -23,7 +23,7 @@ export default function ChooseMakerScreen() {
       </Txt>
       {makers.map((m) => (
         <View key={m.id} style={{ gap: space[8] }}>
-          <MakerCard maker={m} onPress={() => router.push({ pathname: '/projects/request', params: { maker: m.id } })} />
+          <MakerCard maker={m} lead="face" onPress={() => router.push({ pathname: '/projects/request', params: { maker: m.id } })} />
           <TextLink
             label={`See ${people[m.id].name.split(' ')[0]}'s work ›`}
             underline={false}

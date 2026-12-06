@@ -6,7 +6,7 @@ import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { people, photos, type Listing, type Maker } from '@/data/hallola';
 
-import { ListingRow, Thumb } from './blocks';
+import { Avatar, ListingRow, Thumb } from './blocks';
 
 /**
  * A listing in the Market list: For sale, Swap or Free. Opens the listing page. Most are a
@@ -97,7 +97,11 @@ export function FeatureCard({
  * A maker taking commissions (M1c, M1p): who, what they make, rating, slots, price range.
  * Tapping opens their profile, unless `onPress` says otherwise (choosing a maker for a request).
  */
-export function MakerCard({ maker, onPress }: { maker: Maker; onPress?: () => void }) {
+/**
+ * A maker in a list. `lead` picks the picture on the left: a piece of their work (Market browsing),
+ * or who they are, their profile photo or studio logo (Choose a maker).
+ */
+export function MakerCard({ maker, onPress, lead = 'work' }: { maker: Maker; onPress?: () => void; lead?: 'work' | 'face' }) {
   const { c } = useTheme();
   const { state, handlers } = useInteraction();
   const p = people[maker.id];
@@ -112,7 +116,11 @@ export function MakerCard({ maker, onPress }: { maker: Maker; onPress?: () => vo
         { backgroundColor: state === 'pressed' ? c.subtle : c.background, borderColor: state === 'hover' ? c.inkMuted : c.border },
       ]}>
       <View style={styles.row}>
-        <Thumb image={maker.id === 'rosa' ? photos.fairyWings : undefined} label={maker.tags[0]} size={72} />
+        {lead === 'face' ? (
+          <Avatar person={maker.id} size={72} />
+        ) : (
+          <Thumb image={maker.id === 'rosa' ? photos.fairyWings : undefined} label={maker.tags[0]} size={72} />
+        )}
         <View style={styles.text}>
           <Txt variant="bodyStrong">{p.name}</Txt>
           <Txt variant="caption" color="inkMuted">
