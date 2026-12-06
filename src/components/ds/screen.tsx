@@ -17,8 +17,11 @@ export function DsScreen({
   topBar,
   background,
   barTone = 'background',
+  fill,
   children,
 }: {
+  /** Let the column fill the screen, so a spacer can push buttons to the bottom. */
+  fill?: boolean;
   topBar?: ReactNode;
   /** Fill behind the top bar; match it to the TopBar's tone. */
   barTone?: 'background' | 'subtle';
@@ -35,7 +38,7 @@ export function DsScreen({
         </View>
       ) : null}
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <View style={styles.column}>{children}</View>
+        <View style={[styles.column, fill && styles.fill]}>{children}</View>
       </ScrollView>
     </SafeAreaView>
   );

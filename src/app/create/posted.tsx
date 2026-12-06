@@ -1,45 +1,165 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
-import { AppScreen } from '@/components/app/app-screen';
-import { Done, ListingRow, TextLink } from '@/components/app/blocks';
+import { Thumb } from '@/components/app/blocks';
+import { Texture } from '@/components/ds/art';
 import { Button } from '@/components/ds/controls';
+import { DsScreen } from '@/components/ds/screen';
+import { Txt, useTheme } from '@/components/ds/theme';
+import { borderWidth, radius, space } from '@/constants/tokens';
+import { photos } from '@/data/hallola';
+import { getLastPost } from '@/lib/last-post';
+import { supabase } from '@/lib/supabase';
 
-const KINDS = {
+type Kind = {
+  title: string;
+  body: string;
+  item: { label: string; image?: ImageSourcePropType; title: string; meta: string };
+  view: string;
+  href: '/profile' | '/market' | '/projects/tutorial';
+};
+
+const KINDS: Record<'work' | 'listing' | 'tutorial', Kind> = {
   work: {
     title: 'Your post is live',
     body: "It's on your profile and in your followers' feeds.",
-    item: { label: 'Armor', title: 'Vigilante Chest Armor', meta: 'Sam Ortega · just now · Work' },
+    item: {
+      label: 'Vigilante chest armor',
+      image: photos.chestArmor,
+      title: 'Vigilante Chest Armor',
+      meta: 'Sam Ortega · just now · Work',
+    },
     view: 'View on your profile',
-    href: '/profile' as const,
+    href: '/profile',
   },
   listing: {
     title: 'Your listing is live',
     body: 'People nearby and anyone shipping can find it in the Market.',
-    item: { label: 'Materials', title: 'EVA foam offcuts, 10mm', meta: 'Swap · pickup or ship · just now' },
+    item: { label: 'Materials', image: photos.foamOffcuts, title: 'EVA foam offcuts, 10mm', meta: 'Swap · pickup or ship · just now' },
     view: 'View it in the Market',
-    href: '/market' as const,
+    href: '/market',
   },
   tutorial: {
     title: 'Your tutorial is live',
     body: 'People who want to learn this will see it in Discover.',
-    item: { label: 'Wig', title: 'Spiky anime wig, from a flat lace-front', meta: 'Video · 12 min · beginner · just now' },
+    item: { label: 'Wig', image: photos.wigWaves, title: 'Spiky anime wig, from a flat lace-front', meta: 'Video · 12 min · beginner · just now' },
     view: 'View your tutorial',
-    href: '/projects/tutorial' as const,
+    href: '/projects/tutorial',
   },
 };
 
-/** PC1 · Posted, PC2 · Listed, PC3 · Tutorial published. */
+/**
+ * PC1 · Posted (and PC2 · Listed, PC3 · Tutorial published): a stitched card on burlap with the
+ * success mark and a preview of what went live, and the next steps at the bottom.
+ */
 export default function PostedScreen() {
-  const { kind = 'work' } = useLocalSearchParams<{ kind?: keyof typeof KINDS }>();
-  const k = KINDS[kind] ?? KINDS.work;
+  const { c } = useTheme();
+  const { kind = 'work', fresh } = useLocalSearchParams<{ kind?: keyof typeof KINDS; fresh?: string }>();
+  const name = useSignedInName();
+  const base = KINDS[kind] ?? KINDS.work;
+  // Right after Share work, show what was actually posted: its title and first photo.
+  const mine = kind === 'work' && fresh ? getLastPost() : null;
+  const k: Kind = mine
+    ? {
+        ...base,
+        item: {
+          label: mine.title,
+          image: mine.photo ? { uri: mine.photo } : undefined,
+          title: mine.title,
+          meta: `${name ?? 'You'} · just now · Work`,
+        },
+      }
+    : base;
   return (
-    <AppScreen title="Posted" back={false}>
-      <Done title={k.title} body={k.body} />
-      <ListingRow imageLabel={k.item.label} title={k.item.title} meta={k.item.meta} href={k.href} />
+    <DsScreen fill background={<Texture name="burlap" flat style={StyleSheet.absoluteFill} />}>
+      <View style={[styles.card, { backgroundColor: c.surface }]}>
+        <View pointerEvents="none" style={[styles.stitch, { borderColor: c.selected }]} />
+        <View style={[styles.mark, { backgroundColor: c.success }]} accessibilityElementsHidden importantForAccessibility="no">
+          <Txt variant="display" style={{ color: c.onStatus }}>
+            ✓
+          </Txt>
+        </View>
+        <Txt variant="display" accessibilityRole="header" style={styles.center}>
+          {k.title}
+        </Txt>
+        <Txt color="inkMuted" style={styles.center}>
+          {k.body}
+        </Txt>
+        <View
+          style={[styles.preview, { backgroundColor: c.surface, borderColor: c.border }]}
+          accessible
+          accessibilityLabel={`${k.item.title}. ${k.item.meta}`}>
+          {k.item.image ? (
+            <Image source={k.item.image} style={[styles.thumb, { backgroundColor: c.subtle }]} resizeMode="cover" />
+          ) : (
+            <Thumb label={k.item.label} size={72} />
+          )}
+          <View style={styles.previewText}>
+            <Txt variant="bodyStrong">{k.item.title}</Txt>
+            <Txt variant="caption" color="inkMuted">
+              {k.item.meta}
+            </Txt>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.spacer} />
+
       <Button label={k.view} block onPress={() => router.navigate(k.href)} />
       <Button label="Go to Discover" variant="secondary" block onPress={() => router.navigate('/discover')} />
-      {kind !== 'work' ? <TextLink center label="Back to your profile" tone="ink" onPress={() => router.navigate('/profile')} /> : null}
-      <TextLink center label="Share something else" tone="ink" onPress={() => router.navigate('/create')} />
-    </AppScreen>
+      {kind !== 'work' ? (
+        <Button label="Back to your profile" variant="secondary" block onPress={() => router.navigate('/profile')} />
+      ) : null}
+      <Button label="Share something else" variant="link" block onPress={() => router.navigate('/create')} />
+    </DsScreen>
   );
 }
+
+/** The signed-in person's name from their Supabase account, if they're signed in. */
+function useSignedInName() {
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      const n = data.session?.user.user_metadata?.name;
+      if (typeof n === 'string' && n.trim()) setName(n.trim());
+    });
+  }, []);
+  return name;
+}
+
+const styles = StyleSheet.create({
+  card: {
+    marginTop: 74,
+    borderRadius: 16,
+    paddingHorizontal: space[24],
+    paddingVertical: 28,
+    gap: space[12],
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  stitch: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    right: 6,
+    bottom: 6,
+    borderWidth: 1.2,
+    borderStyle: 'dashed',
+    borderRadius: 8,
+  },
+  mark: { width: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  center: { textAlign: 'center' },
+  preview: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    padding: space[12],
+    borderRadius: radius.large,
+    borderWidth: borderWidth.default,
+  },
+  thumb: { width: 72, height: 72, borderRadius: radius.medium },
+  previewText: { flex: 1, gap: 2 },
+  spacer: { flex: 1, minHeight: space[24] },
+});

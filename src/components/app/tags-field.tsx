@@ -9,18 +9,21 @@ import { FieldLabel, TextLink } from './blocks';
 
 /**
  * A list of chips you can add to: Materials, Techniques, What you'll need. Tap a chip to
- * remove it; "+ Add" opens a field for a new one.
+ * remove it; "+ Add" opens a field for a new one. `suggestions` show as unselected chips
+ * that a tap selects, so people can answer by pointing before they type.
  */
 export function TagsField({
   label,
   value,
   onChange,
   placeholder = 'Add one',
+  suggestions = [],
 }: {
   label: string;
   value: string[];
   onChange: (next: string[]) => void;
   placeholder?: string;
+  suggestions?: string[];
 }) {
   const { c } = useTheme();
   const [adding, setAdding] = useState(false);
@@ -35,9 +38,18 @@ export function TagsField({
     <View style={styles.wrap}>
       <FieldLabel>{label}</FieldLabel>
       <View style={styles.row}>
-        {value.map((v) => (
-          <Chip key={v} label={`${v}  ×`} selected onPress={() => onChange(value.filter((x) => x !== v))} />
-        ))}
+        {suggestions.map((v) =>
+          value.includes(v) ? (
+            <Chip key={v} label={`${v}  ×`} selected onPress={() => onChange(value.filter((x) => x !== v))} />
+          ) : (
+            <Chip key={v} label={v} onPress={() => onChange([...value, v])} />
+          ),
+        )}
+        {value
+          .filter((v) => !suggestions.includes(v))
+          .map((v) => (
+            <Chip key={v} label={`${v}  ×`} selected onPress={() => onChange(value.filter((x) => x !== v))} />
+          ))}
         {adding ? null : <Chip label="+ Add" onPress={() => setAdding(true)} />}
       </View>
       {adding ? (

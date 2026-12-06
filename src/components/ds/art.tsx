@@ -50,7 +50,7 @@ const TEXTURES = {
   /** Everyday. */
   linen: { source: require('../../../assets/textures/linen.jpg'), tint: 0.9 },
   /** Celebrations, always under a stitched Paper card. */
-  burlap: { source: require('../../../assets/textures/burlap.jpg'), tint: 0.35 },
+  burlap: { source: require('../../../assets/textures/burlap.jpg'), tint: 0.8 },
   /** Print and packaging. */
   kraft: { source: require('../../../assets/textures/kraft.jpg'), tint: 0.2 },
 } as const;

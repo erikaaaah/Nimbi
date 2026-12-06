@@ -39,6 +39,8 @@ export const palette = {
   alertNight: '#FF6B8A',
   chartreuse: '#B7F531',
   sunbeam: '#FFD447',
+  /** The edge of a filled rating star. */
+  sunbeamEdge: '#C99A00',
   cream: '#FFF6CC',
   creamNight: '#3A3324',
 } as const;
@@ -96,6 +98,9 @@ export const color = {
     raisedEdge: palette.orangePressed,
     /** Cross-stitch on the sewn button. */
     stitch: palette.cream,
+    /** A filled rating star and its edge. Same in both modes. */
+    star: palette.sunbeam,
+    starEdge: palette.sunbeamEdge,
   },
   dark: {
     background: palette.night,
@@ -125,6 +130,9 @@ export const color = {
     onStatus: palette.graphite,
     raisedEdge: palette.orangePressed,
     stitch: palette.cream,
+    /** A filled rating star and its edge. Same in both modes. */
+    star: palette.sunbeam,
+    starEdge: palette.sunbeamEdge,
   },
 } as const;
 
@@ -163,8 +171,8 @@ export const type = {
   bodyStrong: { fontFamily: font.textSemiBold, fontSize: 16, lineHeight: 24 },
   /** Hallola/Caption. DM Sans 14/20. */
   caption: { fontFamily: font.text, fontSize: 14, lineHeight: 20 },
-  /** Hallola/Button. DM Sans Bold 18/24. */
-  button: { fontFamily: font.textBold, fontSize: 18, lineHeight: 24 },
+  /** Hallola/Button. DM Sans SemiBold 16/24 (Figma v3). */
+  button: { fontFamily: font.textSemiBold, fontSize: 16, lineHeight: 24 },
   /** Hallola/Label. DM Sans SemiBold 12/16, uppercase, tracked 8%. */
   label: {
     fontFamily: font.textSemiBold,
