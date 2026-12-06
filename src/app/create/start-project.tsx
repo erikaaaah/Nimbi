@@ -28,6 +28,16 @@ export default function StartProjectScreen() {
   const [pieces, setPieces] = useState<{ name: string; how: How }[]>([]);
   const [newPiece, setNewPiece] = useState('');
   const [choosing, setChoosing] = useState<number | null>(null);
+  // The name a piece had when its sheet opened, so clearing the field by accident doesn't lose it.
+  const [before, setBefore] = useState('');
+  const openPiece = (i: number) => {
+    setBefore(pieces[i].name);
+    setChoosing(i);
+  };
+  const closePiece = () => {
+    if (choosing !== null) setPieces((all) => all.map((p, i) => (i === choosing ? { ...p, name: p.name.trim() || before } : p)));
+    setChoosing(null);
+  };
   const [whoOpen, setWhoOpen] = useState(false);
   const [visibility, setVisibility] = useState('Only me');
 
@@ -76,13 +86,13 @@ export default function StartProjectScreen() {
         <Pressable
           key={`${p.name}${i}`}
           accessibilityRole="button"
-          accessibilityLabel={`${p.name}. ${p.how}. Change`}
-          onPress={() => setChoosing(i)}
+          accessibilityLabel={`${p.name}. ${p.how}. Edit`}
+          onPress={() => openPiece(i)}
           style={[styles.piece, { borderColor: c.border, backgroundColor: c.surface }]}>
           <View style={styles.flex}>
             <Txt variant="bodyStrong">{p.name}</Txt>
             <Txt variant="caption" color="inkMuted">
-              {p.how === 'Not decided' ? 'Not decided yet · tap to choose' : HOW.find((h) => h.how === p.how)?.detail}
+              {p.how === 'Not decided' ? 'Not decided yet · tap to choose or edit' : HOW.find((h) => h.how === p.how)?.detail}
             </Txt>
           </View>
           <Tag kind={TONE[p.how]} label={p.how} />
@@ -122,9 +132,21 @@ export default function StartProjectScreen() {
 
       <Sheet
         visible={choosing !== null}
-        onClose={() => setChoosing(null)}
-        title={choosing !== null ? `How will you get the ${pieces[choosing]?.name.toLowerCase()}?` : undefined}
-        note="You can change your mind any time.">
+        onClose={closePiece}
+        title="Edit piece">
+        {/* Fix a typo right here: the name updates as you type. Emptied, it goes back to what it was. */}
+        <Input
+          label="Piece"
+          value={choosing !== null ? (pieces[choosing]?.name ?? '') : ''}
+          onChangeText={(v) => {
+            if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, name: v } : p)));
+          }}
+          inputProps={{ returnKeyType: 'done', autoCapitalize: 'sentences' }}
+        />
+        <FieldLabel>How will you get it?</FieldLabel>
+        <Txt variant="caption" color="inkMuted">
+          You can change your mind any time.
+        </Txt>
         {HOW.map((h) => (
           <ChoiceCard
             key={h.how}
@@ -132,11 +154,20 @@ export default function StartProjectScreen() {
             body={h.body}
             onPress={() => {
               if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, how: h.how } : p)));
-              setChoosing(null);
+              closePiece();
             }}
           />
         ))}
-        <TextLink center label="Decide later" tone="ink" onPress={() => setChoosing(null)} />
+        <TextLink center label="Decide later" tone="ink" onPress={closePiece} />
+        <TextLink
+          center
+          label="Remove piece"
+          tone="alert"
+          onPress={() => {
+            if (choosing !== null) setPieces(pieces.filter((_, i) => i !== choosing));
+            setChoosing(null);
+          }}
+        />
       </Sheet>
     </AppScreen>
   );

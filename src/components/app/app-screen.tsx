@@ -85,7 +85,9 @@ export function AppScreen({
           style={styles.fill}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag">
+          keyboardDismissMode="on-drag"
+          // iPhone: when the keyboard opens, scroll so the field you're typing in stays above it.
+          automaticallyAdjustKeyboardInsets>
           {body}
         </ScrollView>
       ) : (

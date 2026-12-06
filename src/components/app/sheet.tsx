@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Txt, useTheme } from '@/components/ds/theme';
@@ -33,7 +33,8 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent>
-      <View style={styles.wrap}>
+      {/* The sheet rises with the keyboard, so a field inside it is never hidden. */}
+      <KeyboardAvoidingView style={styles.wrap} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable
           style={[StyleSheet.absoluteFill, { backgroundColor: shadow.scrimBottom }]}
           onPress={onClose}
@@ -47,7 +48,7 @@ export function Sheet({
           ]}
           accessibilityViewIsModal>
           <View style={[styles.grabber, { backgroundColor: c.border }]} />
-          <ScrollView contentContainerStyle={styles.body} bounces={false}>
+          <ScrollView contentContainerStyle={styles.body} bounces={false} keyboardShouldPersistTaps="handled">
             {title ? (
               <Txt variant="headingSmall" accessibilityRole="header">
                 {title}
@@ -58,7 +59,7 @@ export function Sheet({
           </ScrollView>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
