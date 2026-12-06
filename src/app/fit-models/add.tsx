@@ -168,7 +168,7 @@ function FigureTile({ figure, width, selected, onPress }: { figure: FigureName; 
         {...handlers}
         style={[
           styles.tile,
-          { backgroundColor: c.surface, borderColor: selected ? c.selected : c.border, borderWidth: selected ? borderWidth.strong : borderWidth.default },
+          { backgroundColor: c.surface, borderColor: selected ? c.borderStrong : c.border, borderWidth: selected ? borderWidth.strong : borderWidth.default },
         ]}>
         <View style={styles.tileArt} onLayout={(e) => setBox(e.nativeEvent.layout.width)}>
           {box ? <FitModel figure={figure} height={artHeight} label={label(figure)} /> : null}
