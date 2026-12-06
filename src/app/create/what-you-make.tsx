@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
@@ -7,6 +7,7 @@ import { ChipChoice, toggle } from '@/components/app/blocks';
 import { Button, Input } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
+import { saveCommissions, useMyCommissions } from '@/lib/my-commissions';
 
 const GROUPS = [
   { title: 'Costumes and pieces', options: ['Full costumes', 'Foam armor', 'Props', 'Helmets', 'Masks', 'Wings', 'Creatures', "Kids' costumes", 'Pet costumes', 'Puppets'] },
@@ -18,8 +19,15 @@ const GROUPS = [
 
 /** P5w · What you make: everything you'd take a commission for. Buyers filter by these. */
 export default function WhatYouMakeScreen() {
-  const [picked, setPicked] = useState(['Foam armor', 'Props', 'Helmets', 'Painting and weathering', 'Plans']);
+  const { ready, settings } = useMyCommissions();
+  const [picked, setPicked] = useState<string[]>([]);
   const [extra, setExtra] = useState<string[]>([]);
+  useEffect(() => {
+    if (!ready) return;
+    const known = GROUPS.flatMap((g) => g.options);
+    setPicked(settings.makes.filter((m) => known.includes(m)));
+    setExtra(settings.makes.filter((m) => !known.includes(m)));
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const [text, setText] = useState('');
   return (
     <AppScreen title="What you make">
@@ -60,7 +68,14 @@ export default function WhatYouMakeScreen() {
       <Txt variant="caption" color="inkMuted">
         It becomes a tag on your profile, so buyers searching for it can find you.
       </Txt>
-      <Button label="Done" block onPress={() => router.back()} />
+      <Button
+        label="Done"
+        block
+        onPress={async () => {
+          await saveCommissions({ makes: [...picked, ...extra] });
+          router.back();
+        }}
+      />
     </AppScreen>
   );
 }
