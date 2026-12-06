@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ChipChoice, FieldLabel } from '@/components/app/blocks';
+import { ChipChoice, FieldLabel, Panel } from '@/components/app/blocks';
 import { Button, Input } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
 import { listingById, people } from '@/data/hallola';
@@ -42,9 +42,10 @@ export default function OfferScreen() {
       ) : null}
 
       <Input label="Add a note (optional)" value={note} onChangeText={setNote} multiline />
-      <Txt variant="caption" color="inkMuted">
-        {`If ${first} accepts, you have 24 hours to pay. Offers below 60% of the price aren't sent.`}
-      </Txt>
+      {/* Figma B3: the rules in a cream note, since they decide whether the offer goes. */}
+      <Panel tone="note">
+        <Txt variant="caption">{`If ${first} accepts, you have 24 hours to pay. Offers below 60% of the price aren't sent.`}</Txt>
+      </Panel>
       <Button
         label="Send offer"
         block

@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { ChipChoice, FieldLabel, Panel, Receipt, SelectField, Thumb } from '@/components/app/blocks';
 import { Button } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
+import { radius, space } from '@/constants/tokens';
 import { listingById, money, people } from '@/data/hallola';
 
 const SHIPPING = 8;
@@ -27,11 +27,15 @@ export default function CheckoutScreen() {
       <Txt variant="heading" accessibilityRole="header">
         Checkout
       </Txt>
-      <Panel style={styles.item}>
-        <Thumb label={l.label} size={64} />
+      <Panel tone="outline" style={styles.item}>
+        {l.image ? (
+          <Image source={l.image} resizeMode="cover" style={styles.photo} accessibilityLabel={l.title} />
+        ) : (
+          <Thumb label={l.label} size={64} />
+        )}
         <View style={styles.flex}>
           <Txt>{l.short}</Txt>
-          <Txt variant="caption" color="inkMuted">
+          <Txt color="inkMuted">
             {`from ${seller}`}
           </Txt>
         </View>
@@ -74,5 +78,6 @@ export default function CheckoutScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
+  photo: { width: 64, height: 64, borderRadius: radius.medium },
 });
