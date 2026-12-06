@@ -81,6 +81,18 @@ export function SewnButton({
 
 /* Top bar icons (Figma: Icon/Search, Icon/Bell, Icon/Inbox, from the Step 5 audit). */
 
+/** Two arrows chasing round: switch between the front and back camera. */
+export function FlipCameraIcon({ color, size = 28 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 28 28">
+      <Path d="M6 12a8 8 0 0 1 14.5-4.5" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M21 4v4h-4" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M22 16a8 8 0 0 1-14.5 4.5" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M7 24v-4h4" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 export function SearchIcon({ color, size = 22 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 22 22">
