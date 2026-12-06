@@ -1,17 +1,39 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { FieldLabel, ListRow, TextLink, notYet } from '@/components/app/blocks';
 import { Button, Input, Switch } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
+import { saveProfile, useMyProfile } from '@/lib/my-profile';
+import { supabase } from '@/lib/supabase';
 
 /** AC2 · Account details. */
 export default function AccountDetailsScreen() {
-  const [name, setName] = useState('Marisol M.');
-  const [email, setEmail] = useState('marisol.m@email.com');
-  const [phone, setPhone] = useState('(510) 555-0142');
+  const me = useMyProfile();
+  const demo = me.signedIn === false;
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [note, setNote] = useState<string | undefined>();
+  // Logged in: your own name and login email. Logged out: Marisol's demo details.
+  useEffect(() => {
+    if (me.signedIn === null) return;
+    setName(demo ? 'Marisol M.' : (me.profile.name ?? ''));
+    setEmail(demo ? 'marisol.m@email.com' : (me.email ?? ''));
+    setPhone(demo ? '(510) 555-0142' : '');
+  }, [me.signedIn, me.email]); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = async () => {
+    if (demo) return router.back();
+    await saveProfile({ name: name.trim() });
+    if (email.trim() && email.trim() !== me.email) {
+      const { error } = await supabase.auth.updateUser({ email: email.trim() });
+      if (error) return setNote(error.message);
+      return setNote('Check your new email for a link to confirm the change.');
+    }
+    router.back();
+  };
   const [twoStep, setTwoStep] = useState(false);
   return (
     <AppScreen title="Account details" tab="profile">
@@ -29,7 +51,12 @@ export default function AccountDetailsScreen() {
         <ListRow label="Change password" href="/auth/reset-password" />
       </View>
       <Switch label="Two-step verification" value={twoStep} onValueChange={setTwoStep} />
-      <Button label="Save" block onPress={() => router.back()} />
+      {note ? (
+        <Txt variant="caption" color="inkMuted">
+          {note}
+        </Txt>
+      ) : null}
+      <Button label="Save" block onPress={save} />
       <TextLink center label="Delete account" tone="alert" onPress={() => notYet('Deleting an account')} />
       <Txt variant="caption" color="inkMuted">
         Deleting removes your profile, projects and fit models. Open deals have to finish first.

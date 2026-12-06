@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { TextLink, notYet } from '@/components/app/blocks';
+import { TextLink } from '@/components/app/blocks';
 import { Texture } from '@/components/ds/art';
 import { Button, Check, Input } from '@/components/ds/controls';
 import { TopBar } from '@/components/ds/navigation';

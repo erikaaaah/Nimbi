@@ -32,7 +32,7 @@ export type MyProfile = {
 };
 
 /** Signed in or not (null while checking), and what you've entered so far. */
-export type MyProfileState = { signedIn: boolean | null; profile: MyProfile };
+export type MyProfileState = { signedIn: boolean | null; profile: MyProfile; email?: string };
 
 const FIELDS: (keyof MyProfile)[] = ['name', 'studio', 'bio', 'area', 'level', 'skills', 'photo', 'photoCrop', 'socials'];
 
@@ -53,13 +53,14 @@ export async function saveProfile(patch: MyProfile) {
 /** Your profile, kept current: it updates as soon as you save (or log in or out). */
 export function useMyProfile(): MyProfileState {
   const [state, setState] = useState<MyProfileState>({ signedIn: null, profile: {} });
+  // Your login email comes from the account itself, not from the profile fields.
   useEffect(() => {
     let live = true;
     supabase.auth.getSession().then(({ data }) => {
-      if (live) setState({ signedIn: !!data.session, profile: pick(data.session?.user.user_metadata) });
+      if (live) setState({ signedIn: !!data.session, profile: pick(data.session?.user.user_metadata), email: data.session?.user.email });
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (live) setState({ signedIn: !!session, profile: pick(session?.user.user_metadata) });
+      if (live) setState({ signedIn: !!session, profile: pick(session?.user.user_metadata), email: session?.user.email });
     });
     return () => {
       live = false;
