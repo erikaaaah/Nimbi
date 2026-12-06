@@ -7,6 +7,7 @@ import { ListingRow } from '@/components/app/blocks';
 import { PostCard } from '@/components/app/feed';
 import { WorkWithMakerSheet } from '@/components/app/work-with-maker';
 import { Button, Tag } from '@/components/ds/controls';
+import { ChevronRight } from '@/components/ds/icons';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space } from '@/constants/tokens';
 import { nearYou, photos, posts } from '@/data/hallola';
@@ -16,7 +17,7 @@ import { nearYou, photos, posts } from '@/data/hallola';
  * the rest of the feed. Filters live in Search (D3), reached from the top bar.
  */
 export default function DiscoverScreen() {
-  const [lead, ...rest] = posts;
+  const [lead, ...rest] = posts.filter((p) => !p.demoOnly);
   const listing = nearYou.find((n) => n.tag !== 'Tutorial');
   const tutorial = nearYou.find((n) => n.tag === 'Tutorial');
   const [working, setWorking] = useState(false);
@@ -35,6 +36,7 @@ export default function DiscoverScreen() {
       </View>
 
       <Button label="Work with a maker" variant="secondary" block onPress={() => setWorking(true)} />
+      <MarketDoor />
 
       <PostCard post={lead} lead />
 
@@ -48,6 +50,31 @@ export default function DiscoverScreen() {
 
       <WorkWithMakerSheet visible={working} onClose={() => setWorking(false)} />
     </AppScreen>
+  );
+}
+
+/** The way into the Market from Discover (v3 has no Market tab): buy, swap or find a maker. */
+function MarketDoor() {
+  const { c } = useTheme();
+  const { state, handlers } = useInteraction();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Shop the Market. Materials, tools and costume pieces to buy or swap"
+      onPress={() => router.push('/market')}
+      {...handlers}
+      style={[
+        styles.door,
+        { backgroundColor: state === 'pressed' ? c.subtle : c.surface, borderColor: state === 'hover' ? c.inkMuted : c.border },
+      ]}>
+      <View style={styles.flex}>
+        <Txt variant="bodyStrong">Shop the Market</Txt>
+        <Txt variant="caption" color="inkMuted">
+          Materials, tools and costume pieces to buy or swap
+        </Txt>
+      </View>
+      <ChevronRight color={c.inkMuted} size={16} />
+    </Pressable>
   );
 }
 
@@ -100,6 +127,8 @@ function TutorialCard({ title, meta }: { title: string; meta: string }) {
 
 const styles = StyleSheet.create({
   header: { gap: 2, paddingTop: space[4] },
+  flex: { flex: 1 },
+  door: { flexDirection: 'row', alignItems: 'center', gap: space[12], borderWidth: borderWidth.default, borderRadius: radius.large, padding: space[16] },
   medium: { fontFamily: font.textMedium },
   panel: { borderWidth: borderWidth.default, borderRadius: 12, padding: space[16], gap: space[8] },
   tutorial: { borderWidth: borderWidth.default, borderRadius: radius.large, padding: space[16], gap: space[8] },
