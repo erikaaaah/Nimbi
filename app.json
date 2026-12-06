@@ -43,7 +43,15 @@
         "expo-image-picker",
         {
           "photosPermission": "Hallola only receives the photos you add: your profile photo and pictures of your work.",
-          "cameraPermission": "Take a profile photo or a picture of something you've made."
+          "cameraPermission": "So you can take a photo for your profile, or of something you've made."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "So you can take a photo for your profile, or of something you've made.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
         }
       ],
       "expo-image",

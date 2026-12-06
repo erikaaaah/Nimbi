@@ -1,3 +1,4 @@
+import { Camera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -5,6 +6,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { FieldLabel, Panel, TextLink } from '@/components/app/blocks';
 import { OnboardingStep } from '@/components/app/onboarding';
+import { SelfieCamera } from '@/components/app/selfie-camera';
 import { Sheet } from '@/components/app/sheet';
 import { Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
@@ -26,6 +28,7 @@ export default function SetUpProfileScreen() {
   const { added } = useLocalSearchParams<{ added?: string }>();
   const [photo, setPhoto] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [camera, setCamera] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [studio, setStudio] = useState('');
   const [bio, setBio] = useState('');
@@ -35,12 +38,13 @@ export default function SetUpProfileScreen() {
   const tile = { width: side, height: side };
   const collection = added ? PIECES.slice(0, Math.min(3, Number(added) || 1)) : [];
 
+  // O8g: the phone asks for the camera (the message is in app.json), then O8h, our selfie camera.
   const take = async () => {
     setSheet(false);
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    setProblem(null);
+    const perm = await Camera.requestCameraPermissionsAsync();
     if (!perm.granted) return setProblem('Camera is off for Hallola. You can choose from your photos instead.');
-    const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7, cameraType: ImagePicker.CameraType.front });
-    if (!r.canceled) setPhoto(r.assets[0].uri);
+    setCamera(true);
   };
   const choose = async () => {
     setSheet(false);
@@ -59,8 +63,8 @@ export default function SetUpProfileScreen() {
       skipLabel="Skip for now">
       <View style={styles.photoRow}>
         {photo ? (
-          // O8d: once there's a photo it shrinks to a 40pt avatar; the link stays where it was.
-          <View style={styles.avatarSlot}>
+          // O8i: the photo in a 72 pt circle with a stitched edge.
+          <View style={[styles.avatarRing, { borderColor: c.ink }]}>
             <Image source={{ uri: photo }} style={styles.avatar} accessibilityLabel="Your profile photo" />
           </View>
         ) : (
@@ -107,6 +111,15 @@ export default function SetUpProfileScreen() {
         </Txt>
       </Panel>
 
+      <SelfieCamera
+        visible={camera}
+        onClose={() => setCamera(false)}
+        onTake={(uri) => {
+          setPhoto(uri);
+          setCamera(false);
+        }}
+      />
+
       {/* O8b: a centered title, two plain rows and Cancel. */}
       <Sheet visible={sheet} onClose={() => setSheet(false)}>
         <Txt variant="headingSmall" accessibilityRole="header" style={styles.sheetTitle}>
@@ -139,8 +152,8 @@ function SheetRow({ title, body, onPress }: { title: string; body: string; onPre
 const styles = StyleSheet.create({
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
   photo: { width: 88, height: 88, borderRadius: 44 },
-  avatarSlot: { width: 72 },
-  avatar: { width: 40, height: 40, borderRadius: 20 },
+  avatarRing: { width: 72, height: 72, borderRadius: 36, borderWidth: 1.5, borderStyle: 'dashed', padding: 3 },
+  avatar: { width: '100%', height: '100%', borderRadius: 33 },
   // O8f: three pieces and the add tile, four equal squares in a row.
   collection: { flexDirection: 'row', gap: space[8] },
   piece: { borderRadius: radius.medium, overflow: 'hidden' },
