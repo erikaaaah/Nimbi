@@ -13,7 +13,6 @@ import {
   Panel,
   SelectField,
   TextLink,
-  Thumb,
 } from '@/components/app/blocks';
 import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Sheet } from '@/components/app/sheet';
@@ -28,6 +27,9 @@ const REPLIES: Partial<Record<PersonId, string>> = { rosa: 'Usually replies in a
  * C1 · Request a quote, with its states: who it's for (C1b), photos added (C1p, C1a), a look board
  * attached (LB1, C1l), and the version for Sam (C1s…).
  */
+/** Reference images sit a little off-straight, like prints on a board. */
+const TILT = ['-1.2deg', '0.9deg', '-0.5deg', '1.1deg', '-0.8deg', '0.6deg'];
+
 export default function RequestQuoteScreen() {
   const { maker = 'rosa' } = useLocalSearchParams<{ maker?: PersonId }>();
   const name = people[maker].name;
@@ -44,7 +46,9 @@ export default function RequestQuoteScreen() {
   );
   const [board, setBoard] = useState<string | null>(null);
   const [extra, setExtra] = useState<string[]>([]);
-  const picker = usePhotoPicker({ title: 'Add a photo or drawing', multiple: true, onPicked: (more) => setExtra((e) => [...e, ...more]) });
+  const [pinterest, setPinterest] = useState('');
+  const pinterestOk = !pinterest.trim() || /(pinterest\.[a-z.]+|pin\.it)\//i.test(pinterest);
+  const picker = usePhotoPicker({ title: 'Add reference images', multiple: true, onPicked: (more) => setExtra((e) => [...e, ...more]) });
   const [deadline, setDeadline] = useState(forSam ? 'Fri, Oct 24' : 'Fri, Oct 21');
   const [budget, setBudget] = useState('$150–$250');
   const [sheet, setSheet] = useState<'who' | 'board' | null>(null);
@@ -88,21 +92,48 @@ export default function RequestQuoteScreen() {
           : 'Optional. Share pictures and notes for each piece.'}
       </Txt>
 
-      <FieldLabel>More photos or drawings</FieldLabel>
-      <View style={styles.photos}>
-        {forSam ? null : <Thumb label={`Needed: ${model.name}'s drawing`} size={96} dashed />}
-        <Thumb label="Inspiration photo" size={96} dashed />
-        {extra.map((uri, i) => (
-          <Image key={uri} source={{ uri }} style={styles.add} accessibilityLabel={`Photo ${i + 1} you added`} />
-        ))}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Add a photo or drawing"
-          onPress={picker.open}
-          style={[styles.add, { backgroundColor: c.subtle }]}>
-          <Txt color="inkMuted">+ Add</Txt>
+      {/* Reference images: whatever shows the look, laid out like a mood board. Nothing is required. */}
+      <FieldLabel>Reference images (optional)</FieldLabel>
+      <Txt variant="caption" color="inkMuted">
+        {`Anything that shows the look: photos, sketches, screenshots, fabric. ${first} sees them together, like a mood board.`}
+      </Txt>
+      {extra.length ? (
+        <View style={styles.collage}>
+          {extra.map((uri, i) => (
+            <Image
+              key={uri}
+              source={{ uri }}
+              style={[styles.ref, { borderColor: c.surface, shadowColor: c.ink, transform: [{ rotate: TILT[i % TILT.length] }] }]}
+              accessibilityLabel={`Reference image ${i + 1}`}
+            />
+          ))}
+          <Pressable accessibilityRole="button" accessibilityLabel="Add more reference images" onPress={picker.open} style={[styles.ref, styles.addTile, { backgroundColor: c.subtle }]}>
+            <View style={[styles.seam, { borderColor: c.selected }]} />
+            <Txt variant="bodyStrong" color="inkMuted">
+              + Add
+            </Txt>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" accessibilityLabel="Add reference images" onPress={picker.open} style={[styles.addWide, { backgroundColor: c.subtle }]}>
+          <View style={[styles.seam, { borderColor: c.selected }]} />
+          <Txt variant="bodyStrong" color="inkMuted">
+            + Add images
+          </Txt>
+          <Txt variant="caption" color="inkMuted">
+            Photos, sketches or screenshots
+          </Txt>
         </Pressable>
-      </View>
+      )}
+      <Input
+        label="Pinterest board (optional)"
+        placeholder="Paste a link to your board"
+        value={pinterest}
+        onChangeText={setPinterest}
+        error={pinterestOk ? undefined : 'That doesn’t look like a Pinterest link. In Pinterest, open your board, tap Share, then Copy link.'}
+        helper={`${first} can open it from your request.`}
+        inputProps={{ autoCapitalize: 'none', autoCorrect: false, keyboardType: 'url' }}
+      />
       {picker.ui}
       <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" />
 
@@ -187,5 +218,11 @@ const styles = StyleSheet.create({
   board: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   add: { width: 96, height: 96, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
+  // Reference images, a little off-straight like prints on a board.
+  collage: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12], paddingTop: space[4] },
+  ref: { width: '30%', aspectRatio: 1, borderRadius: radius.medium, borderWidth: 3, shadowOpacity: 0.12, shadowRadius: 0, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  addTile: { alignItems: 'center', justifyContent: 'center', borderWidth: 0, shadowOpacity: 0, elevation: 0 },
+  addWide: { height: 120, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  seam: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: radius.medium - 4, borderWidth: 1.5, borderStyle: 'dashed' },
   whoRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 52 },
 });
