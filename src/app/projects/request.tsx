@@ -5,7 +5,6 @@ import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import {
-  Avatar,
   Byline,
   ChipChoice,
   ChoiceCard,
@@ -14,15 +13,21 @@ import {
   Panel,
   SelectField,
   TextLink,
+  toggle,
 } from '@/components/app/blocks';
 import { Calendar, formatDay, fromToday } from '@/components/app/calendar';
+import { FitModelAvatar, FitModelMenu, fitModelSummary } from '@/components/app/fit-model';
 import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
-import { fitModelById, fitModels, lookBoards, people, type PersonId } from '@/data/hallola';
+import { lookBoards, people, type PersonId } from '@/data/hallola';
+import { useMyFitModels } from '@/lib/my-fit-models';
 import { SOCIAL_APPS } from '@/lib/my-profile';
+
+/** What the maker should know about who'll wear it (Figma C1). Pick any. */
+const GOOD_TO_KNOW = ['Sensitive to scratchy fabrics', 'Material allergies', 'Wears glasses', 'Moves a lot', 'Wears it over warm layers'];
 
 const REPLIES: Partial<Record<PersonId, string>> = { rosa: 'Usually replies in about 3 hours', sam: 'Usually replies within a day' };
 
@@ -70,10 +75,19 @@ export default function RequestQuoteScreen() {
   const picker = usePhotoPicker({ title: 'Add reference images', multiple: true, onPicked: (more) => setExtra((e) => [...e, ...more]) });
   // Starts empty: tap the field to pick a day on the calendar.
   const [deadline, setDeadline] = useState<Date | null>(null);
-  const [budget, setBudget] = useState('$150–$250');
-  const [sheet, setSheet] = useState<'who' | 'board' | 'date' | null>(null);
+  const [budget, setBudget] = useState('Under $150');
+  const [sheet, setSheet] = useState<'board' | 'date' | null>(null);
 
-  const model = fitModelById(who);
+  const { models } = useMyFitModels();
+  const model = models.find((m) => m.id === who) ?? models[0];
+  const [whoOpen, setWhoOpen] = useState(false);
+  // Mia's notes from Figma C1; Sam's request starts with none.
+  const [known, setKnown] = useState<string[]>(forSam ? [] : ['Sensitive to scratchy fabrics', 'Moves a lot', 'Wears it over warm layers']);
+  const [note, setNote] = useState(
+    forSam
+      ? ''
+      : "She can't stand tags or scratchy seams, and she'll be twirling all night. It's cold on Halloween, so the wings need to fit over a puffer jacket.",
+  );
   const attached = lookBoards.find((b) => b.id === board);
 
   return (
@@ -84,10 +98,54 @@ export default function RequestQuoteScreen() {
       <ChipChoice options={['Make it for me', 'Write me a plan']} value={what} onChange={setWhat} />
 
       <FieldLabel>Who is it for?</FieldLabel>
-      <SelectField value={model.name} detail={model.detail} person={model.name} onPress={() => setSheet('who')} />
-      <Txt variant="caption" color="inkMuted">
-        From your fit models.
-      </Txt>
+      {whoOpen || !model ? (
+        models.length ? (
+          <FitModelMenu
+            models={models}
+            value={model}
+            onChange={(id) => {
+              // The notes were about the last person, so someone new starts with none.
+              if (id !== model?.id) {
+                setKnown([]);
+                setNote('');
+              }
+              setWho(id);
+              setWhoOpen(false);
+            }}
+            onClose={() => setWhoOpen(false)}
+            onAdd={() => {
+              setWhoOpen(false);
+              router.push('/fit-models/add');
+            }}
+          />
+        ) : (
+          <DashedButton label="+ Add a fit model" onPress={() => router.push('/fit-models/add')} />
+        )
+      ) : (
+        // Figma C1: who it's for, then what the maker should know about them.
+        <Panel style={styles.whoCard}>
+          <View style={styles.whoHead}>
+            <FitModelAvatar model={model} size={80} />
+            <View style={styles.flex}>
+              <Txt variant="bodyStrong">{model.name}</Txt>
+              <Txt color="inkMuted">{fitModelSummary(model)}</Txt>
+              <TextLink
+                label={`${model.kind === 'pet' ? 'Pet' : 'Family member'} · View fit model ›`}
+                underline={false}
+                onPress={() => router.push({ pathname: '/fit-models/add', params: { id: model.id } })}
+              />
+            </View>
+            <TextLink label="Change" underline={false} onPress={() => setWhoOpen(true)} />
+          </View>
+          <View style={[styles.rule, { backgroundColor: c.border }]} />
+          <Txt variant="headingSmall">{`Good to know about ${model.name} (optional)`}</Txt>
+          <ChipChoice options={GOOD_TO_KNOW} value={known} onChange={(o) => setKnown(toggle(known, o))} multi />
+          <Input label={`Anything else ${first} should know?`} value={note} onChangeText={setNote} multiline />
+          <Txt variant="caption" color="inkMuted">
+            {`Only ${first} sees this, and only for this request.`}
+          </Txt>
+        </Panel>
+      )}
 
       <Input label="Your idea" value={idea} onChangeText={setIdea} multiline />
 
@@ -166,14 +224,15 @@ export default function RequestQuoteScreen() {
       {picker.ui}
       <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" />
 
-      <FieldLabel>Deadline · needed by</FieldLabel>
-        <SelectField
-          value={deadline ? formatDay(deadline) : undefined}
-          detail={deadline ? fromToday(deadline) : undefined}
-          placeholder="Pick a day"
-          onPress={() => setSheet('date')}
-        />
-      <Input label="Budget" value={budget} onChangeText={setBudget} inputProps={{ keyboardType: 'numbers-and-punctuation' }} />
+      <FieldLabel>Needed by</FieldLabel>
+      <SelectField
+        value={deadline ? formatDay(deadline) : undefined}
+        detail={deadline ? fromToday(deadline) : undefined}
+        placeholder="Pick a day"
+        onPress={() => setSheet('date')}
+      />
+      <FieldLabel>Budget</FieldLabel>
+      <ChipChoice options={['Under $150', '$150–$250', '$250–$400', 'Not sure']} value={budget} onChange={setBudget} />
 
       {/* Sam's request goes straight out (C1s); Rosa's asks for measurements first (C2). */}
       <Button
@@ -198,37 +257,6 @@ export default function RequestQuoteScreen() {
           onChange={(d) => {
             setDeadline(d);
             setSheet(null);
-          }}
-        />
-      </Sheet>
-
-      <Sheet visible={sheet === 'who'} onClose={() => setSheet(null)} title="Who is it for?">
-        {fitModels.map((f) => (
-          <Pressable
-            key={f.id}
-            accessibilityRole="radio"
-            aria-checked={f.id === who}
-            onPress={() => {
-              setWho(f.id);
-              setSheet(null);
-            }}
-            style={styles.whoRow}>
-            <Avatar name={f.name} size={36} />
-            <View style={styles.flex}>
-              <Txt variant="bodyStrong">{f.name}</Txt>
-              <Txt variant="caption" color="inkMuted">
-                {f.detail}
-              </Txt>
-            </View>
-            {f.id === who ? <Txt color="accentPressed">✓</Txt> : null}
-          </Pressable>
-        ))}
-        <TextLink
-          label="+ Add a fit model"
-          underline={false}
-          onPress={() => {
-            setSheet(null);
-            router.push('/fit-models/add');
           }}
         />
       </Sheet>
@@ -278,5 +306,7 @@ const styles = StyleSheet.create({
   pinActions: { flexDirection: 'row', gap: space[24] },
   addWide: { height: 120, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center', gap: 2 },
   seam: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: radius.medium - 4, borderWidth: 1.5, borderStyle: 'dashed' },
-  whoRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 52 },
+  whoCard: { gap: space[16] },
+  whoHead: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
+  rule: { height: 1 },
 });
