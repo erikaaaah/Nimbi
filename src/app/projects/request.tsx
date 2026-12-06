@@ -205,7 +205,8 @@ export default function RequestQuoteScreen() {
           underline={false}
           onPress={() => {
             setSheet(null);
-            router.push('/projects/look-board');
+            // A new board starts blank (fresh), with the fit model already chosen for this request.
+            router.push({ pathname: '/projects/look-board', params: { fresh: '1', model: who } });
           }}
         />
       </Sheet>
