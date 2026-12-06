@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import {
@@ -15,6 +15,7 @@ import {
   TextLink,
   Thumb,
 } from '@/components/app/blocks';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
@@ -42,7 +43,8 @@ export default function RequestQuoteScreen() {
       : 'Fairy wings that sparkle, teal and lavender, light enough to wear all night. The rest needs to be warm for trick-or-treating.',
   );
   const [board, setBoard] = useState<string | null>(null);
-  const [extra, setExtra] = useState(0);
+  const [extra, setExtra] = useState<string[]>([]);
+  const picker = usePhotoPicker({ title: 'Add a photo or drawing', multiple: true, onPicked: (more) => setExtra((e) => [...e, ...more]) });
   const [deadline, setDeadline] = useState(forSam ? 'Fri, Oct 24' : 'Fri, Oct 21');
   const [budget, setBudget] = useState('$150–$250');
   const [sheet, setSheet] = useState<'who' | 'board' | null>(null);
@@ -90,17 +92,18 @@ export default function RequestQuoteScreen() {
       <View style={styles.photos}>
         {forSam ? null : <Thumb label={`Needed: ${model.name}'s drawing`} size={96} dashed />}
         <Thumb label="Inspiration photo" size={96} dashed />
-        {Array.from({ length: extra }).map((_, i) => (
-          <Thumb key={i} label={`Photo ${i + 1}`} size={96} />
+        {extra.map((uri, i) => (
+          <Image key={uri} source={{ uri }} style={styles.add} accessibilityLabel={`Photo ${i + 1} you added`} />
         ))}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add a photo or drawing"
-          onPress={() => setExtra(extra + 1)}
+          onPress={picker.open}
           style={[styles.add, { backgroundColor: c.subtle }]}>
           <Txt color="inkMuted">+ Add</Txt>
         </Pressable>
       </View>
+      {picker.ui}
       <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" />
 
       <Input label="Deadline · needed by" value={deadline} onChangeText={setDeadline} />

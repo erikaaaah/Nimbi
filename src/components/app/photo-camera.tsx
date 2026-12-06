@@ -8,22 +8,26 @@ import { Txt } from '@/components/ds/theme';
 import { palette, shadow, space } from '@/constants/tokens';
 
 /**
- * O8h · Camera (selfie): the front camera full screen, a dotted circle to put your face in,
- * "Camera on" while it's live, then Cancel, the shutter and flip. Always dark, like a
- * camera, in light and dark mode. Ask for camera permission before opening it (O8g).
+ * The in-app camera, full screen: "Camera on" while it's live, then Cancel, the shutter and
+ * flip. With `selfie` (O8h) it starts on the front camera with a dotted circle to put your
+ * face in; otherwise it starts on the back camera, for photos of things you've made. Always
+ * dark, like a camera, in light and dark mode. Ask for camera permission before opening it
+ * (O8g); `usePhotoPicker` does that.
  */
-export function SelfieCamera({
+export function PhotoCamera({
   visible,
   onClose,
   onTake,
+  selfie,
 }: {
   visible: boolean;
   onClose: () => void;
   onTake: (uri: string) => void;
+  selfie?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const camera = useRef<CameraView>(null);
-  const [facing, setFacing] = useState<CameraType>('front');
+  const [facing, setFacing] = useState<CameraType>(selfie ? 'front' : 'back');
   const [ready, setReady] = useState(false);
   const [taking, setTaking] = useState(false);
 
@@ -47,7 +51,7 @@ export function SelfieCamera({
     <Modal visible={visible} animationType="slide" onRequestClose={close} statusBarTranslucent>
       <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
         <Txt variant="caption" style={styles.hint}>
-          Center your face in the circle
+          {selfie ? 'Center your face in the circle' : 'Fit the whole piece in the frame'}
         </Txt>
         <View style={styles.viewfinder}>
           {/* Only mounted while open: one camera preview at a time. */}
@@ -60,7 +64,9 @@ export function SelfieCamera({
               onCameraReady={() => setReady(true)}
             />
           ) : null}
-          <View style={styles.guide} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no" />
+          {selfie ? (
+            <View style={styles.guide} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no" />
+          ) : null}
           {ready ? (
             <View style={styles.live} accessibilityLiveRegion="polite">
               <View style={styles.dot} />

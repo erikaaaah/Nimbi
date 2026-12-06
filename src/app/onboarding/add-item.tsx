@@ -1,8 +1,8 @@
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { ItemPhoto, SAMPLE_ITEM } from '@/components/app/item';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { TagsField } from '@/components/app/tags-field';
 import { Button, Input } from '@/components/ds/controls';
 import { TopBar } from '@/components/ds/navigation';
@@ -12,7 +12,7 @@ import { Txt } from '@/components/ds/theme';
 /**
  * O9b · Tell us about it, after O9a (the phone's own photo picker): the photo, what it is,
  * how it's made, materials and tools, then where it goes: your collection, the Market (O9c)
- * or a swap (O9d). Tap the photo to choose photos again.
+ * or a swap (O9d). Tap the photo to take or choose more.
  */
 export default function AddItemScreen() {
   const [uris, setUris] = useState<string[]>([]);
@@ -21,16 +21,15 @@ export default function AddItemScreen() {
   const [materials, setMaterials] = useState(['EVA foam', '3D-printed base', 'Acrylic paint']);
   const [tools, setTools] = useState(['Heat gun', 'Rotary tool', '3D printer']);
 
-  const pick = async () => {
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: 10, quality: 0.7 });
-    if (!r.canceled) setUris(r.assets.map((a) => a.uri));
-  };
+  // Take one with the camera, or choose several; each adds to what's there.
+  const picker = usePhotoPicker({ title: 'Add photos', multiple: true, onPicked: (more) => setUris((u) => [...u, ...more]) });
 
   const photo = uris[0];
   const count = Math.max(uris.length, 1);
   return (
     <DsScreen topBar={<TopBar title="1 of 3" onBack={() => router.back()} />}>
-      <ItemPhoto uri={photo} height={260} onPress={pick} />
+      <ItemPhoto uri={photo} height={260} onPress={picker.open} />
+      {picker.ui}
 
       <Txt variant="heading" accessibilityRole="header">
         Tell us about it
