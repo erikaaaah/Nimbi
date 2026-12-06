@@ -7,29 +7,30 @@ import { FitModel } from '@/components/ds/art';
 import { ChevronRight } from '@/components/ds/icons';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
-
-const MODELS = [
-  { id: 'marisol', name: 'Marisol', detail: '6 measurements · Sep 2026', figure: 'hourglass' as const, kind: 'adult' },
-  { id: 'mia', name: 'Mia', detail: '6 measurements · Oct 12, 2026', figure: 'child' as const, kind: 'child' },
-  { id: 'leo', name: 'Leo', detail: '6 measurements · Aug 2026', figure: 'child' as const, kind: 'child' },
-  { id: 'lola', name: 'Lola · dog', detail: 'Back, neck, chest · Oct 2026', figure: 'dog' as const, kind: 'pet' },
-];
+import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 
 /** W1 · Your fit models: set someone up once; every project for them uses their latest measurements. */
 export default function FitModelsScreen() {
   const { c } = useTheme();
+  // Logged in, your own fit models (none until you add one); logged out, the demo family.
+  const { ready, models } = useMyFitModels();
   return (
     <AppScreen title="Your fit models" tab="profile">
       <Txt variant="heading" accessibilityRole="header">
         Your fit models
       </Txt>
       <Txt color="inkMuted">Set someone up once. Every project for them uses their latest measurements.</Txt>
-      {MODELS.map((m) => (
+      {ready && models.length === 0 ? (
+        <Txt variant="caption" color="inkMuted">
+          No fit models yet. Add the people (or pets) you make costumes for, with a figure and a few measurements.
+        </Txt>
+      ) : null}
+      {models.map((m) => (
         <Pressable
           key={m.id}
           accessibilityRole="button"
-          accessibilityLabel={`${m.name}. ${m.detail}`}
-          onPress={() => router.push({ pathname: '/fit-models/add', params: { kind: m.kind, name: m.name.split(' ')[0] } })}
+          accessibilityLabel={`${m.name}. ${fitModelDetail(m)}`}
+          onPress={() => router.push({ pathname: '/fit-models/add', params: { id: m.id } })}
           style={[styles.row, { backgroundColor: c.surface, borderColor: c.border }]}>
           <View style={styles.figure}>
             <FitModel figure={m.figure} height={56} label={m.name} />
@@ -37,7 +38,7 @@ export default function FitModelsScreen() {
           <View style={styles.flex}>
             <Txt variant="bodyStrong">{m.name}</Txt>
             <Txt variant="caption" color="inkMuted">
-              {m.detail}
+              {fitModelDetail(m)}
             </Txt>
           </View>
           <ChevronRight color={c.inkMuted} />
@@ -45,7 +46,7 @@ export default function FitModelsScreen() {
       ))}
       <DashedButton label="+ Add a fit model" onPress={() => router.push('/fit-models/add')} />
       <Txt variant="caption" color="inkMuted">
-        Only makers you send a request to see measurements, so they can price the material. Access ends if they decline.
+        Measurements stay on this phone. Only makers you send a request to see them, so they can price the material. Access ends if they decline.
       </Txt>
     </AppScreen>
   );

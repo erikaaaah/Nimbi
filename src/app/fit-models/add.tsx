@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
@@ -9,6 +9,7 @@ import { type FigureName } from '@/components/ds/artwork';
 import { Button, Input } from '@/components/ds/controls';
 import { FocusRing, Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
+import { type FitModelKind, saveFitModel, useMyFitModels } from '@/lib/my-fit-models';
 
 const CHILD: FigureName[] = ['child', 'baby'];
 const ADULT: FigureName[] = ['petite', 'slim', 'athletic', 'hourglass', 'pear', 'apple', 'plus-size', 'tall-and-broad'];
@@ -17,9 +18,14 @@ const PERSON_MEASURES = ['Height', 'Chest', 'Waist', 'Hips', 'Inseam', 'Shoulder
 const PET_MEASURES = ['Back length', 'Neck', 'Chest', 'Hips', 'Inseam', 'Shoulders'];
 const label = (f: FigureName) => f.replace(/-/g, ' ').replace(/^./, (x) => x.toUpperCase());
 
-/** W2 · Add a fit model: child (W2), adult (W2a), or pet (W2p). Pick a figure, never a photo. */
+/**
+ * W2 · Add a fit model: child (W2), adult (W2a), or pet (W2p). Pick a figure, never a photo.
+ * With ?id= it edits that fit model. Saving keeps it on this phone (see my-fit-models).
+ */
 export default function AddFitModelScreen() {
-  const params = useLocalSearchParams<{ kind?: 'child' | 'adult' | 'pet'; name?: string }>();
+  const params = useLocalSearchParams<{ id?: string; kind?: FitModelKind; name?: string }>();
+  const { models, demo } = useMyFitModels();
+  const existing = params.id ? models.find((m) => m.id === params.id) : undefined;
   const [who, setWho] = useState(params.kind === 'pet' ? 'Pet' : 'Person');
   const [age, setAge] = useState(params.kind === 'adult' ? 'Adult' : 'Child');
   const [name, setName] = useState(params.name ?? '');
@@ -28,6 +34,39 @@ export default function AddFitModelScreen() {
   const [unit, setUnit] = useState('in');
   const [values, setValues] = useState<Record<string, string>>({});
   const [size, setSize] = useState('');
+
+  // Editing: fill the form once the saved fit model has loaded.
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    if (!existing || filled) return;
+    setFilled(true);
+    setWho(existing.kind === 'pet' ? 'Pet' : 'Person');
+    setAge(existing.kind === 'adult' ? 'Adult' : 'Child');
+    setName(existing.name);
+    setFigure(existing.figure);
+    setGender(existing.gender ?? null);
+    setUnit(existing.unit);
+    setValues(existing.values);
+    setSize(existing.size ?? '');
+  }, [existing, filled]);
+
+  const save = async () => {
+    // The demo family (logged out) can be looked at but isn't saved.
+    if (!demo) {
+      await saveFitModel({
+        id: existing?.id ?? `fm-${Date.now()}`,
+        name: name.trim(),
+        kind: who === 'Pet' ? 'pet' : age === 'Adult' ? 'adult' : 'child',
+        figure,
+        gender,
+        unit,
+        values,
+        size: size.trim(),
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    router.back();
+  };
 
   const pet = who === 'Pet';
   const figures = pet ? PET : age === 'Child' ? CHILD : ADULT;
@@ -43,7 +82,7 @@ export default function AddFitModelScreen() {
   };
 
   return (
-    <AppScreen title="Add a fit model" tab="profile">
+    <AppScreen title={existing ? `Edit ${existing.name}` : 'Add a fit model'} tab="profile">
       <ChipChoice options={['Person', 'Pet']} value={who} onChange={pickWho} />
       <Avatar name={name || '?'} size={56} />
       <Input label="Name or nickname" value={name} onChangeText={setName} placeholder={pet ? 'Lola' : 'Mia'} />
@@ -81,7 +120,7 @@ export default function AddFitModelScreen() {
             {"Measure while they're standing, from the base of the neck."}
           </Txt>
         ) : (
-          <TextLink label="Not sure how? How to measure ›" underline={false} href="/fit-models/measure" />
+          <TextLink label="Not sure how? How to measure ›" underline={false} href={{ pathname: '/fit-models/measure', params: { figure } }} />
         )}
         <View style={styles.grid}>
           {measures.map((m) => (
@@ -97,7 +136,7 @@ export default function AddFitModelScreen() {
         </View>
       </Panel>
       <Input label="Usual size" placeholder={pet ? 'e.g. Small' : age === 'Child' ? 'e.g. Kids 8' : "e.g. Women's M"} value={size} onChangeText={setSize} />
-      <Button label={`Save ${name || 'fit model'}`} block disabled={!name.trim()} onPress={() => router.back()} />
+      <Button label={`Save ${name || 'fit model'}`} block disabled={!name.trim()} onPress={save} />
     </AppScreen>
   );
 }

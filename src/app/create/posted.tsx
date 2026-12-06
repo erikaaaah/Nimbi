@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
 import { Thumb } from '@/components/app/blocks';
@@ -10,7 +9,7 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { photos } from '@/data/hallola';
 import { getLastPost } from '@/lib/last-post';
-import { supabase } from '@/lib/supabase';
+import { useMyProfile } from '@/lib/my-profile';
 
 type Kind = {
   title: string;
@@ -56,7 +55,7 @@ const KINDS: Record<'work' | 'listing' | 'tutorial', Kind> = {
 export default function PostedScreen() {
   const { c } = useTheme();
   const { kind = 'work', fresh } = useLocalSearchParams<{ kind?: keyof typeof KINDS; fresh?: string }>();
-  const name = useSignedInName();
+  const name = useMyProfile().profile.name?.trim() || null;
   const base = KINDS[kind] ?? KINDS.work;
   // Right after Share work, show what was actually posted: its title and first photo.
   const mine = kind === 'work' && fresh ? getLastPost() : null;
@@ -72,7 +71,7 @@ export default function PostedScreen() {
       }
     : base;
   return (
-    <DsScreen fill background={<Texture name="burlap" flat style={StyleSheet.absoluteFill} />}>
+    <DsScreen fill background={<Texture name="satin" flat style={StyleSheet.absoluteFill} />}>
       <View style={[styles.card, { backgroundColor: c.surface }]}>
         <View pointerEvents="none" style={[styles.stitch, { borderColor: c.selected }]} />
         <View style={[styles.mark, { backgroundColor: c.success }]} accessibilityElementsHidden importantForAccessibility="no">
@@ -114,18 +113,6 @@ export default function PostedScreen() {
       <Button label="Share something else" variant="link" block onPress={() => router.navigate('/create')} />
     </DsScreen>
   );
-}
-
-/** The signed-in person's name from their Supabase account, if they're signed in. */
-function useSignedInName() {
-  const [name, setName] = useState<string | null>(null);
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      const n = data.session?.user.user_metadata?.name;
-      if (typeof n === 'string' && n.trim()) setName(n.trim());
-    });
-  }, []);
-  return name;
 }
 
 const styles = StyleSheet.create({

@@ -8,7 +8,7 @@ import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
-import { fitModels } from '@/data/hallola';
+import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 
 type How = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
 const HOW: { how: How; title: string; body: string; detail: string }[] = [
@@ -31,7 +31,9 @@ export default function StartProjectScreen() {
   const [whoOpen, setWhoOpen] = useState(false);
   const [visibility, setVisibility] = useState('Only me');
 
-  const model = fitModels.find((f) => f.id === who);
+  const { models: fitModels } = useMyFitModels();
+  const found = fitModels.find((f) => f.id === who);
+  const model = found ? { name: found.name, detail: fitModelDetail(found) } : undefined;
   const addPiece = () => {
     const n = newPiece.trim();
     if (!n) return;
@@ -41,7 +43,13 @@ export default function StartProjectScreen() {
 
   return (
     <AppScreen title="New project">
-      <DashedButton label="+ Add pictures for the look" onPress={() => router.push('/projects/look-board')} />
+      <DashedButton
+        label="+ Add pictures for the look"
+        onPress={() =>
+          // A new project starts its own, blank look board: what you've typed so far carries over.
+          router.push({ pathname: '/projects/look-board', params: { fresh: '1', name: name.trim(), model: who ?? '', pieces: pieces.map((p) => p.name).join('|') } })
+        }
+      />
       <Input label="Name" placeholder="e.g. Fairy costume for Halloween" value={name} onChangeText={setName} />
 
       <FieldLabel>Who wears it</FieldLabel>
@@ -93,11 +101,16 @@ export default function StartProjectScreen() {
       <Button label="Create project" block disabled={!name.trim()} onPress={() => router.replace('/projects')} />
 
       <Sheet visible={whoOpen} onClose={() => setWhoOpen(false)} title="Who wears it">
+        {fitModels.length === 0 ? (
+          <Txt variant="caption" color="inkMuted">
+            No fit models yet. Add one, or leave it open for now.
+          </Txt>
+        ) : null}
         {fitModels.map((f) => (
           <ChoiceCard
             key={f.id}
             title={f.name}
-            body={f.detail}
+            body={fitModelDetail(f)}
             onPress={() => {
               setWho(f.id);
               setWhoOpen(false);

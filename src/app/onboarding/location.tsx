@@ -9,6 +9,7 @@ import { Sheet } from '@/components/app/sheet';
 import { Button, Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, space } from '@/constants/tokens';
+import { saveProfile } from '@/lib/my-profile';
 
 const COUNTRIES = [
   'Argentina', 'Australia', 'Austria', 'Bahamas', 'Belgium', 'Brazil', 'Bulgaria', 'Canada', 'Chile', 'China', 'Colombia',
@@ -67,7 +68,11 @@ export default function LocationScreen() {
       step="6 of 7"
       title="Where are you located?"
       help="To find materials, tools or makers near you."
-      next={() => router.push('/onboarding/profile')}
+      next={() => {
+        // Only the area shows on your profile, never an exact address.
+        void saveProfile({ area: area ?? city.trim() });
+        router.push('/onboarding/profile');
+      }}
       canNext={ready}
       nextLabel={area ? 'Next' : 'Continue'}>
       {area ? (

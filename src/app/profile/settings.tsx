@@ -5,10 +5,12 @@ import { View } from 'react-native';
 import { AppScreen } from '@/components/app/app-screen';
 import { FieldLabel, ListRow, TextLink } from '@/components/app/blocks';
 import { Switch } from '@/components/ds/controls';
+import { useMyProfile } from '@/lib/my-profile';
 
 /** PR5 · Settings (selling): payouts, pickup and shipping, and safety. */
 export default function SellerSettingsScreen() {
   const [publicMeet, setPublicMeet] = useState(true);
+  const { profile } = useMyProfile();
   return (
     <AppScreen title="Settings" tab="profile">
       <FieldLabel>Payouts</FieldLabel>
@@ -19,7 +21,7 @@ export default function SellerSettingsScreen() {
       </View>
       <FieldLabel>Pickup and shipping</FieldLabel>
       <View>
-        <ListRow label="Shown area" value="Fruitvale, Oakland" href="/account/details" />
+        <ListRow label="Shown area" value={profile.area || 'Not set'} href="/profile/edit" />
         <ListRow label="Your address" value="Only sent to sellers you buy from" href="/account/details" />
         <ListRow label="Ships from" value="Oakland, CA" href="/account/details" />
       </View>

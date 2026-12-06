@@ -1,83 +1,247 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Svg, { Line, Path } from 'react-native-svg';
 
 import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
-import { Avatar, Banner, ChipChoice, Thumb } from '@/components/app/blocks';
-import { Button, Chip, Tag } from '@/components/ds/controls';
-import { Txt } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
+import { Avatar, Banner, ListRow, TextLink, Thumb } from '@/components/app/blocks';
+import { ProfilePhoto } from '@/components/app/profile-photo';
+import { Sheet } from '@/components/app/sheet';
+import { Texture } from '@/components/ds/art';
+import { Button } from '@/components/ds/controls';
+import { SewnButton } from '@/components/ds/icons';
+import { Txt, useTheme } from '@/components/ds/theme';
+import { radius, space } from '@/constants/tokens';
+import { getLastPost } from '@/lib/last-post';
+import { type MyProfile, type Socials, socialUrl, useMyProfile } from '@/lib/my-profile';
 
-const TABS = ['Work', 'Projects · 2', 'Collection', 'Shop · 4', 'Swap · 2', 'Tools · 3', 'Reviews'];
-const WORK = ['Armor', 'Workspace', 'Armor', 'Mask', 'Armor', 'Prop'];
-const SOCIALS = [
-  { label: 'Instagram', url: 'https://instagram.com/ortegaprops' },
-  { label: 'TikTok', url: 'https://www.tiktok.com/' },
-  { label: 'YouTube', url: 'https://www.youtube.com/' },
-];
+const SAM_TABS = ['Work', 'Projects · 2', 'Collection', 'Shop · 4', 'Swap · 2', 'Tools · 3', 'Reviews'];
+const SAM_WORK = ['Armor', 'Workspace', 'Armor', 'Mask', 'Armor', 'Prop'];
+const MY_TABS = ['Work', 'Projects', 'Collection', 'Shop', 'Swap', 'Tools', 'Reviews'];
 
-/** PR1 · Your profile (Figma v3), as a maker (Sam): who you are, what you're open to, and your work. */
+/** Sam Ortega, the maker from the Figma screens: what Profile shows when nobody is logged in. */
+const SAM: MyProfile = {
+  name: 'Sam Ortega',
+  studio: 'Ortega Props',
+  area: 'Oakland',
+  level: 'Professional',
+  bio: 'Foam armor and props for cosplay and theater. I love a weird brief.',
+  skills: ['Heat forming', 'Weathering', 'Sealing'],
+  socials: { Instagram: 'https://instagram.com/ortegaprops', TikTok: 'https://www.tiktok.com/', YouTube: 'https://www.youtube.com/' },
+};
+
+/**
+ * PR1 · Your profile (Figma v4 EH): three zones with room between them.
+ *  1. Who you are, on a linen swatch: a stitched avatar patch, name, bio, links, skills, commissions.
+ *  2. What you can do: Edit profile, Share something, and More (Your shop, Fit models).
+ *  3. Your work: one scrolling row of tabs with a hand-drawn underline, and pinned photo swatches.
+ * Logged in, it shows what you entered in onboarding and Edit profile; logged out, Sam's demo.
+ */
+const NUDGE_KEY = 'profile.toolsNudgeDismissed';
+
 export default function ProfileScreen() {
+  const { c } = useTheme();
   const [tab, setTab] = useState('Work');
+  const [more, setMore] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const { signedIn, profile } = useMyProfile();
+  const demo = signedIn === false;
+  const me = demo ? SAM : profile;
+  const about = [me.studio, me.area, me.level].filter(Boolean).join(' · ');
+  const socials = (Object.entries(me.socials ?? {}) as [keyof Socials, string][]).filter(([, v]) => v?.trim());
+  const tabs = demo ? SAM_TABS : MY_TABS;
+  const last = demo ? null : getLastPost();
+
+  // The "add your tools" nudge shows until it's dismissed on this phone.
+  useEffect(() => {
+    AsyncStorage.getItem(NUDGE_KEY)
+      .then((v) => setNudge(v !== '1'))
+      .catch(() => setNudge(true));
+  }, []);
+  const dismissNudge = () => {
+    setNudge(false);
+    AsyncStorage.setItem(NUDGE_KEY, '1').catch(() => {});
+  };
+
+  const openTab = (t: string) => (t === 'Reviews' ? router.push('/profile/reviews') : t.startsWith('Shop') ? router.push('/profile/shop') : setTab(t));
+  const go = (path: '/profile/shop' | '/fit-models') => {
+    setMore(false);
+    router.push(path);
+  };
+
+  const work = demo
+    ? (tab === 'Work' ? SAM_WORK : Array.from({ length: Number(tab.split('· ')[1] ?? 3) }, () => tab.split(' ')[0])).map((label) => ({ label, image: undefined }))
+    : tab === 'Work' && last
+      ? [{ label: last.title, image: last.photo ? { uri: last.photo } : undefined }]
+      : [];
+
   return (
-    <AppScreen
-      title="Profile"
-      tab="profile"
-      home
-      right={<HeaderIcons account search={false} />}>
+    <AppScreen title="Profile" tab="profile" home gap={space[32]} right={<HeaderIcons account search={false} />}>
       <Stack.Screen options={{ animation: 'none' }} />
-      <View style={styles.head}>
-        <Avatar person="sam" size={72} />
-        <View style={styles.flex}>
-          <Txt variant="headingSmall" accessibilityRole="header">
-            Sam Ortega
-          </Txt>
-          <Txt variant="caption" color="inkMuted">
-            Ortega Props · Oakland · Professional
-          </Txt>
-          <Txt variant="caption">4.3 ★ (11) · 23 deals</Txt>
-        </View>
-      </View>
-      <Txt>Foam armor and props for cosplay and theater. I love a weird brief.</Txt>
-      <View style={styles.wrap}>
-        {SOCIALS.map((s) => (
-          <Chip key={s.label} label={`↗ ${s.label}`} onPress={() => Linking.openURL(s.url)} />
-        ))}
-      </View>
-      <Banner title="Add the tools you use, so makers can find you to collaborate." action="Add tools" onPress={() => router.push('/profile/edit')} />
-      <Tag kind="commission" label="Commissions open · 3 slots" />
-      <View style={styles.wrap}>
-        {['Heat forming', 'Weathering', 'Sealing'].map((s) => (
-          <Tag key={s} kind="forSale" label={s} />
-        ))}
-      </View>
-      <View style={styles.row}>
-        <Button label="Edit profile" variant="secondary" block style={styles.flex} small onPress={() => router.push('/profile/edit')} />
-        <Button label="Your shop" variant="secondary" block style={styles.flex} small onPress={() => router.push('/profile/shop')} />
-        <Button label="Fit models" variant="secondary" block style={styles.flex} small onPress={() => router.push('/fit-models')} />
-      </View>
-      <Button label="+ Share something" variant="secondary" block small onPress={() => router.push('/create')} />
-      <ChipChoice
-        options={TABS}
-        value={tab}
-        onChange={(t) => (t === 'Reviews' ? router.push('/profile/reviews') : t.startsWith('Shop') ? router.push('/profile/shop') : setTab(t))}
-      />
-      <View style={styles.grid}>
-        {(tab === 'Work' ? WORK : Array.from({ length: Number(tab.split('· ')[1] ?? 3) }, () => tab.split(' ')[0])).map((label, i) => (
-          <View key={i} style={styles.cell}>
-            <Thumb label={label} height={110} />
+      {signedIn === null ? null : (
+        <>
+          {/* 1 · Who you are */}
+          <Texture name="linen" seam style={styles.swatch}>
+            <View style={styles.head}>
+              <View style={[styles.patch, { borderColor: c.selected }]}>
+                {demo ? (
+                  <Avatar person="sam" size={72} />
+                ) : me.photo ? (
+                  <ProfilePhoto uri={me.photo} crop={me.photoCrop} size={72} />
+                ) : (
+                  <Avatar name={me.name || '?'} size={72} />
+                )}
+              </View>
+              <View style={styles.flex}>
+                <Txt variant="heading" accessibilityRole="header">
+                  {me.name || 'Your name'}
+                </Txt>
+                {about ? (
+                  <Txt variant="caption" color="inkMuted">
+                    {about}
+                  </Txt>
+                ) : null}
+                <Txt variant="caption" color="inkMuted">
+                  {demo ? '4.3 ★ (11) · 23 deals' : 'New on Hallola'}
+                </Txt>
+              </View>
+            </View>
+            {me.bio ? (
+              <Txt>{me.bio}</Txt>
+            ) : (
+              <TextLink label="Add a bio so people know what you make" underline={false} onPress={() => router.push('/profile/edit')} />
+            )}
+            {me.skills?.length ? (
+              <Txt variant="caption" color="inkMuted">
+                {me.skills.join('  ·  ')}
+              </Txt>
+            ) : null}
+            {socials.length ? (
+              <View style={styles.links}>
+                {socials.map(([kind, value]) => (
+                  <TextLink key={kind} label={`${kind} ↗`} underline={false} onPress={() => Linking.openURL(socialUrl(kind, value))} />
+                ))}
+              </View>
+            ) : null}
+            {demo ? (
+              <View style={styles.status}>
+                <SewnButton size={20} fill={c.accent} edge={c.raisedEdge} stitch={c.stitch} />
+                <Txt variant="bodyStrong">Commissions open · 3 slots</Txt>
+              </View>
+            ) : null}
+          </Texture>
+
+          {/* 2 · What you can do */}
+          <View style={styles.zone}>
+            <View style={styles.row}>
+              <Button label="Edit profile" variant="secondary" small style={styles.flex} onPress={() => router.push('/profile/edit')} />
+              <Button label="+ Share" variant="secondary" small accessibilityLabel="Share something" style={styles.flex} onPress={() => router.push('/create')} />
+              <Button label="More" variant="secondary" small accessibilityLabel="More: your shop and fit models" onPress={() => setMore(true)} />
+            </View>
+            {nudge ? (
+              <View>
+                <Banner title="Add the tools you use, so makers can find you to collaborate." action="Add tools" onPress={() => router.push('/profile/edit')} />
+                <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" hitSlop={12} onPress={dismissNudge} style={styles.dismiss}>
+                  <Txt variant="caption" color="inkMuted">
+                    ✕
+                  </Txt>
+                </Pressable>
+              </View>
+            ) : null}
           </View>
-        ))}
-      </View>
+
+          <Stitch color={c.border} />
+
+          {/* 3 · Your work */}
+          <View style={styles.zone}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+              {tabs.map((t) => {
+                const on = t === tab;
+                return (
+                  <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => openTab(t)} style={styles.tab}>
+                    <Txt variant={on ? 'bodyStrong' : 'body'} color={on ? 'ink' : 'inkMuted'}>
+                      {t}
+                    </Txt>
+                    <View style={styles.underline}>{on ? <Scribble color={c.accent} /> : null}</View>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            {work.length ? (
+              <View style={styles.grid}>
+                {work.map((w, i) => (
+                  <View key={i} style={[styles.cell, { transform: [{ rotate: TILT[i % TILT.length] }] }]}>
+                    <Thumb label={w.label} image={w.image} height={120} />
+                    <View style={[styles.tape, { backgroundColor: c.note, borderColor: c.border }]} />
+                  </View>
+                ))}
+              </View>
+            ) : tab === 'Work' ? (
+              // The empty state carries its own button, so it never points somewhere else on the screen.
+              <View style={styles.empty}>
+                <Txt variant="caption" color="inkMuted">
+                  Nothing shared yet.
+                </Txt>
+                <Button label="+ Share your first piece" variant="secondary" small onPress={() => router.push('/create')} />
+              </View>
+            ) : (
+              <Txt variant="caption" color="inkMuted">
+                {`Nothing in ${tab} yet.`}
+              </Txt>
+            )}
+          </View>
+
+          <Sheet visible={more} onClose={() => setMore(false)} title="More">
+            <ListRow label="Your shop" onPress={() => go('/profile/shop')} />
+            <ListRow label="Fit models" onPress={() => go('/fit-models')} />
+          </Sheet>
+        </>
+      )}
     </AppScreen>
+  );
+}
+
+/** Pinned swatches sit a little off-straight, like photos on a workroom wall. */
+const TILT = ['-1.2deg', '0.8deg', '-0.4deg', '1.1deg', '-0.9deg', '0.5deg'];
+
+/** A row of stitches between zones. */
+function Stitch({ color }: { color: string }) {
+  // Drawn as an SVG line: dashed borders on one side only don't render reliably on iPhone.
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no" style={styles.stitch}>
+      <Svg width="100%" height={2}>
+        <Line x1="0" y1="1" x2="100%" y2="1" stroke={color} strokeWidth={1.5} strokeDasharray="6 5" strokeLinecap="round" />
+      </Svg>
+    </View>
+  );
+}
+
+/** The selected tab's underline: a quick, slightly wobbly pencil stroke. */
+function Scribble({ color }: { color: string }) {
+  return (
+    <Svg width="100%" height={8} viewBox="0 0 100 8" preserveAspectRatio="none">
+      <Path d="M2 5.2 C 18 2.6, 34 6.4, 52 4.1 S 84 2.8, 98 4.9" stroke={color} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+    </Svg>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  swatch: { padding: space[16], gap: space[12] },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  patch: { padding: 4, borderRadius: 44, borderWidth: 1.5, borderStyle: 'dashed' },
+  links: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[16], rowGap: space[4] },
+  status: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  zone: { gap: space[16] },
+  empty: { gap: space[12], alignItems: 'flex-start' },
   row: { flexDirection: 'row', gap: space[8] },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
-  cell: { width: '31.5%' },
+  dismiss: { position: 'absolute', top: -8, right: -6, padding: 4 },
+  stitch: { marginHorizontal: space[8] },
+  tabs: { gap: space[24], paddingRight: space[16] },
+  tab: { alignItems: 'stretch', paddingTop: space[4] },
+  underline: { height: 8, marginTop: 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12], paddingTop: space[8] },
+  cell: { width: '31%', borderRadius: radius.medium },
+  tape: { position: 'absolute', top: -7, alignSelf: 'center', width: 34, height: 14, borderWidth: 1, opacity: 0.9, transform: [{ rotate: '-4deg' }] },
 });

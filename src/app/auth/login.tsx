@@ -9,15 +9,23 @@ import { Button, Input } from '@/components/ds/controls';
 import { DsScreen } from '@/components/ds/screen';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
+import { signInWithApple, useAppleSignInAvailable } from '@/lib/apple-auth';
 import { authMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
-/** A1 · Log in with email and password (Supabase). Apple and Google aren't set up yet. */
+/** A1 · Log in with Apple (iPhone) or email and password, through Supabase. Google isn't set up yet. */
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | undefined>();
   const [checking, setChecking] = useState(false);
+  const appleAvailable = useAppleSignInAvailable();
+  const apple = async () => {
+    setError(undefined);
+    const result = await signInWithApple();
+    if (result.ok) return router.replace('/discover');
+    if (!result.canceled) setError(result.message);
+  };
   const submit = async () => {
     const address = email.trim();
     if (!/^\S+@\S+\.\S+$/.test(address) || !password) return setError('Check your email and password.');
@@ -41,7 +49,7 @@ export default function LoginScreen() {
           Welcome back
         </Txt>
       </View>
-      <Button label="Continue with Apple" block onPress={() => notYet('Logging in with Apple')} />
+      {appleAvailable ? <Button label="Continue with Apple" block onPress={apple} /> : null}
       <Button label="Continue with Google" block onPress={() => notYet('Logging in with Google')} />
       <Txt variant="caption" color="inkMuted" style={styles.center}>
         or

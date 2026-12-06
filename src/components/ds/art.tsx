@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ImageBackground, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { radius } from '@/constants/tokens';
@@ -46,13 +46,29 @@ export function FitModel({ figure, height = 120, label }: { figure: FigureName; 
   );
 }
 
+type TextureLook = { source: ImageSourcePropType; tint: number };
+const tex = (file: ImageSourcePropType, tint: number): TextureLook => ({ source: file, tint });
+
+/**
+ * Photo textures (royalty-free, Unsplash), named after the Figma components (Texture/…).
+ * Each has a Light and a Dark look: the tint is the background color laid over the photo,
+ * so a higher tint means a quieter texture. One texture per screen, never behind photos.
+ */
 const TEXTURES = {
-  /** Everyday. */
-  linen: { source: require('../../../assets/textures/linen.jpg'), tint: 0.9 },
-  /** Celebrations, always under a stitched Paper card. */
-  burlap: { source: require('../../../assets/textures/burlap.jpg'), tint: 0.8 },
+  /** Everyday: profile card, sign-up, log-in, verify, onboarding. Oatmeal linen; in Dark it becomes Night weave so it still reads as cloth. */
+  linen: { light: tex(require('../../../assets/textures/linen-oat.jpg'), 0.6), dark: tex(require('../../../assets/textures/night-weave.jpg'), 0.45) },
+  /** The original barely-there linen, for surfaces that should stay almost plain. */
+  linenPale: { light: tex(require('../../../assets/textures/linen.jpg'), 0.9), dark: tex(require('../../../assets/textures/linen.jpg'), 0.9) },
+  /** Maker moments: maker profile and studio headers, the commission invitation. */
+  twill: { light: tex(require('../../../assets/textures/twill.jpg'), 0.55), dark: tex(require('../../../assets/textures/twill.jpg'), 0.75) },
+  /** Celebrations (posted, listed, order placed, request sent), always under a stitched Paper card. */
+  satin: { light: tex(require('../../../assets/textures/satin.jpg'), 0.3), dark: tex(require('../../../assets/textures/satin.jpg'), 0.6) },
+  /** Black woven nylon: Dark's stand-in for linen. Use `linen` and it switches on its own. */
+  nightWeave: { light: tex(require('../../../assets/textures/night-weave.jpg'), 0.35), dark: tex(require('../../../assets/textures/night-weave.jpg'), 0.35) },
+  /** Print, packaging and ads. Too busy behind text: content goes on a stitched Paper card. */
+  burlap: { light: tex(require('../../../assets/textures/burlap.jpg'), 0.8), dark: tex(require('../../../assets/textures/burlap.jpg'), 0.8) },
   /** Print and packaging. */
-  kraft: { source: require('../../../assets/textures/kraft.jpg'), tint: 0.2 },
+  kraft: { light: tex(require('../../../assets/textures/kraft.jpg'), 0.2), dark: tex(require('../../../assets/textures/kraft.jpg'), 0.2) },
 } as const;
 
 export type TextureName = keyof typeof TEXTURES;
@@ -65,25 +81,43 @@ export function Texture({
   name,
   style,
   flat,
+  tint,
+  seam,
   children,
 }: {
   name: TextureName;
   style?: StyleProp<ViewStyle>;
   /** Square corners, for a full-screen background. */
   flat?: boolean;
+  /** How much of the background color covers the photo (0 to 1). Defaults to the texture's own. */
+  tint?: number;
+  /** A dashed Violet seam just inside the edge, like a stitched card. */
+  seam?: boolean;
   children?: ReactNode;
 }) {
-  const { c } = useTheme();
-  const t = TEXTURES[name];
+  const { c, scheme } = useTheme();
+  const t = TEXTURES[name][scheme];
+  // The photo is sized to the box in pixels once it's measured. Percentage sizes on an
+  // absolutely positioned image left it smaller than the box on iPhone.
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   return (
-    <ImageBackground
-      source={t.source}
-      resizeMode="cover"
+    <View
       style={[flat ? styles.clip : styles.texture, style]}
-      imageStyle={[styles.imageFill, !flat && styles.image]}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.background, opacity: t.tint }]} />
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (!size || size.width !== width || size.height !== height) setSize({ width, height });
+      }}>
+      <Image
+        source={t.source}
+        resizeMode="cover"
+        style={[styles.photo, size ?? styles.imageFill]}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.background, opacity: tint ?? t.tint }]} />
+      {seam ? <View pointerEvents="none" style={[styles.seam, { borderColor: c.selected }]} /> : null}
       {children}
-    </ImageBackground>
+    </View>
   );
 }
 
@@ -92,5 +126,6 @@ const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
   // Without this the web build keeps the photo at its own pixel size instead of covering the surface.
   imageFill: { width: '100%', height: '100%' },
-  image: { borderRadius: radius.large },
+  photo: { position: 'absolute', top: 0, left: 0 },
+  seam: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: radius.large - 4, borderWidth: 1.5, borderStyle: 'dashed', opacity: 0.8 },
 });

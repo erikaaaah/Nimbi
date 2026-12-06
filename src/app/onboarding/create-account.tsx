@@ -9,6 +9,7 @@ import { TopBar } from '@/components/ds/navigation';
 import { DsScreen } from '@/components/ds/screen';
 import { Txt, useInteraction } from '@/components/ds/theme';
 import { hitTarget, space } from '@/constants/tokens';
+import { signInWithApple, useAppleSignInAvailable } from '@/lib/apple-auth';
 import { authMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
@@ -36,6 +37,14 @@ export default function CreateAccountScreen() {
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | undefined>();
+  const appleAvailable = useAppleSignInAvailable();
+  const apple = async () => {
+    setProblem(undefined);
+    const result = await signInWithApple();
+    // Apple has already confirmed the email, so there's no code to enter: go straight on.
+    if (result.ok) return router.replace('/onboarding/interests');
+    if (!result.canceled) setProblem(result.message);
+  };
 
   const submit = async () => {
     const found = check(values);
@@ -77,7 +86,7 @@ export default function CreateAccountScreen() {
       </Txt>
 
       <View style={styles.stack}>
-        <Button label="Continue with Apple" block onPress={() => notYet('Signing up with Apple')} />
+        {appleAvailable ? <Button label="Continue with Apple" block onPress={apple} /> : null}
         <Button label="Continue with Google" block onPress={() => notYet('Signing up with Google')} />
       </View>
 

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { OnboardingStep, OptionList } from '@/components/app/onboarding';
+import { saveProfile } from '@/lib/my-profile';
 
 const LEVELS = [
   { title: 'Beginner', body: 'New to making' },
@@ -13,7 +14,10 @@ const LEVELS = [
 /** O5 · How much have you made? Pick one. */
 export default function LevelScreen() {
   const [picked, setPicked] = useState<string[]>([]);
-  const next = () => router.push('/onboarding/skills');
+  const next = () => {
+    if (picked[0]) void saveProfile({ level: picked[0] });
+    router.push('/onboarding/skills');
+  };
   return (
     <OnboardingStep
       step="3 of 7"

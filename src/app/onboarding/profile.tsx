@@ -9,6 +9,10 @@ import { Sheet } from '@/components/app/sheet';
 import { Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
+import { saveProfile } from '@/lib/my-profile';
+
+/** Resolves once a bottom sheet has finished closing (its slide-out takes about 300 ms). */
+const sheetClosed = () => new Promise<void>((resolve) => setTimeout(resolve, 400));
 
 /**
  * O8 · Set up your profile: photo (O8b–O8k), studio name, bio, and something you've made
@@ -26,6 +30,7 @@ export default function SetUpProfileScreen() {
 
   const take = async () => {
     setSheet(false);
+    await sheetClosed();
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) return setProblem('Camera is off for Hallola. You can choose from your photos instead.');
     const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7, cameraType: ImagePicker.CameraType.front });
@@ -33,12 +38,19 @@ export default function SetUpProfileScreen() {
   };
   const choose = async () => {
     setSheet(false);
+    // iPhone can't open the photo library while the sheet is still sliding away: wait for it.
+    await sheetClosed();
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
     if (!r.canceled) setPhoto(r.assets[0].uri);
   };
 
+  const finish = () => {
+    void saveProfile({ studio: studio.trim(), bio: bio.trim(), ...(photo ? { photo } : {}) });
+    router.push('/onboarding/start');
+  };
+
   return (
-    <OnboardingStep step="7 of 7" title="Set up your profile" next={() => router.push('/onboarding/start')} nextLabel="Continue" skip={() => router.push('/onboarding/start')}>
+    <OnboardingStep step="7 of 7" title="Set up your profile" next={finish} nextLabel="Continue" skip={() => router.push('/onboarding/start')}>
       <View style={styles.photoRow}>
         {photo ? (
           <Image source={{ uri: photo }} style={styles.photo} accessibilityLabel="Your profile photo" />
