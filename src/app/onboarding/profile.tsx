@@ -3,12 +3,19 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { FieldLabel, Panel, TextLink, Thumb } from '@/components/app/blocks';
+import { FieldLabel, Panel, TextLink } from '@/components/app/blocks';
 import { OnboardingStep } from '@/components/app/onboarding';
 import { Sheet } from '@/components/app/sheet';
 import { Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
+
+/** O8f: the pieces from the add-item flow, until real uploads land. Photos from Figma. */
+const PIECES = [
+  { photo: require('../../../assets/onboarding/collection-armor.jpg'), label: 'Bounty-hunter armor cosplay' },
+  { photo: require('../../../assets/onboarding/collection-backpack.jpg'), label: 'Foam back armor on a dress form' },
+  { photo: require('../../../assets/onboarding/collection-swords.jpg'), label: 'Two foam swords, silver and green' },
+];
 
 /**
  * O8 · Set up your profile: photo (O8b–O8k), studio name, bio, and something you've made
@@ -22,7 +29,11 @@ export default function SetUpProfileScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const [studio, setStudio] = useState('');
   const [bio, setBio] = useState('');
-  const collection = added ? ['Mask', 'Armor', 'Prop'].slice(0, Math.min(3, Number(added) || 1)) : [];
+  // Four equal squares: sized from the row's width, which holds on web and native alike.
+  const [rowWidth, setRowWidth] = useState(0);
+  const side = Math.max(0, (rowWidth - space[8] * 3) / 4);
+  const tile = { width: side, height: side };
+  const collection = added ? PIECES.slice(0, Math.min(3, Number(added) || 1)) : [];
 
   const take = async () => {
     setSheet(false);
@@ -48,7 +59,10 @@ export default function SetUpProfileScreen() {
       skipLabel="Skip for now">
       <View style={styles.photoRow}>
         {photo ? (
-          <Image source={{ uri: photo }} style={styles.photo} accessibilityLabel="Your profile photo" />
+          // O8d: once there's a photo it shrinks to a 40pt avatar; the link stays where it was.
+          <View style={styles.avatarSlot}>
+            <Image source={{ uri: photo }} style={styles.avatar} accessibilityLabel="Your profile photo" />
+          </View>
         ) : (
           <View style={[styles.photo, { backgroundColor: c.subtle }]} accessibilityLabel="No profile photo yet" />
         )}
@@ -64,15 +78,17 @@ export default function SetUpProfileScreen() {
       <Input label="Bio" placeholder="Foam armor and props for cosplay and theater. I love a weird brief." value={bio} onChangeText={setBio} multiline />
 
       <FieldLabel>{"Add something you've made to your collection (optional)"}</FieldLabel>
-      <View style={styles.collection}>
-        {collection.map((label, i) => (
-          <Thumb key={i} label={label} size={96} />
+      <View style={styles.collection} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
+        {collection.map((p) => (
+          <View key={p.label} style={[styles.piece, tile]}>
+            <Image source={p.photo} resizeMode="cover" style={styles.fill} accessibilityLabel={p.label} />
+          </View>
         ))}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add photos of something you've made"
           onPress={() => router.push('/onboarding/add-item')}
-          style={[styles.add, { borderColor: c.border }, collection.length === 0 && styles.addWide]}>
+          style={[styles.add, { borderColor: c.border }, collection.length === 0 ? styles.addWide : tile]}>
           <Txt variant="headingSmall">+</Txt>
           {collection.length === 0 ? (
             <>
@@ -123,10 +139,13 @@ function SheetRow({ title, body, onPress }: { title: string; body: string; onPre
 const styles = StyleSheet.create({
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
   photo: { width: 88, height: 88, borderRadius: 44 },
-  collection: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8], marginTop: space[8] },
+  avatarSlot: { width: 72 },
+  avatar: { width: 40, height: 40, borderRadius: 20 },
+  // O8f: three pieces and the add tile, four equal squares in a row.
+  collection: { flexDirection: 'row', gap: space[8] },
+  piece: { borderRadius: radius.medium, overflow: 'hidden' },
+  fill: { width: '100%', height: '100%' },
   add: {
-    width: 96,
-    height: 96,
     borderRadius: radius.medium,
     borderWidth: 1.5,
     borderStyle: 'dashed',
@@ -134,7 +153,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: space[8],
   },
-  addWide: { width: '100%', height: 'auto', paddingVertical: space[12], gap: 2 },
+  addWide: { flex: 1, paddingVertical: space[12], gap: 2 },
   sheetTitle: { textAlign: 'center' },
   sheetRow: { paddingVertical: space[16], gap: 2, borderBottomWidth: borderWidth.default },
 });
