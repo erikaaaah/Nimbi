@@ -8,15 +8,20 @@ import { Sheet } from '@/components/app/sheet';
 import { Button, Chip } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space, type } from '@/constants/tokens';
-import { CRAFTS, LEVELS, PRICES, THEMES } from '@/data/hallola';
+import { CONDITIONS, CRAFTS, LEVELS, PRICES, SHOP_CATEGORIES, THEMES } from '@/data/hallola';
 
 const SCOPES = ['Makers', 'Buy or swap', 'Inspiration', 'Tutorials'];
 const RECENT = ['foam', 'heat gun', 'wig cap', 'velvet'];
 const WHO = ['Open for commissions', 'Takes big projects'];
 const WHERE = ['Near me', 'Ships', 'Swap', 'Free'];
 
-type Picker = 'Theme' | 'Craft' | 'Skill level' | 'Needed by';
-const PICKERS: Record<Exclude<Picker, 'Needed by'>, string[]> = { Theme: THEMES, Craft: CRAFTS, 'Skill level': LEVELS };
+type Picker = 'Theme' | 'Craft' | 'Skill level' | 'Needed by' | 'Category' | 'Item type';
+const PICKERS: Record<Exclude<Picker, 'Needed by' | 'Item type'>, string[]> = {
+  Theme: THEMES,
+  Craft: CRAFTS,
+  'Skill level': LEVELS,
+  Category: SHOP_CATEGORIES.map((k) => k.name),
+};
 
 /** Suggestions while typing (D3t). */
 function suggest(q: string) {
@@ -38,8 +43,15 @@ export default function SearchScreen() {
   const [who, setWho] = useState<string[]>([]);
   const [where, setWhere] = useState<string[]>([]);
   const [price, setPrice] = useState<string | null>(null);
-  const [picked, setPicked] = useState<Record<Picker, string[]>>({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [] });
+  const [picked, setPicked] = useState<Record<Picker, string[]>>({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], Category: [], 'Item type': [] });
   const [open, setOpen] = useState<Picker | null>(null);
+  // Buy or swap: what kind of thing, and how used.
+  const [cond, setCond] = useState<string[]>([]);
+  const shopping = scope.includes('Buy or swap');
+  const shopOnly = shopping && scope.length === 1;
+  // Item types follow the chosen categories; with none chosen, every category is listed.
+  const cats = picked.Category;
+  const typeGroups = SHOP_CATEGORIES.filter((k) => cats.includes(k.name));
   const [draft, setDraft] = useState<string[]>([]);
 
   const go = (term = q) => router.push({ pathname: '/discover/results', params: { q: term.trim() || 'foam' } });
@@ -48,7 +60,8 @@ export default function SearchScreen() {
     setWho([]);
     setWhere([]);
     setPrice(null);
-    setPicked({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [] });
+    setCond([]);
+    setPicked({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], Category: [], 'Item type': [] });
   };
   const openPicker = (p: Picker) => {
     setDraft(picked[p]);
@@ -100,6 +113,23 @@ export default function SearchScreen() {
         <>
           <ChipChoice options={SCOPES} value={scope} multi onChange={(o) => setScope(toggle(scope, o))} />
 
+          {shopping ? (
+            <>
+              <FieldLabel>Shop for</FieldLabel>
+              <View style={styles.wrap}>
+                <FilterChip label="Category" count={cats.length} onPress={() => openPicker('Category')} />
+                {cats.length ? (
+                  <FilterChip label="Item type" count={picked['Item type'].length} onPress={() => openPicker('Item type')} />
+                ) : null}
+              </View>
+              <Group title="Condition">
+                {CONDITIONS.map((k) => (
+                  <Chip key={k} label={k} selected={cond.includes(k)} onPress={() => setCond(toggle(cond, k))} />
+                ))}
+              </Group>
+            </>
+          ) : null}
+
           <FieldLabel>Filters</FieldLabel>
           <Group title="What">
             <FilterChip label="Theme" count={picked.Theme.length} onPress={() => openPicker('Theme')} />
@@ -107,7 +137,7 @@ export default function SearchScreen() {
           </Group>
           <Group title="Who">
             <FilterChip label="Skill level" count={picked['Skill level'].length} onPress={() => openPicker('Skill level')} />
-            {WHO.map((w) => (
+            {(shopOnly ? [] : WHO).map((w) => (
               <Chip key={w} label={w} selected={who.includes(w)} onPress={() => setWho(toggle(who, w))} />
             ))}
           </Group>
@@ -145,7 +175,11 @@ export default function SearchScreen() {
             <Button
               label="Done"
               onPress={() => {
-                if (open) setPicked({ ...picked, [open]: draft });
+                if (open === 'Category') {
+                  // Keep only item types that still belong to a chosen category.
+                  const allowed = SHOP_CATEGORIES.filter((g) => draft.includes(g.name)).flatMap((g) => g.types);
+                  setPicked({ ...picked, Category: draft, 'Item type': picked['Item type'].filter((t) => allowed.includes(t)) });
+                } else if (open) setPicked({ ...picked, [open]: draft });
                 setOpen(null);
               }}
             />
@@ -153,6 +187,17 @@ export default function SearchScreen() {
         }>
         {open === 'Needed by' ? (
           <Calendar value={draft[0]} onPick={(d) => setDraft([d])} />
+        ) : open === 'Item type' ? (
+          typeGroups.map((g) => (
+            <View key={g.name} style={styles.typeGroup}>
+              <Txt variant="label" color="inkMuted">
+                {g.name}
+              </Txt>
+              {g.types.map((o) => (
+                <CheckRow key={o} label={o} checked={draft.includes(o)} onPress={() => setDraft(toggle(draft, o))} />
+              ))}
+            </View>
+          ))
         ) : open ? (
           PICKERS[open].map((o) => (
             <CheckRow key={o} label={o} checked={draft.includes(o)} onPress={() => setDraft(toggle(draft, o))} />
@@ -218,6 +263,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 48, borderWidth: borderWidth.default, borderRadius: radius.medium, paddingHorizontal: space[12] },
   suggestion: { paddingVertical: space[12], borderBottomWidth: borderWidth.default, gap: 2 },
   group: { gap: space[8] },
+  typeGroup: { gap: space[4], marginBottom: space[16] },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   priceHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   footer: { flexDirection: 'row', alignItems: 'center', gap: space[16] },

@@ -446,3 +446,33 @@ export const makers: Maker[] = [
 
 export const makerById = (id: string) => makers.find((m) => m.id === id) ?? makers[0];
 export const money = (n: number) => `$${n.toFixed(2)}`;
+
+/**
+ * What people sell or swap in their shops: the categories a seller picks on List an item (P3),
+ * and the kinds of things inside each. Search (D3) filters Buy or swap by the same lists.
+ */
+export const SHOP_CATEGORIES: { name: string; types: string[] }[] = [
+  {
+    name: 'Materials & supplies',
+    types: ['Fabric', 'Foam and thermoplastics', 'Paint and glue', 'Clay and resin', 'Trims and embellishments', 'Sewing notions', 'LEDs and electronics', 'Offcuts and scraps'],
+  },
+  {
+    name: 'Tools & equipment',
+    types: ['Sewing machines', 'Heat guns', 'Cutting tools', 'Rotary tools', 'Dress forms', '3D printers'],
+  },
+  {
+    name: 'Costume pieces',
+    types: ['Armor parts', 'Wings', 'Masks and helmets', 'Horns and ears', 'Tails', 'Gloves and hands', 'Bodysuits', 'Capes and cloaks'],
+  },
+  {
+    name: 'Apparel & accessories',
+    types: ['Shoes and boots', 'Belts and harnesses', 'Jewelry', 'Hats and headpieces', 'Bags and pouches', 'Base layers'],
+  },
+  { name: 'Finished costume', types: ['Adult', 'Kids', 'Pet', 'Group sets'] },
+  { name: 'Props', types: ['Convention-safe weapons', 'Staffs and wands', 'Shields', 'Replica props', 'Light-up props'] },
+  { name: 'Wigs', types: ['Wigs', 'Lace fronts', 'Wefts and extensions', 'Wig heads and caps', 'Styling products'] },
+  { name: 'Patterns', types: ['Sewing patterns', 'Armor and foam templates', 'Printable PDFs', '3D print files'] },
+];
+
+/** How used an item is, for Buy or swap. */
+export const CONDITIONS = ['New', 'Used', 'Offcuts'];

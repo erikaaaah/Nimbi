@@ -10,6 +10,7 @@ import { Button, Input } from '@/components/ds/controls';
 import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
+import { SHOP_CATEGORIES } from '@/data/hallola';
 
 const FEE = 0.08;
 
@@ -70,7 +71,7 @@ export default function ListItemScreen() {
       {picker.ui}
       <Input label="Title" placeholder="e.g. Worbla, 2 sheets, 50×37 cm" value={title} onChangeText={setTitle} />
       <FieldLabel>Category</FieldLabel>
-      <ChipChoice options={['Materials & supplies', 'Tools & equipment', 'Costume pieces', 'Apparel & accessories', 'Finished costume', 'Props', 'Wigs', 'Patterns']} value={category} onChange={setCategory} />
+      <ChipChoice options={SHOP_CATEGORIES.map((k) => k.name)} value={category} onChange={setCategory} />
       <FieldLabel>Condition</FieldLabel>
       <ChipChoice options={['New', 'Like new', 'Used']} value={condition} onChange={setCondition} />
       {selling ? (

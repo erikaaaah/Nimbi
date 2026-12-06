@@ -20,6 +20,8 @@ import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space } from '@/constants/tokens';
 import { people, type Person, type PersonId } from '@/data/hallola';
 
+import { STUDIO_LOGOS } from './studio-logos';
+
 /**
  * For buttons whose screen isn't built yet: says so plainly instead of doing nothing.
  * Remove the call when the real screen lands.
@@ -45,6 +47,8 @@ export function Avatar({ person, name, size = 44 }: { person?: PersonId; name?: 
     .join('')
     .toUpperCase();
   const box = { width: size, height: size, borderRadius: size / 2 };
+  const Logo = person ? STUDIO_LOGOS[person] : undefined;
+  if (Logo) return <Logo size={size} />;
   if (p?.photo) {
     return (
       <View style={[box, styles.avatarPhoto, { backgroundColor: c.surface, borderColor: c.border }]}>
