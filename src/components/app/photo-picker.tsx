@@ -1,7 +1,7 @@
 import { Camera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, space } from '@/constants/tokens';
@@ -33,15 +33,27 @@ export function usePhotoPicker({
   const [sheet, setSheet] = useState(false);
   const [camera, setCamera] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The phone's picker can't open while our sheet is still sliding away (iOS ignores it), so
+  // close the sheet first and run the choice once it's gone.
+  const after = useRef<(() => void) | null>(null);
+  const closeThen = (run: () => void) => {
+    after.current = run;
+    setSheet(false);
+    // iOS reports the end through onDismiss; elsewhere the sheet is gone after its slide.
+    if (Platform.OS !== 'ios') setTimeout(dismissed, 350);
+  };
+  const dismissed = () => {
+    const run = after.current;
+    after.current = null;
+    run?.();
+  };
 
   const take = async () => {
-    setSheet(false);
     const perm = await Camera.requestCameraPermissionsAsync();
     if (!perm.granted) return setProblem('Camera is off for Hallola. You can choose from your photos instead.');
     setCamera(true);
   };
   const choose = async () => {
-    setSheet(false);
     const r = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       quality: 0.7,
@@ -73,16 +85,16 @@ export function usePhotoPicker({
         }}
       />
       {/* O8b: a centered title, two plain rows and Cancel. */}
-      <Sheet visible={sheet} onClose={() => setSheet(false)}>
+      <Sheet visible={sheet} onClose={() => setSheet(false)} onDismiss={dismissed}>
         <Txt variant="headingSmall" accessibilityRole="header" style={styles.title}>
           {title}
         </Txt>
         <View>
-          <SheetRow title="Take a photo" body="Uses your camera" onPress={take} />
+          <SheetRow title="Take a photo" body="Uses your camera" onPress={() => closeThen(take)} />
           <SheetRow
             title="Choose from your photos"
             body={multiple ? 'Pick one or more from your library' : 'Pick one from your library'}
-            onPress={choose}
+            onPress={() => closeThen(choose)}
           />
         </View>
         <TextLink center label="Cancel" onPress={() => setSheet(false)} />
