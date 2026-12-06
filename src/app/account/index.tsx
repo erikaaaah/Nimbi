@@ -5,12 +5,14 @@ import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, ListRow, TextLink } from '@/components/app/blocks';
 import { Txt, useAppearance } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
+import { useMyFitModels } from '@/lib/my-fit-models';
 
 const APPEARANCE = { light: 'Light', dark: 'Dark', system: 'Match my phone' };
 
 /** AC1 · Account. */
 export default function AccountScreen() {
   const { pref } = useAppearance();
+  const { models: fitModels } = useMyFitModels();
   return (
     <AppScreen title="Account" tab="profile">
       <View style={styles.head}>
@@ -25,7 +27,7 @@ export default function AccountScreen() {
       <View>
         <ListRow label="Appearance" value={APPEARANCE[pref]} href="/account/appearance" />
         <ListRow label="Account details" href="/account/details" />
-        <ListRow label="Your fit models" value="4" href="/fit-models" />
+        <ListRow label="Your fit models" value={String(fitModels.length)} href="/fit-models" />
         <ListRow label="Payment methods" value="Visa ••4417" href="/account/payment" />
         <ListRow label="Payouts" value="For selling" href="/profile/settings" />
         <ListRow label="Notifications" href="/account/notifications" />
