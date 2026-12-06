@@ -1,6 +1,7 @@
+import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import {
@@ -20,6 +21,7 @@ import { Button, Input, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { fitModelById, fitModels, lookBoards, people, type PersonId } from '@/data/hallola';
+import { SOCIAL_APPS } from '@/lib/my-profile';
 
 const REPLIES: Partial<Record<PersonId, string>> = { rosa: 'Usually replies in about 3 hours', sam: 'Usually replies within a day' };
 
@@ -47,7 +49,23 @@ export default function RequestQuoteScreen() {
   const [board, setBoard] = useState<string | null>(null);
   const [extra, setExtra] = useState<string[]>([]);
   const [pinterest, setPinterest] = useState('');
-  const pinterestOk = !pinterest.trim() || /(pinterest\.[a-z.]+|pin\.it)\//i.test(pinterest);
+  const isPinterest = (t: string) => /(pinterest\.[a-z.]+|pin\.it)\//i.test(t);
+  const pinterestOk = !pinterest.trim() || isPinterest(pinterest);
+  const [pinNote, setPinNote] = useState<string | undefined>();
+  // Same idea as Find mine / Paste for socials: open Pinterest to copy the board link, then paste it here.
+  const openPinterest = () => {
+    Linking.openURL(SOCIAL_APPS.Pinterest.app).catch(() => Linking.openURL(SOCIAL_APPS.Pinterest.web).catch(() => {}));
+  };
+  const pastePinterest = async () => {
+    const text = ((await Clipboard.getStringAsync().catch(() => '')) ?? '').trim();
+    const link = text.match(/https?:\/\/\S+/)?.[0] ?? text;
+    if (!isPinterest(link)) return setPinNote('Nothing to paste. In Pinterest, open your board, tap Share, then Copy link, and come back.');
+    setPinterest(link);
+    setPinNote(undefined);
+  };
+  // Reference tiles are measured from the row so three squares fit exactly.
+  const [rowWidth, setRowWidth] = useState(0);
+  const tile = rowWidth ? (rowWidth - space[12] * 2) / 3 - 0.01 : 96;
   const picker = usePhotoPicker({ title: 'Add reference images', multiple: true, onPicked: (more) => setExtra((e) => [...e, ...more]) });
   const [deadline, setDeadline] = useState(forSam ? 'Fri, Oct 24' : 'Fri, Oct 21');
   const [budget, setBudget] = useState('$150–$250');
@@ -98,16 +116,16 @@ export default function RequestQuoteScreen() {
         {`Anything that shows the look: photos, sketches, screenshots, fabric. ${first} sees them together, like a mood board.`}
       </Txt>
       {extra.length ? (
-        <View style={styles.collage}>
+        <View style={styles.collage} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
           {extra.map((uri, i) => (
             <Image
               key={uri}
               source={{ uri }}
-              style={[styles.ref, { borderColor: c.surface, shadowColor: c.ink, transform: [{ rotate: TILT[i % TILT.length] }] }]}
+              style={[styles.ref, { width: tile, height: tile, borderColor: c.surface, shadowColor: c.ink, transform: [{ rotate: TILT[i % TILT.length] }] }]}
               accessibilityLabel={`Reference image ${i + 1}`}
             />
           ))}
-          <Pressable accessibilityRole="button" accessibilityLabel="Add more reference images" onPress={picker.open} style={[styles.ref, styles.addTile, { backgroundColor: c.subtle }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add more reference images" onPress={picker.open} style={[styles.addTile, { width: tile, height: tile, backgroundColor: c.subtle }]}>
             <View style={[styles.seam, { borderColor: c.selected }]} />
             <Txt variant="bodyStrong" color="inkMuted">
               + Add
@@ -134,6 +152,15 @@ export default function RequestQuoteScreen() {
         helper={`${first} can open it from your request.`}
         inputProps={{ autoCapitalize: 'none', autoCorrect: false, keyboardType: 'url' }}
       />
+      <View style={styles.pinActions}>
+        <TextLink label="Open Pinterest ↗" underline={false} onPress={openPinterest} />
+        <TextLink label="Paste" underline={false} onPress={pastePinterest} />
+      </View>
+      {pinNote ? (
+        <Txt variant="caption" color="inkMuted">
+          {pinNote}
+        </Txt>
+      ) : null}
       {picker.ui}
       <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" />
 
@@ -221,8 +248,9 @@ const styles = StyleSheet.create({
   add: { width: 96, height: 96, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   // Reference images, a little off-straight like prints on a board.
   collage: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12], paddingTop: space[4] },
-  ref: { width: '30%', aspectRatio: 1, borderRadius: radius.medium, borderWidth: 3, shadowOpacity: 0.12, shadowRadius: 0, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  addTile: { alignItems: 'center', justifyContent: 'center', borderWidth: 0, shadowOpacity: 0, elevation: 0 },
+  ref: { borderRadius: radius.medium, borderWidth: 3, shadowOpacity: 0.12, shadowRadius: 0, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  addTile: { borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
+  pinActions: { flexDirection: 'row', gap: space[24] },
   addWide: { height: 120, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center', gap: 2 },
   seam: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: radius.medium - 4, borderWidth: 1.5, borderStyle: 'dashed' },
   whoRow: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 52 },
