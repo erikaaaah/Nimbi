@@ -1,16 +1,13 @@
-import { Camera } from 'expo-camera';
-import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { FieldLabel, Panel, TextLink } from '@/components/app/blocks';
 import { OnboardingStep } from '@/components/app/onboarding';
-import { SelfieCamera } from '@/components/app/selfie-camera';
-import { Sheet } from '@/components/app/sheet';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
-import { borderWidth, radius, space } from '@/constants/tokens';
+import { radius, space } from '@/constants/tokens';
 
 /** O8f: the pieces from the add-item flow, until real uploads land. Photos from Figma. */
 const PIECES = [
@@ -27,9 +24,7 @@ export default function SetUpProfileScreen() {
   const { c } = useTheme();
   const { added } = useLocalSearchParams<{ added?: string }>();
   const [photo, setPhoto] = useState<string | null>(null);
-  const [sheet, setSheet] = useState(false);
-  const [camera, setCamera] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const picker = usePhotoPicker({ title: 'Profile photo', selfie: true, onPicked: (uris) => setPhoto(uris[0]) });
   const [studio, setStudio] = useState('');
   const [bio, setBio] = useState('');
   // Four equal squares: sized from the row's width, which holds on web and native alike.
@@ -37,20 +32,6 @@ export default function SetUpProfileScreen() {
   const side = Math.max(0, (rowWidth - space[8] * 3) / 4);
   const tile = { width: side, height: side };
   const collection = added ? PIECES.slice(0, Math.min(3, Number(added) || 1)) : [];
-
-  // O8g: the phone asks for the camera (the message is in app.json), then O8h, our selfie camera.
-  const take = async () => {
-    setSheet(false);
-    setProblem(null);
-    const perm = await Camera.requestCameraPermissionsAsync();
-    if (!perm.granted) return setProblem('Camera is off for Hallola. You can choose from your photos instead.');
-    setCamera(true);
-  };
-  const choose = async () => {
-    setSheet(false);
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
-    if (!r.canceled) setPhoto(r.assets[0].uri);
-  };
 
   return (
     <OnboardingStep
@@ -70,13 +51,9 @@ export default function SetUpProfileScreen() {
         ) : (
           <View style={[styles.photo, { backgroundColor: c.subtle }]} accessibilityLabel="No profile photo yet" />
         )}
-        <TextLink label={photo ? 'Change photo' : 'Add a photo'} underline={false} onPress={() => setSheet(true)} />
+        <TextLink label={photo ? 'Change photo' : 'Add a photo'} underline={false} onPress={picker.open} />
       </View>
-      {problem ? (
-        <Txt variant="caption" color="alert">
-          {problem}
-        </Txt>
-      ) : null}
+      {picker.ui}
 
       <Input label="Studio name" placeholder="Ortega Props" value={studio} onChangeText={setStudio} />
       <Input label="Bio" placeholder="Foam armor and props for cosplay and theater. I love a weird brief." value={bio} onChangeText={setBio} multiline />
@@ -110,42 +87,7 @@ export default function SetUpProfileScreen() {
           use. Nothing else to fill in now.
         </Txt>
       </Panel>
-
-      <SelfieCamera
-        visible={camera}
-        onClose={() => setCamera(false)}
-        onTake={(uri) => {
-          setPhoto(uri);
-          setCamera(false);
-        }}
-      />
-
-      {/* O8b: a centered title, two plain rows and Cancel. */}
-      <Sheet visible={sheet} onClose={() => setSheet(false)}>
-        <Txt variant="headingSmall" accessibilityRole="header" style={styles.sheetTitle}>
-          Profile photo
-        </Txt>
-        <View>
-          <SheetRow title="Take a photo" body="Uses your camera" onPress={take} />
-          <SheetRow title="Choose from your photos" body="Pick one from your library" onPress={choose} />
-        </View>
-        <TextLink center label="Cancel" onPress={() => setSheet(false)} />
-      </Sheet>
     </OnboardingStep>
-  );
-}
-
-function SheetRow({ title, body, onPress }: { title: string; body: string; onPress: () => void }) {
-  const { c } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${body}`}
-      onPress={onPress}
-      style={[styles.sheetRow, { borderBottomColor: c.border }]}>
-      <Txt variant="bodyStrong">{title}</Txt>
-      <Txt color="inkMuted">{body}</Txt>
-    </Pressable>
   );
 }
 
@@ -167,6 +109,4 @@ const styles = StyleSheet.create({
     padding: space[8],
   },
   addWide: { flex: 1, paddingVertical: space[12], gap: 2 },
-  sheetTitle: { textAlign: 'center' },
-  sheetRow: { paddingVertical: space[16], gap: 2, borderBottomWidth: borderWidth.default },
 });
