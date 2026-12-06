@@ -10,12 +10,12 @@ import { supabase } from '@/lib/supabase';
 
 const APPEARANCE = { light: 'Light', dark: 'Dark', system: 'Match my phone' };
 
-
 /** Signs out of Supabase, so the next person can log in, then goes back to the start. */
 async function logOut() {
   await supabase.auth.signOut().catch(() => {});
   router.replace('/onboarding');
 }
+
 /** AC1 · Account. */
 export default function AccountScreen() {
   const { pref } = useAppearance();

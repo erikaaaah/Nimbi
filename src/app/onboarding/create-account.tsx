@@ -10,6 +10,7 @@ import { DsScreen } from '@/components/ds/screen';
 import { Txt, useInteraction } from '@/components/ds/theme';
 import { hitTarget, space } from '@/constants/tokens';
 import { signInWithApple, useAppleSignInAvailable } from '@/lib/apple-auth';
+import { signInWithGoogle } from '@/lib/google-auth';
 import { authMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
@@ -42,6 +43,13 @@ export default function CreateAccountScreen() {
     setProblem(undefined);
     const result = await signInWithApple();
     // Apple has already confirmed the email, so there's no code to enter: go straight on.
+    if (result.ok) return router.replace('/onboarding/interests');
+    if (!result.canceled) setProblem(result.message);
+  };
+  const google = async () => {
+    setProblem(undefined);
+    const result = await signInWithGoogle('/onboarding/interests');
+    // Google has already confirmed the email too.
     if (result.ok) return router.replace('/onboarding/interests');
     if (!result.canceled) setProblem(result.message);
   };
@@ -87,7 +95,7 @@ export default function CreateAccountScreen() {
 
       <View style={styles.stack}>
         {appleAvailable ? <Button label="Continue with Apple" block onPress={apple} /> : null}
-        <Button label="Continue with Google" block onPress={() => notYet('Signing up with Google')} />
+        <Button label="Continue with Google" block onPress={google} />
       </View>
 
       <Txt variant="caption" color="inkMuted" style={styles.or}>

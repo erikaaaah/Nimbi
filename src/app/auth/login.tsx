@@ -10,10 +10,11 @@ import { DsScreen } from '@/components/ds/screen';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
 import { signInWithApple, useAppleSignInAvailable } from '@/lib/apple-auth';
+import { signInWithGoogle } from '@/lib/google-auth';
 import { authMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 
-/** A1 · Log in with Apple (iPhone) or email and password, through Supabase. Google isn't set up yet. */
+/** A1 · Log in with Apple (iPhone), Google, or email and password, through Supabase. */
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,6 +24,12 @@ export default function LoginScreen() {
   const apple = async () => {
     setError(undefined);
     const result = await signInWithApple();
+    if (result.ok) return router.replace('/discover');
+    if (!result.canceled) setError(result.message);
+  };
+  const google = async () => {
+    setError(undefined);
+    const result = await signInWithGoogle('/discover');
     if (result.ok) return router.replace('/discover');
     if (!result.canceled) setError(result.message);
   };
@@ -50,7 +57,7 @@ export default function LoginScreen() {
         </Txt>
       </View>
       {appleAvailable ? <Button label="Continue with Apple" block onPress={apple} /> : null}
-      <Button label="Continue with Google" block onPress={() => notYet('Logging in with Google')} />
+      <Button label="Continue with Google" block onPress={google} />
       <Txt variant="caption" color="inkMuted" style={styles.center}>
         or
       </Txt>
