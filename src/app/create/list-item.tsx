@@ -17,11 +17,11 @@ export default function ListItemScreen() {
   const [how, setHow] = useState('Sell');
   const [photos, setPhotos] = useState<string[]>([]);
   const picker = usePhotoPicker({ title: 'Add photos', multiple: true, onPicked: (more) => setPhotos((p) => [...p, ...more]) });
-  const [title, setTitle] = useState('Worbla, 2 sheets, 50×37 cm');
-  const [category, setCategory] = useState('Materials');
-  const [condition, setCondition] = useState('Like new');
-  const [price, setPrice] = useState('$40');
-  const [handover, setHandover] = useState(['Ship', 'Pickup']);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
+  const [condition, setCondition] = useState<string | null>(null);
+  const [price, setPrice] = useState('');
+  const [handover, setHandover] = useState<string[]>([]);
   const [ready, setReady] = useState<string | null>(null);
 
   const selling = how !== 'Swap';
@@ -55,16 +55,16 @@ export default function ListItemScreen() {
         </Pressable>
       )}
       {picker.ui}
-      <Input label="Title" value={title} onChangeText={setTitle} />
+      <Input label="Title" placeholder="e.g. Worbla, 2 sheets, 50×37 cm" value={title} onChangeText={setTitle} />
       <FieldLabel>Category</FieldLabel>
-      <ChipChoice options={['Materials', 'Finished costume', 'Props', 'Wigs', 'Patterns']} value={category} onChange={setCategory} />
+      <ChipChoice options={['Materials & supplies', 'Tools & equipment', 'Costume pieces', 'Apparel & accessories', 'Finished costume', 'Props', 'Wigs', 'Patterns']} value={category} onChange={setCategory} />
       <FieldLabel>Condition</FieldLabel>
       <ChipChoice options={['New', 'Like new', 'Used']} value={condition} onChange={setCondition} />
       {selling ? (
         <>
-          <Input label="Price" value={price} onChangeText={setPrice} inputProps={{ keyboardType: 'decimal-pad' }} />
+          <Input label="Price" placeholder="e.g. $40" value={price} onChangeText={setPrice} inputProps={{ keyboardType: 'decimal-pad' }} />
           <Txt variant="caption" color="inkMuted">
-            {`Suggested from similar listings: $35–$45. You receive $${youGet} after the 8% fee.`}
+            {amount > 0 ? `You receive $${youGet} after the 8% fee.` : 'Hallola keeps 8% when it sells.'}
           </Txt>
         </>
       ) : null}
