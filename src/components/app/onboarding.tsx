@@ -25,6 +25,8 @@ export function OnboardingStep({
   canNext = true,
   skip,
   nextLabel = 'Next',
+  nextVariant = 'primary',
+  plain,
 }: {
   step?: string;
   title: string;
@@ -34,21 +36,26 @@ export function OnboardingStep({
   canNext?: boolean;
   skip?: () => void;
   nextLabel?: string;
+  /** O6 uses an outlined Continue until a place is found. */
+  nextVariant?: 'primary' | 'secondary';
+  /** Plain paper, no band or graph paper (Figma O6 · Where you are). */
+  plain?: boolean;
 }) {
   const { c } = useTheme();
+  const tone = plain ? 'background' : 'subtle';
   return (
     <DsScreen
-      background={<GraphPaper />}
-      barTone="subtle"
-      topBar={<TopBar title={step ?? ''} tone="subtle" onBack={() => router.back()} />}>
-      <View style={[styles.band, { backgroundColor: c.subtle }]}>
+      background={plain ? undefined : <GraphPaper />}
+      barTone={tone}
+      topBar={<TopBar title={step ?? ''} tone={tone} onBack={() => router.back()} />}>
+      <View style={[styles.band, { backgroundColor: c[tone] }]}>
         <Txt variant="heading" accessibilityRole="header">
           {title}
         </Txt>
         {help ? <Txt color="inkMuted">{help}</Txt> : null}
       </View>
       {children}
-      <Button label={nextLabel} block disabled={!canNext} onPress={next} />
+      <Button label={nextLabel} variant={nextVariant} block disabled={!canNext} onPress={next} />
       {skip ? <TextLink center label="Skip" onPress={skip} /> : null}
     </DsScreen>
   );
