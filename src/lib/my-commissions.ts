@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
  * Kept on this phone, per account, and blank until you set them. Logged out, the app shows
  * Sam's settings from the Figma screens instead.
  */
+/** A price range for one thing you make (`name` is from What you make). */
 export type PriceBand = { name: string; price: string };
 export type CommissionSettings = {
   open: boolean;
@@ -39,10 +40,11 @@ export const DEMO_COMMISSIONS: CommissionSettings = {
   slots: 3,
   makes: ['Foam armor', 'Props', 'Helmets', 'Painting and weathering', 'Plans'],
   bands: [
-    { name: 'Small prop', price: '$120–$200' },
-    { name: 'Armor piece', price: '$200–$400' },
-    { name: 'Full suit', price: '$600+' },
-    { name: 'Plan only', price: '$40' },
+    { name: 'Foam armor', price: '$300–$600' },
+    { name: 'Props', price: '$75–$150' },
+    { name: 'Helmets', price: '$150–$300' },
+    { name: 'Painting and weathering', price: '$75–$150' },
+    { name: 'Plans', price: '$25–$75' },
   ],
   turnaround: '2–3 weeks',
   rush: true,

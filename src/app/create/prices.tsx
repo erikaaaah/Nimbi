@@ -1,54 +1,68 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { DashedButton } from '@/components/app/blocks';
-import { Button, Input } from '@/components/ds/controls';
+import { ChipChoice, ListRow, Panel } from '@/components/app/blocks';
+import { Sheet } from '@/components/app/sheet';
+import { Button } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
-import { saveCommissions, useMyCommissions, type PriceBand } from '@/lib/my-commissions';
+import { saveCommissions, useMyCommissions } from '@/lib/my-commissions';
 
-/** P5p · Prices: the ranges buyers see before they ask. */
+/** The ranges a maker picks from. No typing: one tap per thing they make. */
+export const PRICE_RANGES = ['$25–$75', '$75–$150', '$150–$300', '$300–$600', '$600+', 'Quote only'];
+
+/**
+ * P5p · Prices: a range for each thing you make (from What you make). Buyers see these before
+ * they ask; your quote sets the final price.
+ */
 export default function PricesScreen() {
   const { ready, settings } = useMyCommissions();
-  // One empty band to start; add more as you need them.
-  const [bands, setBands] = useState<PriceBand[]>([{ name: '', price: '' }]);
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
-    if (ready && settings.bands.length) setBands(settings.bands);
+    if (ready) setPrices(Object.fromEntries(settings.bands.map((b) => [b.name, b.price])));
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  const set = (i: number, key: 'name' | 'price', v: string) => setBands(bands.map((b, j) => (j === i ? { ...b, [key]: v } : b)));
+
+  const items = settings.makes;
+  const done = async () => {
+    await saveCommissions({ bands: items.filter((m) => prices[m]).map((m) => ({ name: m, price: prices[m] })) });
+    router.back();
+  };
+
   return (
     <AppScreen title="Prices">
       <Txt variant="headingSmall" accessibilityRole="header">
-        Your price bands
+        Your prices
       </Txt>
-      <Txt color="inkMuted">Ranges buyers see before they ask. Your quote sets the final price.</Txt>
-      {bands.map((b, i) => (
-        <View key={i} style={styles.row}>
-          <View style={styles.name}>
-            <Input label="Band" placeholder="e.g. Small prop" value={b.name} onChangeText={(v) => set(i, 'name', v)} />
-          </View>
-          <View style={styles.flex}>
-            <Input label="Price" placeholder="e.g. $120–$200" value={b.price} onChangeText={(v) => set(i, 'price', v)} />
-          </View>
+      <Txt color="inkMuted">A rough range for each thing you make. Buyers see it before they ask; your quote sets the final price.</Txt>
+
+      {!ready ? null : items.length ? (
+        <View>
+          {items.map((m) => (
+            <ListRow key={m} label={m} value={prices[m] ?? 'Add a range'} onPress={() => setOpen(m)} />
+          ))}
         </View>
-      ))}
-      <DashedButton label="+ Add a price band" onPress={() => setBands([...bands, { name: '', price: '' }])} />
-      <Button
-        label="Done"
-        block
-        onPress={async () => {
-          await saveCommissions({ bands: bands.filter((b) => b.name.trim() || b.price.trim()) });
-          router.back();
-        }}
-      />
+      ) : (
+        <Panel>
+          <Txt color="inkMuted">Pick what you make first, then give each one a range here.</Txt>
+          <Button label="Choose what you make" variant="secondary" onPress={() => router.replace('/create/what-you-make')} />
+        </Panel>
+      )}
+
+      <Button label="Done" block onPress={done} />
+
+      <Sheet visible={!!open} onClose={() => setOpen(null)} title={open ?? undefined} note="Roughly what you'd charge">
+        <ChipChoice
+          options={PRICE_RANGES}
+          value={open ? (prices[open] ?? null) : null}
+          onChange={(r) => {
+            if (!open) return;
+            setPrices({ ...prices, [open]: r });
+            setOpen(null);
+          }}
+        />
+      </Sheet>
     </AppScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  name: { flex: 1.4 },
-  row: { flexDirection: 'row', gap: space[12] },
-});

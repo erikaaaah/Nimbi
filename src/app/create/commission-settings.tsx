@@ -46,7 +46,7 @@ export default function CommissionSettingsScreen() {
       </Panel>
       <View>
         <ListRow label="What you make" value={makesSummary(settings.makes) ?? 'Not set'} href="/create/what-you-make" />
-        <ListRow label="Prices" value={pricesSummary(settings.bands) ?? 'Not set'} href="/create/prices" />
+        <ListRow label="Prices" value={pricesSummary(settings.bands.filter((b) => settings.makes.includes(b.name))) ?? 'Not set'} href="/create/prices" />
         <ListRow label="Turnaround" value={turnaroundSummary(settings) ?? 'Not set'} href="/create/turnaround" />
         <ListRow label="Deposit" value={depositSummary(settings) ?? 'Not set'} href="/create/deposit" />
       </View>
