@@ -33,6 +33,8 @@ type Props = {
   right?: ReactNode;
   /** Replaces the top bar title, e.g. an avatar and name. */
   titleNode?: ReactNode;
+  /** `titleNode` takes the whole bar beside Back, e.g. the search field while typing (D3t). */
+  wideTitle?: boolean;
   /** Something that stays put above the tab bar: a button bar, a message composer. */
   footer?: ReactNode;
   /** Behind everything: a texture or pattern. */
@@ -56,6 +58,7 @@ export function AppScreen({
   onBack,
   right,
   titleNode,
+  wideTitle,
   footer,
   background,
   scroll = true,
@@ -76,7 +79,7 @@ export function AppScreen({
           {home ? (
             <HomeHeader title={title} right={right} />
           ) : (
-            <TopBar title={title} titleNode={titleNode} onBack={back ? goBack : undefined} right={right} />
+            <TopBar title={title} titleNode={titleNode} wide={wideTitle} onBack={back ? goBack : undefined} right={right} />
           )}
         </View>
       </View>
