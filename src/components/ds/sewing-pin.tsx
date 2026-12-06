@@ -7,10 +7,11 @@ import { useTheme } from './theme';
  * The Hallola sewing pin (Figma: Notion/Sewing pin, drawn by Erika). It pins a tile, card
  * or photo to the board: the gap in the shaft is where the pin goes under the cloth.
  * Outline = ink, head = accent, shaft = ink-muted, so it follows Light and Dark.
- * Place across a top corner, overlapping the edge. Use sparingly: one per screen or group, on
- * the item that should draw the eye. Never over text.
+ * Place it the way a pin goes into fabric: across an edge, nearly level, with the head off the
+ * tile and the shaft running in (see the profile's first work swatch). Use sparingly: one per
+ * screen or group, on the item that should draw the eye. Never over text.
  */
-export function SewingPin({ size = 48, angle = -35, style }: { size?: number; angle?: number; style?: StyleProp<ViewStyle> }) {
+export function SewingPin({ size = 72, angle = -3, style }: { size?: number; angle?: number; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   const height = (size * 137) / 808;
   return (
@@ -18,7 +19,7 @@ export function SewingPin({ size = 48, angle = -35, style }: { size?: number; an
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no"
-      style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style]}>
+      style={[{ width: size, height: height * 2, alignItems: 'center', justifyContent: 'center' }, style]}>
       <Svg width={size} height={height} viewBox="0 0 808 137" style={{ transform: [{ rotate: `${angle}deg` }] }}>
         <Path d="M505.411 100.89C506.591 87.58 507.551 80.12 503.221 66.38L673.431 53.55C681.071 22.14 708.181 0.120033 739.901 3.2526e-05C781.251 -0.159967 812.651 36.57 807.331 76.81C801.961 117.49 762.211 144.73 721.991 133.68C701.081 127.93 684.351 112.48 676.141 92.27L534.581 100.35L505.401 100.89H505.411Z" fill={c.ink} />
         <Path d="M739.901 123.56C770.558 123.56 795.411 98.7074 795.411 68.05C795.411 37.3927 770.558 12.54 739.901 12.54C709.243 12.54 684.391 37.3927 684.391 68.05C684.391 98.7074 709.243 123.56 739.901 123.56Z" fill={c.ink} />

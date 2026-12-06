@@ -175,7 +175,7 @@ export default function ProfileScreen() {
                   <View key={i} style={[styles.cell, { transform: [{ rotate: TILT[i % TILT.length] }] }]}>
                     <Thumb label={w.label} image={w.image} height={120} />
                     {/* Used sparingly: only the first swatch is pinned. */}
-                    {i === 0 ? <SewingPin size={54} style={styles.pin} /> : null}
+                    {i === 0 ? <SewingPin size={78} angle={183} style={styles.pin} /> : null}
                   </View>
                 ))}
               </View>
@@ -245,6 +245,7 @@ const styles = StyleSheet.create({
   underline: { height: 8, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12], paddingTop: space[8] },
   cell: { width: '30%', borderRadius: radius.medium },
-  // A sewing pin across the top right corner, holding the photo to the board.
-  pin: { position: 'absolute', top: -20, right: -16 },
+  // A sewing pin across the left edge, near the top: head off the photo (in the margin, so it
+  // never covers the next swatch), shaft running in, as pins go into fabric.
+  pin: { position: 'absolute', top: 6, left: -12, zIndex: 2 },
 });
