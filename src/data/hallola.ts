@@ -254,7 +254,6 @@ export const THEMES = ['Halloween', 'Fantasy', 'Sci-fi', 'Horror', 'Renaissance'
 export const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 /** The Craft filter in Search (Figma D3fb). */
 export const CRAFTS = ['Sewing', 'Foam armor', 'Props', 'Wigs', 'Makeup and SFX', '3D printing', 'Knitting and crochet', 'Papier-mâché', 'Clay sculpture', 'Leatherwork'];
-export const PRICES = ['Under $50', '$50–$150', '$150–$400', '$400+'];
 
 /* ---------------------------------------------------------------- Market */
 

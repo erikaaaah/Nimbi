@@ -5,12 +5,13 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppScreen } from '@/components/app/app-screen';
 import { CheckRow, ChipChoice, FieldLabel, FilterChip, TextLink, toggle } from '@/components/app/blocks';
 import { FilterMenuChip } from '@/components/app/filter-menu';
+import { ANY_PRICE, PriceRange, priceSummary, type PriceRangeValue } from '@/components/app/price-range';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Chip } from '@/components/ds/controls';
 import { SearchIcon } from '@/components/ds/icons';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space, type } from '@/constants/tokens';
-import { CONDITIONS, CRAFTS, LEVELS, PRICES, SHOP_CATEGORIES, THEMES } from '@/data/hallola';
+import { CONDITIONS, CRAFTS, LEVELS, SHOP_CATEGORIES, THEMES } from '@/data/hallola';
 
 const SCOPES = ['Makers', 'Buy or swap', 'Inspiration', 'Tutorials'];
 const RECENT = ['foam', 'heat gun', 'wig cap', 'velvet'];
@@ -40,7 +41,7 @@ export default function SearchScreen() {
   const [scope, setScope] = useState<string[]>([]);
   const [who, setWho] = useState<string[]>([]);
   const [where, setWhere] = useState<string[]>([]);
-  const [price, setPrice] = useState<string | null>(null);
+  const [price, setPrice] = useState<PriceRangeValue>(ANY_PRICE);
   const [picked, setPicked] = useState<Record<Picker, string[]>>({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], Category: [], 'Item type': [] });
   const [open, setOpen] = useState<SheetPicker | null>(null);
   // D3t: while you type, the field moves up into the top bar and the filters step aside.
@@ -59,7 +60,7 @@ export default function SearchScreen() {
     setScope([]);
     setWho([]);
     setWhere([]);
-    setPrice(null);
+    setPrice(ANY_PRICE);
     setCond([]);
     setPicked({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], Category: [], 'Item type': [] });
   };
@@ -192,10 +193,10 @@ export default function SearchScreen() {
               Price
             </Txt>
             <Txt variant="caption" color="inkMuted">
-              {price ?? '$0 – $1,000+ · any price'}
+              {priceSummary(price)}
             </Txt>
           </View>
-          <ChipChoice options={PRICES} value={price} onChange={(o) => setPrice(price === o ? null : o)} />
+          <PriceRange value={price} onChange={setPrice} />
 
           <FieldLabel>Recent</FieldLabel>
           <ChipChoice options={RECENT} value={null} onChange={(o) => go(o)} />
