@@ -25,10 +25,15 @@ WebBrowser.maybeCompleteAuthSession();
 export type GoogleSignInResult = { ok: true } | { ok: false; canceled: true } | { ok: false; canceled: false; message: string };
 
 /**
- * Where Supabase sends the person back to. In Expo Go this is exp://<your computer>/--/auth/callback,
- * in the app's own build hallola://auth/callback, and on the web <this site>/auth/callback.
+ * Where Supabase sends the person back to.
+ * - Web: <this site>/auth/callback?next=…, and that page finishes the sign-in.
+ * - iPhone and Android: always hallola://auth/callback, even in Expo Go. Supabase won't
+ *   accept Expo Go's exp://<your computer's address>/… on its allow list, and it doesn't
+ *   need to: the in-app sign-in browser catches the hallola:// address itself and hands it
+ *   back to signInWithGoogle, which already knows where to go next.
  */
 export function googleRedirectUrl(next: string) {
+  if (Platform.OS !== 'web') return 'hallola://auth/callback';
   return Linking.createURL('auth/callback', { queryParams: { next } });
 }
 
