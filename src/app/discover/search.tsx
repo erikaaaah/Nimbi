@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -38,7 +38,8 @@ function suggest(q: string) {
 export default function SearchScreen() {
   const { c } = useTheme();
   const [q, setQ] = useState('');
-  const [scope, setScope] = useState<string[]>([]);
+  const params = useLocalSearchParams<{ scope?: string }>();
+  const [scope, setScope] = useState<string[]>(params.scope ? [params.scope] : []);
   const [who, setWho] = useState<string[]>([]);
   const [where, setWhere] = useState<string[]>([]);
   const [price, setPrice] = useState<PriceRangeValue>(ANY_PRICE);
@@ -55,7 +56,14 @@ export default function SearchScreen() {
   const typeGroups = SHOP_CATEGORIES.filter((k) => cats.includes(k.name));
   const [draft, setDraft] = useState<string[]>([]);
 
-  const go = (term = q) => router.push({ pathname: '/discover/results', params: { q: term.trim() || 'foam' } });
+  // Buy or swap searches the Market's listings with the chosen shop filters.
+  const go = (term = q) =>
+    router.push({
+      pathname: '/discover/results',
+      params: shopOnly
+        ? { q: term.trim(), shop: '1', cats: picked.Category.join('|'), types: picked['Item type'].join('|'), cond: cond.join('|') }
+        : { q: term.trim() || 'foam' },
+    });
   const clearAll = () => {
     setScope([]);
     setWho([]);
@@ -161,6 +169,7 @@ export default function SearchScreen() {
                   <FilterChip label="Item type" count={picked['Item type'].length} onPress={() => openPicker('Item type')} />
                 ) : null}
               </View>
+              <TextLink label="Or browse the whole Market ›" underline={false} onPress={() => router.push('/market')} />
               <Group title="Condition">
                 {CONDITIONS.map((k) => (
                   <Chip key={k} label={k} selected={cond.includes(k)} onPress={() => setCond(toggle(cond, k))} />

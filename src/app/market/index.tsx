@@ -9,7 +9,10 @@ import { listings, makers, photos } from '@/data/hallola';
 const SHOW = ['All', 'For sale', 'Commission', 'Swap', 'Free'] as const;
 type Show = (typeof SHOW)[number];
 
-/** M1 · Market, and its filtered views: M1b For sale, M1c Makers taking commissions, M1s Swap or free. */
+/**
+ * M1 · Market, and its filtered views: M1b For sale, M1c Makers taking commissions, M1s Swap or free.
+ * Reached from Discover (Shop the Market) since v3 dropped the Market tab. Its search opens on Buy or swap.
+ */
 export default function MarketScreen() {
   const params = useLocalSearchParams<{ show?: Show }>();
   const [show, setShow] = useState<Show>(params.show ?? 'All');
@@ -21,8 +24,7 @@ export default function MarketScreen() {
     <AppScreen
       title="Market"
       tab="discover"
-      home
-      right={<HeaderIcons />}>
+      right={<HeaderIcons searchHref={{ pathname: '/discover/search', params: { scope: 'Buy or swap' } }} />}>
       <Stack.Screen options={{ animation: 'none' }} />
       <ChipChoice options={[...SHOW]} value={show} onChange={(o) => setShow(o as Show)} />
 

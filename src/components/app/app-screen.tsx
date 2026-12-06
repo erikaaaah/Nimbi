@@ -133,13 +133,24 @@ function HomeHeader({ title, right }: { title: string; right?: ReactNode }) {
  * The right side of a tab home's top bar (v3): Search, Alerts and Inbox as icons, with the
  * unread count on the envelope. Pass `account` on Profile to show the Account link first.
  */
-export function HeaderIcons({ search = true, account, unread = 2 }: { search?: boolean; account?: boolean; unread?: number }) {
+export function HeaderIcons({
+  search = true,
+  searchHref = '/discover/search',
+  account,
+  unread = 2,
+}: {
+  search?: boolean;
+  /** Where Search opens: the Market opens it on Buy or swap. */
+  searchHref?: Href;
+  account?: boolean;
+  unread?: number;
+}) {
   const { c } = useTheme();
   return (
     <>
       {account ? <BarLink label="Account" href="/account" /> : null}
       {search ? (
-        <IconLink label="Search" href="/discover/search">
+        <IconLink label="Search" href={searchHref}>
           <SearchIcon color={c.ink} />
         </IconLink>
       ) : null}

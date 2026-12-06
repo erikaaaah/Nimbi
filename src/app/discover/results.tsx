@@ -1,11 +1,13 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ListingRow, Segmented, Thumb } from '@/components/app/blocks';
+import { ListingRow, Segmented, TextLink, Thumb } from '@/components/app/blocks';
+import { ListingItem } from '@/components/app/market';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
+import { findListings } from '@/data/hallola';
 
 const RESULTS = [
   { id: 'foam-offcuts', tag: 'Swap', kind: 'forSale' as const, label: 'Materials', title: 'EVA foam offcuts, 10mm', meta: 'Dev Patel · 2 mi', fact: 'Pickup this week', href: '/market/listing/foam-offcuts' as const },
@@ -13,10 +15,27 @@ const RESULTS = [
   { id: 'foam-armor', label: 'Armor', title: 'Foam armor commissions', meta: 'Sam Ortega', fact: 'Made in 2–3 weeks', price: '$120–$600', href: '/market/maker/sam' as const },
 ];
 
-/** D4 · Results, as a list or on a map. */
+const split = (v?: string) => (v ? v.split('|').filter(Boolean) : []);
+
+/** D4 · Results, as a list or on a map. With `shop`, it's the Market's listings (Search on Buy or swap). */
 export default function ResultsScreen() {
-  const { q = 'foam' } = useLocalSearchParams<{ q?: string }>();
+  const p = useLocalSearchParams<{ q?: string; shop?: string; cats?: string; types?: string; cond?: string }>();
+  const q = p.q ?? (p.shop ? '' : 'foam');
   const [view, setView] = useState<'list' | 'map'>('list');
+  if (p.shop) {
+    const found = findListings({ q, categories: split(p.cats), types: split(p.types), conditions: split(p.cond) });
+    const what = q || [...split(p.types), ...split(p.cats)][0] || 'Buy or swap';
+    return (
+      <AppScreen title={`"${what}" · ${found.length}`} tab="discover">
+        {found.length ? (
+          found.map((l) => <ListingItem key={l.id} listing={{ ...l, feature: false }} />)
+        ) : (
+          <Txt color="inkMuted">Nothing in the Market matches yet. Try fewer filters, or browse everything.</Txt>
+        )}
+        <TextLink center label="Browse the whole Market ›" underline={false} onPress={() => router.push('/market')} />
+      </AppScreen>
+    );
+  }
   return (
     <AppScreen title={`"${q}" · 18`} tab="discover">
       <Segmented
