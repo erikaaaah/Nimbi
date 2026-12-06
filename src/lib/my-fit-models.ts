@@ -27,7 +27,8 @@ export type MyFitModel = {
 /** The demo family shown when nobody is logged in (Figma W1). */
 export const DEMO_FIT_MODELS: MyFitModel[] = [
   { id: 'marisol', name: 'Marisol', kind: 'adult', figure: 'hourglass', unit: 'cm', values: { Height: '165', Chest: '88', Waist: '72', Hips: '96', Inseam: '76', Shoulders: '38' }, updatedAt: '2026-09-15' },
-  { id: 'mia', name: 'Mia', kind: 'child', figure: 'child', unit: 'in', values: { Height: '50', Chest: '25', Waist: '22', Hips: '26', Inseam: '22', Shoulders: '11' }, updatedAt: '2026-10-12' },
+  // Mia's numbers are the ones on Figma C2 · Measurements.
+  { id: 'mia', name: 'Mia', kind: 'child', figure: 'child', unit: 'cm', values: { Height: '132', Chest: '64', Waist: '58', Hips: '68', Inseam: '58', Shoulders: '30' }, updatedAt: '2026-10-12' },
   { id: 'leo', name: 'Leo', kind: 'child', figure: 'child', unit: 'in', values: { Height: '44', Chest: '23', Waist: '21', Hips: '24', Inseam: '19', Shoulders: '10' }, updatedAt: '2026-08-20' },
   { id: 'lola', name: 'Lola', kind: 'pet', figure: 'dog', unit: 'in', values: { 'Back length': '16', Neck: '12', Chest: '20' }, updatedAt: '2026-10-05' },
 ];

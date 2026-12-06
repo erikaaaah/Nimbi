@@ -52,6 +52,8 @@ export const photos = {
   fairyWings: require('../../assets/onboarding/butterfly-wings.jpg') as ImageSourcePropType,
   /** Rosa's sketch for Mia's fairy costume, sent with the quote (C4). */
   fairySketch: require('../../assets/projects/fairy-sketch.jpg') as ImageSourcePropType,
+  /** Rosa's progress photo: a wing frame with the printed cotton on (C5). */
+  wingProgress: require('../../assets/projects/wing-progress.jpg') as ImageSourcePropType,
   /** Marisol's Vigilante sketch, marked up in MU1. */
   vigilanteSketch: require('../../assets/projects/vigilante-sketch.jpg') as ImageSourcePropType,
   /** Market listings (Figma M1–M3). */

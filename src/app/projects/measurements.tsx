@@ -3,28 +3,48 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { TextLink } from '@/components/app/blocks';
-import { Button, Input, Tag } from '@/components/ds/controls';
-import { Txt } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
-import { fitModelById, people, type PersonId } from '@/data/hallola';
+import { Avatar, DashedButton } from '@/components/app/blocks';
+import { FitModel } from '@/components/ds/art';
+import { GraphPaper } from '@/components/ds/brand';
+import { Button, Input } from '@/components/ds/controls';
+import { Txt, useTheme } from '@/components/ds/theme';
+import { borderWidth, radius, space } from '@/constants/tokens';
+import { people, type PersonId } from '@/data/hallola';
+import { useMyFitModels } from '@/lib/my-fit-models';
 
-const MIA = [
-  { label: 'Height', value: '132 cm' },
-  { label: 'Chest', value: '64 cm' },
-  { label: 'Waist', value: '58 cm' },
-  { label: 'Hips', value: '68 cm' },
-  { label: 'Inseam', value: '58 cm' },
-  { label: 'Shoulders', value: '30 cm' },
-];
+/** "Measured Oct 12", read as a local day so a bare date doesn't slip back a day. */
+function measured(updatedAt: string) {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(updatedAt) ? new Date(`${updatedAt}T12:00:00`) : new Date(updatedAt);
+  return `Measured ${day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+}
 
-/** C2 · Measurements: the fit model's numbers, checked before they go to the maker. */
+/**
+ * C2 · Measurements: the fit model's figure on graph paper and their numbers, checked before
+ * they go to the maker. Only that maker sees them. Change them on the fit model (W2).
+ */
 export default function MeasurementsScreen() {
+  const { c } = useTheme();
   const { maker = 'rosa', who = 'mia' } = useLocalSearchParams<{ maker?: PersonId; who?: string }>();
-  const model = fitModelById(who);
+  const { models, ready } = useMyFitModels();
+  const model = models.find((m) => m.id === who) ?? models[0];
   const first = people[maker].name.split(' ')[0];
-  const [values, setValues] = useState(MIA.map((m) => m.value));
-  const [size, setSize] = useState('Kids 8');
+  const [size, setSize] = useState('');
+
+  const send = () => router.replace({ pathname: '/projects/request-sent', params: { maker } });
+
+  if (!model) {
+    return (
+      <AppScreen title="Measurements" tab="projects">
+        <Txt variant="heading" accessibilityRole="header">
+          Measurements
+        </Txt>
+        <Txt color="inkMuted">{ready ? `Add a fit model so ${first} knows the sizes to make.` : ''}</Txt>
+        <DashedButton label="+ Add a fit model" onPress={() => router.push('/fit-models/add')} />
+      </AppScreen>
+    );
+  }
+
+  const rows = Object.entries(model.values).filter(([, v]) => v?.trim());
 
   return (
     <AppScreen title="Measurements" tab="projects">
@@ -32,34 +52,73 @@ export default function MeasurementsScreen() {
         {`${model.name}'s measurements`}
       </Txt>
       <View style={styles.meta}>
-        <Txt variant="caption" color="inkMuted">
-          {model.detail}
+        <Txt variant="caption" color="inkMuted" style={styles.flex}>
+          {measured(model.updatedAt)}
         </Txt>
-        <Tag kind="forSale" label={`Only ${first} can see`} />
+        <View style={[styles.shared, { backgroundColor: c.surface, borderColor: c.border }]} accessibilityLabel={`Only ${first} can see these`}>
+          <Avatar person={maker} size={20} />
+          <Txt variant="caption">{`Only ${first} can see`}</Txt>
+        </View>
       </View>
 
-      <View style={styles.grid}>
-        {MIA.map((m, i) => (
-          <View key={m.label} style={styles.cell}>
-            <Input
-              label={m.label}
-              value={values[i]}
-              onChangeText={(v) => setValues(values.map((x, j) => (j === i ? v : x)))}
-              inputProps={{ keyboardType: 'numbers-and-punctuation' }}
-            />
+      <View style={[styles.figure, { backgroundColor: c.surface, borderColor: c.border }]}>
+        <GraphPaper />
+        <FitModel figure={model.figure} height={250} label={`${model.name}'s figure`} />
+      </View>
+
+      {rows.length ? (
+        rows.map(([label, value]) => (
+          <View key={label} style={[styles.row, { borderColor: c.border }]}>
+            <Txt variant="caption" color="inkMuted" style={styles.flex}>
+              {label}
+            </Txt>
+            <Txt variant="caption">{`${value} ${model.unit}`}</Txt>
           </View>
-        ))}
-      </View>
-      <Input label="Usual size (optional)" value={size} onChangeText={setSize} />
+        ))
+      ) : (
+        <Txt color="inkMuted">{`No measurements yet. Add them so ${first} can size it.`}</Txt>
+      )}
 
-      <Button label="Send request" block onPress={() => router.replace({ pathname: '/projects/request-sent', params: { maker } })} />
-      <TextLink center label={`Update ${model.name}'s measurements`} tone="ink" href="/fit-models/add" />
+      <Input label="Usual size (optional)" placeholder="e.g. Kids 8" value={size} onChangeText={setSize} />
+
+      <Button label="Send request" block onPress={send} />
+      <Button
+        label={`Update ${model.name}'s measurements`}
+        variant="secondary"
+        block
+        onPress={() => router.push({ pathname: '/fit-models/add', params: { id: model.id } })}
+      />
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12] },
-  cell: { width: '47%', flexGrow: 1 },
+  shared: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[8],
+    paddingLeft: space[8],
+    paddingRight: space[12],
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+    borderWidth: borderWidth.default,
+  },
+  figure: {
+    height: 300,
+    borderRadius: radius.large,
+    borderWidth: borderWidth.default,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 46,
+    paddingHorizontal: space[16],
+    borderRadius: radius.medium,
+    borderWidth: borderWidth.default,
+  },
 });

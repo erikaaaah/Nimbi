@@ -673,6 +673,20 @@ export function Bubble({ mine, text, from }: { mine?: boolean; text: string; fro
   );
 }
 
+/**
+ * A white card with a dashed Violet seam just inside the edge, for celebrations on satin
+ * (Figma B2 · Order placed, C3 · Request sent).
+ */
+export function StitchedCard({ children }: { children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.stitched, { backgroundColor: c.surface }]}>
+      <View pointerEvents="none" style={[styles.stitchedSeam, { borderColor: c.selected }]} />
+      {children}
+    </View>
+  );
+}
+
 /** A quote in someone's own words, on the cream note fill. */
 export function Quote({ text }: { text: string }) {
   return (
@@ -769,6 +783,8 @@ export function Stepper({ value, onChange, min, max, label }: { value: number; o
 }
 
 const styles = StyleSheet.create({
+  stitched: { marginTop: space[8], borderRadius: 16, padding: space[24], gap: space[16], overflow: 'hidden' },
+  stitchedSeam: { position: 'absolute', top: 6, left: 6, right: 6, bottom: 6, borderWidth: 1.2, borderStyle: 'dashed', borderRadius: 8 },
   flex: { flex: 1 },
   fill: { width: '100%', height: '100%' },
   center: { alignSelf: 'center' },
