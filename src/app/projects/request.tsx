@@ -15,6 +15,7 @@ import {
   SelectField,
   TextLink,
 } from '@/components/app/blocks';
+import { Calendar, formatDay, fromToday } from '@/components/app/calendar';
 import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag } from '@/components/ds/controls';
@@ -67,9 +68,10 @@ export default function RequestQuoteScreen() {
   const [rowWidth, setRowWidth] = useState(0);
   const tile = rowWidth ? (rowWidth - space[12] * 2) / 3 - 0.01 : 96;
   const picker = usePhotoPicker({ title: 'Add reference images', multiple: true, onPicked: (more) => setExtra((e) => [...e, ...more]) });
-  const [deadline, setDeadline] = useState(forSam ? 'Fri, Oct 24' : 'Fri, Oct 21');
+  // Starts empty: tap the field to pick a day on the calendar.
+  const [deadline, setDeadline] = useState<Date | null>(null);
   const [budget, setBudget] = useState('$150–$250');
-  const [sheet, setSheet] = useState<'who' | 'board' | null>(null);
+  const [sheet, setSheet] = useState<'who' | 'board' | 'date' | null>(null);
 
   const model = fitModelById(who);
   const attached = lookBoards.find((b) => b.id === board);
@@ -127,7 +129,7 @@ export default function RequestQuoteScreen() {
           ))}
           <Pressable accessibilityRole="button" accessibilityLabel="Add more reference images" onPress={picker.open} style={[styles.addTile, { width: tile, height: tile, backgroundColor: c.subtle }]}>
             <View style={[styles.seam, { borderColor: c.selected }]} />
-            <Txt variant="bodyStrong" color="inkMuted">
+            <Txt variant="bodyStrong" color="inkMuted" style={styles.centred}>
               + Add
             </Txt>
           </Pressable>
@@ -164,7 +166,13 @@ export default function RequestQuoteScreen() {
       {picker.ui}
       <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" />
 
-      <Input label="Deadline · needed by" value={deadline} onChangeText={setDeadline} />
+      <FieldLabel>Deadline · needed by</FieldLabel>
+        <SelectField
+          value={deadline ? formatDay(deadline) : undefined}
+          detail={deadline ? fromToday(deadline) : undefined}
+          placeholder="Pick a day"
+          onPress={() => setSheet('date')}
+        />
       <Input label="Budget" value={budget} onChangeText={setBudget} inputProps={{ keyboardType: 'numbers-and-punctuation' }} />
 
       {/* Sam's request goes straight out (C1s); Rosa's asks for measurements first (C2). */}
@@ -178,6 +186,21 @@ export default function RequestQuoteScreen() {
             : router.push({ pathname: '/projects/measurements', params: { maker, who } })
         }
       />
+
+      <Sheet
+        visible={sheet === 'date'}
+        onClose={() => setSheet(null)}
+        title="Needed by"
+        note={`${first} will tell you if the date is too tight.`}
+        footer={deadline ? <TextLink label="No deadline" underline={false} onPress={() => { setDeadline(null); setSheet(null); }} /> : undefined}>
+        <Calendar
+          value={deadline}
+          onChange={(d) => {
+            setDeadline(d);
+            setSheet(null);
+          }}
+        />
+      </Sheet>
 
       <Sheet visible={sheet === 'who'} onClose={() => setSheet(null)} title="Who is it for?">
         {fitModels.map((f) => (
@@ -250,6 +273,8 @@ const styles = StyleSheet.create({
   collage: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12], paddingTop: space[4] },
   ref: { borderRadius: radius.medium, borderWidth: 3, shadowOpacity: 0.12, shadowRadius: 0, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   addTile: { borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
+  // Centre the label on the tile itself, not on the font's line box (Android adds top padding to text).
+  centred: { textAlign: 'center', includeFontPadding: false, textAlignVertical: 'center' },
   pinActions: { flexDirection: 'row', gap: space[24] },
   addWide: { height: 120, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center', gap: 2 },
   seam: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: radius.medium - 4, borderWidth: 1.5, borderStyle: 'dashed' },
