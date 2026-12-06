@@ -9,6 +9,7 @@ import { Sheet } from '@/components/app/sheet';
 import { Button, Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
+import { saveProfile } from '@/lib/my-profile';
 
 const COUNTRIES = [
   'Argentina', 'Australia', 'Austria', 'Bahamas', 'Belgium', 'Brazil', 'Bulgaria', 'Canada', 'Chile', 'China', 'Colombia',
@@ -76,7 +77,11 @@ export default function LocationScreen() {
       : [];
   const entered = !!country && typed.length > 1;
   const next = () => {
-    if (area || entered) return router.push('/onboarding/profile');
+    if (area || entered) {
+      // Only the area shows on your profile, never an exact address.
+      void saveProfile({ area: area ?? typed });
+      return router.push('/onboarding/profile');
+    }
     setMissing(true);
   };
 

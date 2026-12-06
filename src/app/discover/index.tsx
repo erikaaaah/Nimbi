@@ -9,7 +9,7 @@ import { WorkWithMakerSheet } from '@/components/app/work-with-maker';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space } from '@/constants/tokens';
-import { nearYou, posts } from '@/data/hallola';
+import { nearYou, photos, posts } from '@/data/hallola';
 
 /**
  * D1 · Discover (Figma v3): "For you", the lead post, what's new near you, a tutorial, then
@@ -59,6 +59,7 @@ function NewNearYou({ listing }: { listing: (typeof nearYou)[number] }) {
         New near you
       </Txt>
       <ListingRow
+        image={photos.foamOffcuts}
         imageLabel={listing.label}
         tag={listing.tag}
         title={listing.title}

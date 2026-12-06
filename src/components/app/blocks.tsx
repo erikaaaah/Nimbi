@@ -6,6 +6,7 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  Text,
   View,
   type ImageSourcePropType,
   type StyleProp,
@@ -55,9 +56,15 @@ export function Avatar({ person, name, size = 44 }: { person?: PersonId; name?: 
     <View
       style={[box, styles.avatar, { backgroundColor: c.subtle, borderColor: c.border }]}
       accessibilityLabel={label}>
-      <Txt variant="caption" style={{ fontFamily: font.textSemiBold, fontSize: Math.max(11, size * 0.3) }}>
+      {/*
+        Plain Text with no fixed line height: a line height on DM Sans crops the tops of
+        capitals on iPhone. The small nudge down centers capitals, which sit high in DM Sans.
+      */}
+      <Text
+        allowFontScaling={false}
+        style={{ fontFamily: font.textSemiBold, fontSize: Math.max(11, size * 0.3), color: c.ink, marginTop: Math.round(size * 0.04) }}>
         {initials}
-      </Txt>
+      </Text>
     </View>
   );
 }

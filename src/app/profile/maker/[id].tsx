@@ -4,6 +4,8 @@ import { Linking, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, ChipChoice, DashedButton, ListingRow, Panel, TextLink, Thumb } from '@/components/app/blocks';
+import { Texture } from '@/components/ds/art';
+
 import { Button, Chip, Tag } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
@@ -30,23 +32,26 @@ function MakerProfile({ id }: { id: PersonId }) {
   return (
     <AppScreen title={p.name} tab="profile">
       <Tag kind="commission" label="Visitor's view" />
-      <View style={styles.head}>
-        <Avatar person={id} size={72} />
-        <View style={styles.flex}>
-          <Txt variant="headingSmall" accessibilityRole="header">
-            {p.name}
-          </Txt>
-          <Txt variant="caption" color="inkMuted">
-            {isRosa ? 'Costumes · Berkeley · Professional' : p.about}
-          </Txt>
-          <Txt variant="caption">{isRosa ? '4.9 ★ (31) · replies in ~3 hrs' : maker?.stats ?? ''}</Txt>
+      {/* A maker's header sits on twill: the texture for maker moments. */}
+      <Texture name="twill" seam style={styles.swatch}>
+        <View style={styles.head}>
+          <Avatar person={id} size={72} />
+          <View style={styles.flex}>
+            <Txt variant="headingSmall" accessibilityRole="header">
+              {p.name}
+            </Txt>
+            <Txt variant="caption" color="inkMuted">
+              {isRosa ? 'Costumes · Berkeley · Professional' : p.about}
+            </Txt>
+            <Txt variant="caption">{isRosa ? '4.9 ★ (31) · replies in ~3 hrs' : maker?.stats ?? ''}</Txt>
+          </View>
         </View>
-      </View>
-      <Txt>
-        {isRosa
-          ? "Kids' costumes, creatures and anything that glows. 14 commissions, 12 design sessions."
-          : maker?.tagline ?? p.about}
-      </Txt>
+        <Txt>
+          {isRosa
+            ? "Kids' costumes, creatures and anything that glows. 14 commissions, 12 design sessions."
+            : maker?.tagline ?? p.about}
+        </Txt>
+      </Texture>
       {isRosa ? (
         <View style={styles.wrap}>
           <Chip label="↗ Instagram" onPress={() => Linking.openURL('https://instagram.com')} />
@@ -125,6 +130,7 @@ function BuyerProfile() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
+  swatch: { padding: space[16], gap: space[12] },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   row: { flexDirection: 'row', gap: space[8] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },

@@ -47,6 +47,8 @@ export const photos = {
   bumblebeeCat: require('../../assets/discover/bumblebee-cat.jpg') as ImageSourcePropType,
   featheredWings: require('../../assets/discover/feathered-wings.jpg') as ImageSourcePropType,
   petalWings: require('../../assets/discover/petal-wings.jpg') as ImageSourcePropType,
+  /** Sam's finished Vigilante chest armor (PC1). */
+  chestArmor: require('../../assets/projects/vigilante-chest-armor.jpg') as ImageSourcePropType,
   fairyWings: require('../../assets/onboarding/butterfly-wings.jpg') as ImageSourcePropType,
   /** Rosa's sketch for Mia's fairy costume, sent with the quote (C4). */
   fairySketch: require('../../assets/projects/fairy-sketch.jpg') as ImageSourcePropType,

@@ -8,6 +8,7 @@ import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
+import { saveProfile } from '@/lib/my-profile';
 
 /** O8f: the pieces from the add-item flow, until real uploads land. Photos from Figma. */
 const PIECES = [
@@ -33,12 +34,17 @@ export default function SetUpProfileScreen() {
   const tile = { width: side, height: side };
   const collection = added ? PIECES.slice(0, Math.min(3, Number(added) || 1)) : [];
 
+  const finish = () => {
+    void saveProfile({ studio: studio.trim(), bio: bio.trim(), ...(photo ? { photo } : {}) });
+    router.push('/onboarding/start');
+  };
+
   return (
     <OnboardingStep
       plain
       step="7 of 7"
       title="Set up your profile"
-      next={() => router.push('/onboarding/start')}
+      next={finish}
       nextLabel="Continue"
       skip={() => router.push('/onboarding/start')}
       skipLabel="Skip for now">
