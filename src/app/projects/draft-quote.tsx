@@ -1,27 +1,30 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Byline, Receipt, TextLink, Thumb } from '@/components/app/blocks';
-import { Button, OptionCard } from '@/components/ds/controls';
-import { Txt } from '@/components/ds/theme';
+import { Byline, Panel, Receipt, Thumb } from '@/components/app/blocks';
+import { Button } from '@/components/ds/controls';
+import { Txt, useTheme } from '@/components/ds/theme';
+import { borderWidth, radius, space } from '@/constants/tokens';
 
-/** DT3 · Quote from the draft: the split you designed, or Rosa makes all of it. */
+/**
+ * DT3 · Quote from the draft: the final sketch, the split you designed (Rosa makes some,
+ * you make some) line by line, or Rosa makes all of it.
+ */
 export default function DraftQuoteScreen() {
   const [split, setSplit] = useState(true);
   return (
     <AppScreen title="Rosa's quote" tab="projects">
       <Byline person="rosa" detail="Quote for the fairy wings, as you designed them" />
-      <Thumb label="Photo needed · Final wing sketch" height={200} dashed />
+      <Thumb label={'Photo needed\nFinal wing sketch'} height={512} dashed />
 
-      <OptionCard
-        title="Split · Rosa makes some, you make some"
-        description="$200 · $80 deposit today · ready Wed, Oct 29"
-        selected={split}
-        onPress={() => setSplit(true)}
-      />
-      {split ? (
+      <Choice selected={split} label="Split: Rosa makes some, you make some. $200" onPress={() => setSplit(true)}>
+        <Txt variant="label" color="inkMuted">
+          Split · Rosa makes some, you make some
+        </Txt>
         <Receipt
+          boxed={false}
           rows={[
             { label: 'Wings and fitting (1.5 hrs)', value: '$150' },
             { label: 'Tip sheet for the skirt', value: '$25' },
@@ -32,18 +35,42 @@ export default function DraftQuoteScreen() {
             { label: 'Ready', value: 'Wed, Oct 29' },
           ]}
         />
-      ) : null}
-      <OptionCard title="Or Rosa makes all of it" description="$225 after credit" selected={!split} onPress={() => setSplit(false)} />
+      </Choice>
+      <Choice selected={!split} label="Or Rosa makes all of it. $225 after credit" onPress={() => setSplit(false)}>
+        <Receipt boxed={false} rows={[{ label: 'Or Rosa makes all of it', value: '$225 after credit' }]} />
+      </Choice>
 
-      <Txt variant="caption" color="inkMuted">
-        Rosa is credited for the design and the wings on the project page.
-      </Txt>
+      <Panel tone="note">
+        <Txt variant="caption">Rosa is credited for the design and the wings on the project page.</Txt>
+      </Panel>
       <Button
         label={split ? 'Accept and pay $80 deposit' : 'Accept and pay the deposit'}
         block
         onPress={() => router.replace('/projects/commission')}
       />
-      <TextLink center label="Change the split" tone="ink" onPress={() => router.back()} />
+      <Button label="Change the split" variant="secondary" block onPress={() => (router.canGoBack() ? router.back() : router.navigate('/projects/design-session'))} />
     </AppScreen>
   );
 }
+
+/** One way to go: a card that takes a strong outline when it's the one picked. */
+function Choice({ selected, label, onPress, children }: { selected: boolean; label: string; onPress: () => void; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      aria-checked={selected}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[
+        styles.choice,
+        { backgroundColor: c.surface, borderColor: selected ? c.ink : c.border, borderWidth: selected ? borderWidth.strong : borderWidth.default },
+      ]}>
+      {children}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  choice: { padding: space[16], gap: space[8], borderRadius: radius.large },
+});
