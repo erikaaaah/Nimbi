@@ -47,8 +47,6 @@ export const photos = {
   bumblebeeCat: require('../../assets/discover/bumblebee-cat.jpg') as ImageSourcePropType,
   featheredWings: require('../../assets/discover/feathered-wings.jpg') as ImageSourcePropType,
   petalWings: require('../../assets/discover/petal-wings.jpg') as ImageSourcePropType,
-  /** Dev's EVA foam offcuts (Figma D1 "New near you" and PC2). */
-  foamOffcuts: require('../../assets/market/foam-offcuts.jpg') as ImageSourcePropType,
   /** Sam's finished Vigilante chest armor (PC1). */
   chestArmor: require('../../assets/projects/vigilante-chest-armor.jpg') as ImageSourcePropType,
   fairyWings: require('../../assets/onboarding/butterfly-wings.jpg') as ImageSourcePropType,
@@ -56,6 +54,10 @@ export const photos = {
   fairySketch: require('../../assets/projects/fairy-sketch.jpg') as ImageSourcePropType,
   /** Marisol's Vigilante sketch, marked up in MU1. */
   vigilanteSketch: require('../../assets/projects/vigilante-sketch.jpg') as ImageSourcePropType,
+  /** Market listings (Figma M1–M3). */
+  velvet: require('../../assets/market/velvet.jpg') as ImageSourcePropType,
+  foamOffcuts: require('../../assets/market/foam-offcuts.jpg') as ImageSourcePropType,
+  vigilanteArmor: require('../../assets/market/vigilante-armor.jpg') as ImageSourcePropType,
 };
 
 /** Look boards Marisol has made (LB1). */
@@ -266,6 +268,10 @@ export type Listing = {
   fact: string;
   price?: number;
   label: string;
+  /** The photo, where Figma has one; otherwise `label` says what belongs there. */
+  image?: ImageSourcePropType;
+  /** Shown as a big photo card in the Market list (Figma M1). */
+  feature?: boolean;
   section: 'collections' | 'swaps';
   /** Listing page details (M2, M3). */
   facts?: { label: string; value: string }[];
@@ -286,6 +292,7 @@ export const listings: Listing[] = [
     fact: 'Ships in 1–2 days · or pickup',
     price: 45,
     label: 'Fabric',
+    image: photos.velvet,
     section: 'collections',
     facts: [
       { label: 'Condition', value: 'Unused, from a deadstock bolt' },
@@ -307,18 +314,21 @@ export const listings: Listing[] = [
     fact: 'Ships in 2–3 days · or pickup',
     price: 180,
     label: 'Armor',
+    image: photos.vigilanteArmor,
+    feature: true,
     section: 'collections',
   },
   {
-    id: 'dragon-wings',
+    id: 'feathered-wings',
     kind: 'For sale',
-    title: 'Dragon wings, finished',
-    short: 'Dragon wings',
+    title: 'White feathered wings, finished',
+    short: 'White feathered wings',
     seller: 'ana',
     meta: 'Ana Lopez · Alameda · worn once',
     fact: 'Ships in 2–3 days',
     price: 180,
     label: 'Wings',
+    image: photos.featheredWings,
     section: 'collections',
   },
   {
@@ -330,6 +340,7 @@ export const listings: Listing[] = [
     meta: 'Dev Patel · 2 mi · wants acrylic paint',
     fact: 'Pickup this week',
     label: 'Materials',
+    image: photos.foamOffcuts,
     section: 'swaps',
     wants: ['Acrylic paint', 'Contact cement', 'Worbla scraps'],
     facts: [

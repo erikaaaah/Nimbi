@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
@@ -35,10 +35,9 @@ export default function AddFitModelScreen() {
   const [values, setValues] = useState<Record<string, string>>({});
   const [size, setSize] = useState('');
 
-  // Editing: fill the form once the saved fit model has loaded.
+  // Editing: fill the form once the saved fit model has loaded (during render, so it's one pass).
   const [filled, setFilled] = useState(false);
-  useEffect(() => {
-    if (!existing || filled) return;
+  if (existing && !filled) {
     setFilled(true);
     setWho(existing.kind === 'pet' ? 'Pet' : 'Person');
     setAge(existing.kind === 'adult' ? 'Adult' : 'Child');
@@ -48,7 +47,7 @@ export default function AddFitModelScreen() {
     setUnit(existing.unit);
     setValues(existing.values);
     setSize(existing.size ?? '');
-  }, [existing, filled]);
+  }
 
   const save = async () => {
     // The demo family (logged out) can be looked at but isn't saved.

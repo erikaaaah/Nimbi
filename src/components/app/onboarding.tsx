@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { GraphPaper } from '@/components/ds/brand';
 import { Button, Input, OptionCard } from '@/components/ds/controls';
@@ -25,31 +25,45 @@ export function OnboardingStep({
   canNext = true,
   skip,
   nextLabel = 'Next',
+  nextVariant = 'primary',
+  plain,
+  skipLabel = 'Skip',
+  display,
 }: {
   step?: string;
   title: string;
   help?: string;
   children?: ReactNode;
-  next: () => void;
+  /** Leave out when the answers are the way on (O7 · Let's get started). */
+  next?: () => void;
   canNext?: boolean;
   skip?: () => void;
   nextLabel?: string;
+  /** O6 uses an outlined Continue until a place is found. */
+  nextVariant?: 'primary' | 'secondary';
+  /** Plain paper, no band or graph paper (Figma O6 · Where you are). */
+  plain?: boolean;
+  /** O8 says "Skip for now". */
+  skipLabel?: string;
+  /** The big display title (O7). */
+  display?: boolean;
 }) {
   const { c } = useTheme();
+  const tone = plain ? 'background' : 'subtle';
   return (
     <DsScreen
-      background={<GraphPaper />}
-      barTone="subtle"
-      topBar={<TopBar title={step ?? ''} tone="subtle" onBack={() => router.back()} />}>
-      <View style={[styles.band, { backgroundColor: c.subtle }]}>
-        <Txt variant="heading" accessibilityRole="header">
+      background={plain ? undefined : <GraphPaper />}
+      barTone={tone}
+      topBar={<TopBar title={step ?? ''} tone={tone} onBack={() => router.back()} />}>
+      <View style={[styles.band, { backgroundColor: c[tone] }]}>
+        <Txt variant={display ? 'display' : 'heading'} accessibilityRole="header">
           {title}
         </Txt>
         {help ? <Txt color="inkMuted">{help}</Txt> : null}
       </View>
       {children}
-      <Button label={nextLabel} block disabled={!canNext} onPress={next} />
-      {skip ? <TextLink center label="Skip" onPress={skip} /> : null}
+      {next ? <Button label={nextLabel} variant={nextVariant} block disabled={!canNext} onPress={next} /> : null}
+      {skip ? <TextLink center label={skipLabel} onPress={skip} /> : null}
     </DsScreen>
   );
 }
@@ -83,15 +97,26 @@ export function OptionList({
 
 export type Tile = { title: string; body: string };
 
+const linen = require('../../../assets/textures/linen.jpg');
+
 /**
  * A stitched card: white, with a dashed Violet seam just inside the edge. Picked = Graphite
  * with light words (Figma O5bd). Used for styles (O3) and crafts (O5b, O5c).
+ * Woven like fabric, and `tilt` (degrees) lays it down a little crooked, like swatches on a
+ * table (Figma O3e).
  */
-export function StitchedTile({ title, body, selected, onPress }: Tile & { selected: boolean; onPress: () => void }) {
+export function StitchedTile({
+  title,
+  body,
+  selected,
+  onPress,
+  tilt = 0,
+}: Tile & { selected: boolean; onPress: () => void; tilt?: number }) {
   const { c } = useTheme();
   const { handlers, focused } = useInteraction();
   return (
-    <FocusRing on={focused} radius={radius.small} style={styles.flex}>
+    // Always a transform array: a transform that comes and goes crashes native.
+    <FocusRing on={focused} radius={radius.small} style={[styles.flex, { transform: [{ rotate: `${tilt}deg` }] }]}>
       <Pressable
         accessibilityRole="checkbox"
         aria-checked={selected}
@@ -102,6 +127,10 @@ export function StitchedTile({ title, body, selected, onPress }: Tile & { select
           styles.tile,
           { backgroundColor: selected ? c.ink : c.surface, borderColor: selected ? c.ink : c.border },
         ]}>
+        {/* The weave sits in its own clipped layer, so the tile's shadow isn't clipped with it. */}
+        <View style={styles.weave} pointerEvents="none">
+          <Image source={linen} resizeMode="cover" style={[styles.fill, { opacity: selected ? 0.12 : 0.18 }]} />
+        </View>
         <View style={[styles.seam, { borderColor: c.selected }]}>
           <Txt variant="bodyStrong" color={selected ? 'onInk' : 'ink'}>
             {title}
@@ -116,23 +145,35 @@ export function StitchedTile({ title, body, selected, onPress }: Tile & { select
 }
 
 /** Stitched tiles two to a row. */
+/** How much each tile leans in O3e, in degrees: small, and never two alike side by side. */
+const TILTS = [1, -0.8, -0.6, 0.9, 0.6, -1, -0.9, 0.7];
+
 export function TileGrid({
   tiles,
   isSelected,
   onPress,
+  tilted,
 }: {
   tiles: Tile[];
   isSelected: (title: string) => boolean;
   onPress: (title: string) => void;
+  /** Lay the tiles down a little crooked (Figma O3e). */
+  tilted?: boolean;
 }) {
   const rows: Tile[][] = [];
   for (let i = 0; i < tiles.length; i += 2) rows.push(tiles.slice(i, i + 2));
   return (
     <View style={styles.grid} accessibilityRole="list">
-      {rows.map((row) => (
+      {rows.map((row, r) => (
         <View key={row[0].title} style={styles.row}>
-          {row.map((t) => (
-            <StitchedTile key={t.title} {...t} selected={isSelected(t.title)} onPress={() => onPress(t.title)} />
+          {row.map((t, i) => (
+            <StitchedTile
+              key={t.title}
+              {...t}
+              selected={isSelected(t.title)}
+              onPress={() => onPress(t.title)}
+              tilt={tilted ? TILTS[(r * 2 + i) % TILTS.length] : 0}
+            />
           ))}
           {row.length === 1 ? <View style={styles.flex} /> : null}
         </View>
@@ -263,6 +304,8 @@ const styles = StyleSheet.create({
   list: { gap: space[12] },
   grid: { gap: space[12] },
   row: { flexDirection: 'row', gap: space[12] },
+  fill: { width: '100%', height: '100%' },
+  weave: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius.small, overflow: 'hidden' },
   tile: {
     flex: 1,
     borderRadius: radius.small,

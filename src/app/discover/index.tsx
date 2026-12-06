@@ -1,10 +1,12 @@
 import { router, Stack } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
 import { ListingRow } from '@/components/app/blocks';
 import { PostCard } from '@/components/app/feed';
-import { Tag } from '@/components/ds/controls';
+import { WorkWithMakerSheet } from '@/components/app/work-with-maker';
+import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space } from '@/constants/tokens';
 import { nearYou, photos, posts } from '@/data/hallola';
@@ -17,6 +19,7 @@ export default function DiscoverScreen() {
   const [lead, ...rest] = posts;
   const listing = nearYou.find((n) => n.tag !== 'Tutorial');
   const tutorial = nearYou.find((n) => n.tag === 'Tutorial');
+  const [working, setWorking] = useState(false);
 
   return (
     <AppScreen title="Discover" tab="discover" home right={<HeaderIcons />}>
@@ -31,6 +34,8 @@ export default function DiscoverScreen() {
         </Txt>
       </View>
 
+      <Button label="Work with a maker" variant="secondary" block onPress={() => setWorking(true)} />
+
       <PostCard post={lead} lead />
 
       {listing ? <NewNearYou listing={listing} /> : null}
@@ -40,6 +45,8 @@ export default function DiscoverScreen() {
       {rest.map((p) => (
         <PostCard key={p.id} post={p} />
       ))}
+
+      <WorkWithMakerSheet visible={working} onClose={() => setWorking(false)} />
     </AppScreen>
   );
 }

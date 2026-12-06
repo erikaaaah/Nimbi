@@ -1,15 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Byline, FieldLabel, Receipt, Thumb } from '@/components/app/blocks';
+import { Byline, Panel, Receipt, Thumb } from '@/components/app/blocks';
 import { Button, Tag } from '@/components/ds/controls';
-import { Txt } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
+import { Txt, useTheme } from '@/components/ds/theme';
+import { borderWidth, radius, space } from '@/constants/tokens';
 import { listingById, people } from '@/data/hallola';
 
 /** M2 · For sale and M3 · Swap: one listing, its facts, who's selling, and what you can do. */
 export default function ListingScreen() {
+  const { c } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const l = listingById(id);
   const seller = people[l.seller].name.split(' ')[0];
@@ -17,28 +18,40 @@ export default function ListingScreen() {
 
   return (
     <AppScreen title="Listing" tab="discover">
-      <Thumb label={l.label} height={260} />
+      {/* Figma M2 and M3: the photo, 280 tall for sale and 260 for a swap. */}
+      {l.image ? (
+        <Image
+          source={l.image}
+          resizeMode="cover"
+          style={[styles.photo, { height: l.kind === 'For sale' ? 280 : 260 }]}
+          accessibilityLabel={l.title}
+        />
+      ) : (
+        <Thumb label={l.label} height={260} />
+      )}
       <View style={styles.head}>
         <Tag kind="forSale" label={l.kind} />
-        <Txt variant="headingSmall" accessibilityRole="header">
+        <Txt variant="heading" accessibilityRole="header">
           {l.title}
         </Txt>
-        {l.price ? <Txt variant="heading">{`$${l.price}`}</Txt> : null}
+        {l.price ? <Txt variant="headingSmall">{`$${l.price}`}</Txt> : null}
       </View>
 
       {l.wants ? (
-        <View style={styles.section}>
-          <FieldLabel>{`${seller} would like`}</FieldLabel>
-          <View style={styles.wants}>
+        <Panel tone="outline">
+          <Txt variant="bodyStrong">{`${seller} would like`}</Txt>
+          <View style={styles.wants} accessibilityRole="list">
             {l.wants.map((w) => (
-              <Tag key={w} kind="forSale" label={w} />
+              <View key={w} style={[styles.want, { borderColor: c.border, backgroundColor: c.surface }]}>
+                <Txt variant="caption">{w}</Txt>
+              </View>
             ))}
           </View>
-        </View>
+        </Panel>
       ) : null}
 
       {l.facts ? <Receipt rows={l.facts.map((f) => ({ label: f.label, value: f.value }))} /> : null}
-      {l.about ? <Txt>{l.about}</Txt> : null}
+      {l.about ? <Txt color="inkMuted">{l.about}</Txt> : null}
 
       <Byline person={l.seller} detail={l.sellerDetail ?? people[l.seller].about} onPress={() => router.push({ pathname: '/profile/maker/[id]', params: { id: l.seller } })} />
 
@@ -71,8 +84,10 @@ export default function ListingScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  head: { gap: space[8], alignItems: 'flex-start' },
-  section: { gap: space[8] },
+  photo: { width: '100%', borderRadius: radius.large },
+  head: { gap: space[12], alignItems: 'flex-start' },
   wants: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8], marginTop: space[8] },
+  // The things they'd take, as quiet pills (not buttons).
+  want: { borderRadius: radius.pill, borderWidth: borderWidth.default, paddingHorizontal: space[12], paddingVertical: space[8] },
   row: { flexDirection: 'row', gap: space[12] },
 });

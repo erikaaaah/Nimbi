@@ -1,22 +1,18 @@
 import * as Clipboard from 'expo-clipboard';
-import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Avatar, ChipChoice, ChoiceCard, FieldLabel, TextLink, toggle } from '@/components/app/blocks';
+import { Avatar, ChipChoice, FieldLabel, TextLink, toggle } from '@/components/app/blocks';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { PhotoAdjuster, ProfilePhoto } from '@/components/app/profile-photo';
-import { Sheet } from '@/components/app/sheet';
 import { TagsField } from '@/components/app/tags-field';
 import { Button, Input } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
 import { handleFromText, type MyProfile, SOCIAL_APPS, saveProfile, type Socials, useMyProfile } from '@/lib/my-profile';
-
-/** Resolves once a bottom sheet has finished closing (its slide-out takes about 300 ms). */
-const sheetClosed = () => new Promise<void>((resolve) => setTimeout(resolve, 400));
 
 const SECTIONS = ['Work', 'Projects', 'Collection', 'Shop', 'Tools I use', 'Reviews'];
 
@@ -93,30 +89,15 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
       setLocating(false);
     }
   };
-  const [photoSheet, setPhotoSheet] = useState(false);
-  const [photoProblem, setPhotoProblem] = useState<string | undefined>();
-  const takePhoto = async () => {
-    setPhotoSheet(false);
-    await sheetClosed();
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) return setPhotoProblem('Camera is off for Hallola. You can choose from your photos instead.');
-    setPhotoProblem(undefined);
-    const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7, cameraType: ImagePicker.CameraType.front });
-    if (!r.canceled) {
-      setPhoto(r.assets[0].uri);
+  // "Add a photo" asks where from, like onboarding: the in-app camera or your photo library.
+  const picker = usePhotoPicker({
+    title: 'Profile photo',
+    selfie: true,
+    onPicked: (uris) => {
+      setPhoto(uris[0]);
       setCrop(undefined);
-    }
-  };
-  const choosePhoto = async () => {
-    setPhotoSheet(false);
-    // iPhone can't open the photo library while the sheet is still sliding away: wait for it.
-    await sheetClosed();
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
-    if (!r.canceled) {
-      setPhoto(r.assets[0].uri);
-      setCrop(undefined);
-    }
-  };
+    },
+  });
 
   const save = async () => {
     if (!signedIn) return router.back();
@@ -138,14 +119,10 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
         )}
         <View style={styles.photoLinks}>
           {photo ? <TextLink label="Adjust photo" underline={false} onPress={() => setAdjusting(true)} /> : null}
-          <TextLink label={photo ? 'Change photo' : 'Add a photo'} underline={false} onPress={() => setPhotoSheet(true)} />
+          <TextLink label={photo ? 'Change photo' : 'Add a photo'} underline={false} onPress={picker.open} />
         </View>
       </View>
-      {photoProblem ? (
-        <Txt variant="caption" color="alert">
-          {photoProblem}
-        </Txt>
-      ) : null}
+      {picker.ui}
       <Input label="Display name" value={name} onChangeText={setName} />
       <Input label="Studio name (optional)" value={studio} onChangeText={setStudio} />
       <Input label="Bio" value={bio} onChangeText={setBio} multiline />
@@ -216,11 +193,6 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
           }}
         />
       ) : null}
-      <Sheet visible={photoSheet} onClose={() => setPhotoSheet(false)} title="Profile photo">
-        <ChoiceCard title="Take a photo" body="Uses your camera" onPress={takePhoto} />
-        <ChoiceCard title="Choose from your photos" body="Pick one from your library" onPress={choosePhoto} />
-        <TextLink center label="Cancel" tone="ink" onPress={() => setPhotoSheet(false)} />
-      </Sheet>
     </AppScreen>
   );
 }

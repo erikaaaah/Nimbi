@@ -1,14 +1,14 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { ChipChoice, ChoiceCard, FieldLabel, Panel, SelectField, TextLink, toggle } from '@/components/app/blocks';
+import { ChipChoice, FieldLabel, SelectField, TextLink, toggle } from '@/components/app/blocks';
 import { OnboardingStep } from '@/components/app/onboarding';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
-import { borderWidth, space } from '@/constants/tokens';
+import { borderWidth, radius, space } from '@/constants/tokens';
 import { saveProfile } from '@/lib/my-profile';
 
 const COUNTRIES = [
@@ -32,7 +32,15 @@ const CITIES = [
 
 type Status = 'idle' | 'asking' | 'denied' | 'failed';
 
-/** O6 · Where are you located? (O6b permission, O6c found, O6d country, O6e city, O6f chosen.) */
+const DISTANCES = ['5 mi', '10 mi', '25 mi', '50 mi', '100 mi', 'Anywhere'];
+
+/** Placeholder map from Figma O6c until a map service is wired up. */
+const map = require('../../../assets/onboarding/location-map.jpg');
+
+/**
+ * O6 · Where are you located? O6b is the system permission prompt, O6c the area found,
+ * O6d choosing a country, O6e typing a city, O6f a country chosen.
+ */
 export default function LocationScreen() {
   const { c } = useTheme();
   const [area, setArea] = useState<string | null>(null);
@@ -41,7 +49,9 @@ export default function LocationScreen() {
   const [city, setCity] = useState('');
   const [picking, setPicking] = useState(false);
   const [search, setSearch] = useState('');
-  const [handover, setHandover] = useState<string[]>(['Pickup', 'Ship']);
+  const [distance, setDistance] = useState<string | null>(null);
+  const [handover, setHandover] = useState<string[]>([]);
+  const [missing, setMissing] = useState(false);
 
   const useMine = async () => {
     setStatus('asking');
@@ -60,91 +70,150 @@ export default function LocationScreen() {
     }
   };
 
-  const matches = city.trim().length >= 3 && !CITIES.some((x) => x.name === city) ? CITIES.filter((x) => x.name.toLowerCase().startsWith(city.trim().toLowerCase())) : [];
-  const ready = !!area || (!!country && city.trim().length > 1);
+  const typed = city.trim();
+  const matches =
+    typed.length >= 3 && !CITIES.some((x) => x.name === city)
+      ? CITIES.filter((x) => x.name.toLowerCase().startsWith(typed.toLowerCase()))
+      : [];
+  const entered = !!country && typed.length > 1;
+  const next = () => {
+    if (area || entered) {
+      // Only the area shows on your profile, never an exact address.
+      void saveProfile({ area: area ?? typed });
+      return router.push('/onboarding/profile');
+    }
+    setMissing(true);
+  };
 
   return (
     <OnboardingStep
+      plain
       step="6 of 7"
       title="Where are you located?"
       help="To find materials, tools or makers near you."
-      next={() => {
-        // Only the area shows on your profile, never an exact address.
-        void saveProfile({ area: area ?? city.trim() });
-        router.push('/onboarding/profile');
-      }}
-      canNext={ready}
-      nextLabel={area ? 'Next' : 'Continue'}>
+      next={next}
+      nextLabel={area ? 'Next' : 'Continue'}
+      nextVariant={area ? 'primary' : 'secondary'}>
       {area ? (
         <>
-          <Panel style={styles.found}>
-            <View style={styles.flex}>
-              <Txt variant="caption" color="inkMuted">
-                Your area · from your location
-              </Txt>
-              <Txt variant="bodyStrong">{area}</Txt>
+          <View style={styles.field}>
+            <FieldLabel>Your area · from your location</FieldLabel>
+            <View style={[styles.box, styles.found, { backgroundColor: c.surface, borderColor: c.border }]}>
+              <Txt style={styles.flex}>{area}</Txt>
+              <TextLink label="Change" underline={false} onPress={() => setArea(null)} />
             </View>
-            <TextLink label="Change" underline={false} onPress={() => setArea(null)} />
-          </Panel>
-          <FieldLabel>How you hand things over</FieldLabel>
-          <ChipChoice options={['Pickup', 'Ship']} value={handover} multi onChange={(o) => setHandover(toggle(handover, o))} />
-          <Txt variant="caption" color="inkMuted">
+          </View>
+          <View style={styles.map} accessibilityRole="image" accessibilityLabel={`Map around ${area}`}>
+            <Image source={map} resizeMode="cover" style={styles.mapImage} />
+            <View style={[styles.pin, { backgroundColor: c.accent, borderColor: c.surface }]} />
+          </View>
+          <View style={styles.field}>
+            <Txt variant="label" color="inkMuted">
+              Show listings within
+            </Txt>
+            <ChipChoice options={DISTANCES} value={distance} onChange={setDistance} />
+          </View>
+          <View style={styles.field}>
+            <FieldLabel>How you hand things over</FieldLabel>
+            <ChipChoice options={['Pickup', 'Ship']} value={handover} multi onChange={(o) => setHandover(toggle(handover, o))} />
+          </View>
+          <Txt color="inkMuted">
             Only your neighborhood shows on your profile. If you buy something to be shipped, your address goes only to that
             seller.
           </Txt>
         </>
       ) : (
         <>
-          <Button label={status === 'asking' ? 'Finding your area…' : 'Use my current location'} variant="secondary" block disabled={status === 'asking'} onPress={useMine} />
-          <Txt variant="caption" color={status === 'denied' || status === 'failed' ? 'alert' : 'inkMuted'}>
-            {status === 'denied'
-              ? "Location is off for Hallola. That's fine: enter it yourself below."
-              : status === 'failed'
-                ? "We couldn't work out your area here. Enter it yourself below."
-                : 'We only use your approximate area, never your exact address.'}
-          </Txt>
-          <Txt color="inkMuted" style={styles.center}>
-            or enter it yourself
-          </Txt>
-          <FieldLabel>Country</FieldLabel>
-          <SelectField value={country ?? undefined} placeholder="Choose a country" onPress={() => setPicking(true)} />
-          <Input label="City or ZIP code" placeholder="Enter a city or ZIP code" value={city} onChangeText={setCity} inputProps={{ autoComplete: 'postal-code' }} />
-          {matches.length ? (
-            <View>
-              {matches.map((m) => (
-                <Pressable
-                  key={m.name}
-                  accessibilityRole="button"
-                  onPress={() => {
-                    setCity(m.name);
-                    if (!country) setCountry(m.name.endsWith(', CA') || m.name.endsWith(', FL') ? 'United States' : country);
-                  }}
-                  style={[styles.suggestion, { borderBottomColor: c.border }]}>
-                  <Txt variant="bodyStrong">{m.name}</Txt>
-                  <Txt variant="caption" color="inkMuted">
-                    {m.detail}
-                  </Txt>
-                </Pressable>
-              ))}
-            </View>
+          <View style={styles.field}>
+            <Button
+              label={status === 'asking' ? 'Finding your area…' : 'Use my current location'}
+              block
+              disabled={status === 'asking'}
+              onPress={useMine}
+            />
+            <Txt color={status === 'denied' || status === 'failed' ? 'alert' : 'inkMuted'}>
+              {status === 'denied'
+                ? "Location is off for Hallola. That's fine: enter it yourself below."
+                : status === 'failed'
+                  ? "We couldn't work out your area here. Enter it yourself below."
+                  : 'We only use your approximate area, never your exact address.'}
+            </Txt>
+          </View>
+
+          <View style={styles.divider}>
+            <View style={[styles.rule, { backgroundColor: c.border }]} />
+            <Txt variant="caption" color="inkMuted">
+              or enter it yourself
+            </Txt>
+            <View style={[styles.rule, { backgroundColor: c.border }]} />
+          </View>
+
+          <View style={styles.field}>
+            <FieldLabel>Country</FieldLabel>
+            <SelectField value={country ?? undefined} placeholder="Choose a country" onPress={() => setPicking(true)} />
+          </View>
+          <View style={styles.field}>
+            <Input
+              label="City or ZIP code"
+              placeholder="Enter a city or ZIP code"
+              value={city}
+              onChangeText={(v) => {
+                setCity(v);
+                setMissing(false);
+              }}
+              inputProps={{ autoComplete: 'postal-code' }}
+            />
+            {matches.length ? (
+              <View style={[styles.box, styles.list, { backgroundColor: c.surface, borderColor: c.border }]}>
+                {matches.map((m, i) => (
+                  <Pressable
+                    key={m.name}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${m.name}, ${m.detail}`}
+                    onPress={() => {
+                      setCity(m.name);
+                      if (!country) setCountry('United States');
+                    }}
+                    style={[styles.suggestion, i > 0 && { borderTopColor: c.border, borderTopWidth: borderWidth.default }]}>
+                    <Txt>{m.name}</Txt>
+                    <Txt variant="caption" color="inkMuted">
+                      {m.detail}
+                    </Txt>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+          </View>
+          {missing ? (
+            <Txt variant="caption" color="alert">
+              Choose a country and enter a city or ZIP code, or use your current location.
+            </Txt>
           ) : null}
         </>
       )}
 
       <Sheet visible={picking} onClose={() => setPicking(false)} title="Country">
-        <Input label="Search countries" value={search} onChangeText={setSearch} />
-        {COUNTRIES.filter((x) => x.toLowerCase().includes(search.trim().toLowerCase())).map((x) => (
-          <ChoiceCard
-            key={x}
-            title={x}
-            trailing={country === x ? <Txt color="accentPressed">✓</Txt> : <View />}
-            onPress={() => {
-              setCountry(x);
-              setPicking(false);
-              setSearch('');
-            }}
-          />
-        ))}
+        <Input label="Search countries" hideLabel placeholder="Search countries" value={search} onChangeText={setSearch} />
+        <View>
+          {COUNTRIES.filter((x) => x.toLowerCase().includes(search.trim().toLowerCase())).map((x) => (
+            <Pressable
+              key={x}
+              accessibilityRole="button"
+              aria-selected={country === x}
+              onPress={() => {
+                setCountry(x);
+                setMissing(false);
+                setPicking(false);
+                setSearch('');
+              }}
+              style={[styles.country, { borderBottomColor: c.border }]}>
+              <Txt style={styles.flex} color={country === x ? 'accentPressed' : 'ink'}>
+                {x}
+              </Txt>
+              {country === x ? <Txt color="accentPressed">✓</Txt> : null}
+            </Pressable>
+          ))}
+        </View>
       </Sheet>
     </OnboardingStep>
   );
@@ -152,7 +221,15 @@ export default function LocationScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
-  found: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
-  suggestion: { paddingVertical: space[12], borderBottomWidth: borderWidth.default, gap: 2 },
+  field: { gap: space[8] },
+  box: { borderWidth: borderWidth.default, borderRadius: radius.medium },
+  found: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingHorizontal: space[16], minHeight: 52 },
+  map: { height: 180, borderRadius: radius.medium, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  mapImage: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  pin: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  rule: { flex: 1, height: borderWidth.default },
+  list: { overflow: 'hidden' },
+  suggestion: { paddingVertical: space[12], paddingHorizontal: space[16], gap: 2 },
+  country: { flexDirection: 'row', alignItems: 'center', paddingVertical: space[12], borderBottomWidth: borderWidth.default },
 });

@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { ChipChoice, FieldLabel, toggle } from '@/components/app/blocks';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Button, Input } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
-import { radius } from '@/constants/tokens';
+import { radius, space } from '@/constants/tokens';
 
 const FEE = 0.08;
 
@@ -14,7 +15,8 @@ const FEE = 0.08;
 export default function ListItemScreen() {
   const { c } = useTheme();
   const [how, setHow] = useState('Sell');
-  const [photos, setPhotos] = useState(0);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const picker = usePhotoPicker({ title: 'Add photos', multiple: true, onPicked: (more) => setPhotos((p) => [...p, ...more]) });
   const [title, setTitle] = useState('Worbla, 2 sheets, 50×37 cm');
   const [category, setCategory] = useState('Materials');
   const [condition, setCondition] = useState('Like new');
@@ -30,13 +32,29 @@ export default function ListItemScreen() {
     <AppScreen title="List an item">
       <FieldLabel>How</FieldLabel>
       <ChipChoice options={['Sell', 'Swap', 'Sell or swap']} value={how} onChange={setHow} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={photos ? `${photos} photos added. Add another` : 'Add photos'}
-        onPress={() => setPhotos(photos + 1)}
-        style={[styles.photos, { backgroundColor: c.subtle }]}>
-        <Txt color="inkMuted">{photos ? `${photos} photo${photos > 1 ? 's' : ''} · + Add another` : '+ Add photos'}</Txt>
-      </Pressable>
+      {photos.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+          {photos.map((uri, i) => (
+            <Image key={uri} source={{ uri }} style={styles.thumb} accessibilityLabel={`Photo ${i + 1}`} />
+          ))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add another photo"
+            onPress={picker.open}
+            style={[styles.thumb, styles.center, { backgroundColor: c.subtle }]}>
+            <Txt color="inkMuted">+ Add</Txt>
+          </Pressable>
+        </ScrollView>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add photos"
+          onPress={picker.open}
+          style={[styles.photos, styles.center, { backgroundColor: c.subtle }]}>
+          <Txt color="inkMuted">+ Add photos</Txt>
+        </Pressable>
+      )}
+      {picker.ui}
       <Input label="Title" value={title} onChangeText={setTitle} />
       <FieldLabel>Category</FieldLabel>
       <ChipChoice options={['Materials', 'Finished costume', 'Props', 'Wigs', 'Patterns']} value={category} onChange={setCategory} />
@@ -68,5 +86,8 @@ export default function ListItemScreen() {
 }
 
 const styles = StyleSheet.create({
-  photos: { height: 160, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
+  photos: { height: 160, borderRadius: radius.medium },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  strip: { gap: space[8] },
+  thumb: { width: 120, height: 160, borderRadius: radius.medium },
 });
