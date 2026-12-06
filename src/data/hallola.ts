@@ -454,25 +454,11 @@ export const money = (n: number) => `$${n.toFixed(2)}`;
 export const SHOP_CATEGORIES: { name: string; types: string[] }[] = [
   {
     name: 'Materials & supplies',
-    types: [
-      'Fabric',
-      'EVA and craft foam',
-      'Worbla and thermoplastics',
-      'Paint and primer',
-      'Glue and adhesives',
-      'Clay and resin',
-      'Trims and lace',
-      'Feathers and fur',
-      'Sequins, gems and beads',
-      'Zippers, buttons and elastic',
-      'Wire and armature',
-      'LEDs and electronics',
-      'Offcuts and scraps',
-    ],
+    types: ['Fabric', 'Foam and thermoplastics', 'Paint and glue', 'Clay and resin', 'Trims and embellishments', 'Sewing notions', 'LEDs and electronics', 'Offcuts and scraps'],
   },
   {
     name: 'Tools & equipment',
-    types: ['Sewing machines and sergers', 'Heat guns', 'Cutting tools', 'Rotary tools', 'Airbrushes', 'Molds and casting', 'Dress forms', '3D printers', 'Hand tools'],
+    types: ['Sewing machines', 'Heat guns', 'Cutting tools', 'Rotary tools', 'Dress forms', '3D printers'],
   },
   {
     name: 'Costume pieces',
@@ -489,4 +475,4 @@ export const SHOP_CATEGORIES: { name: string; types: string[] }[] = [
 ];
 
 /** How used an item is, for Buy or swap. */
-export const CONDITIONS = ['New', 'Like new', 'Used', 'Offcuts'];
+export const CONDITIONS = ['New', 'Used', 'Offcuts'];

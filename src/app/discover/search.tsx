@@ -15,8 +15,13 @@ const RECENT = ['foam', 'heat gun', 'wig cap', 'velvet'];
 const WHO = ['Open for commissions', 'Takes big projects'];
 const WHERE = ['Near me', 'Ships', 'Swap', 'Free'];
 
-type Picker = 'Theme' | 'Craft' | 'Skill level' | 'Needed by' | 'Item type';
-const PICKERS: Record<Exclude<Picker, 'Needed by' | 'Item type'>, string[]> = { Theme: THEMES, Craft: CRAFTS, 'Skill level': LEVELS };
+type Picker = 'Theme' | 'Craft' | 'Skill level' | 'Needed by' | 'Category' | 'Item type';
+const PICKERS: Record<Exclude<Picker, 'Needed by' | 'Item type'>, string[]> = {
+  Theme: THEMES,
+  Craft: CRAFTS,
+  'Skill level': LEVELS,
+  Category: SHOP_CATEGORIES.map((k) => k.name),
+};
 
 /** Suggestions while typing (D3t). */
 function suggest(q: string) {
@@ -38,15 +43,15 @@ export default function SearchScreen() {
   const [who, setWho] = useState<string[]>([]);
   const [where, setWhere] = useState<string[]>([]);
   const [price, setPrice] = useState<string | null>(null);
-  const [picked, setPicked] = useState<Record<Picker, string[]>>({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], 'Item type': [] });
+  const [picked, setPicked] = useState<Record<Picker, string[]>>({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], Category: [], 'Item type': [] });
   const [open, setOpen] = useState<Picker | null>(null);
   // Buy or swap: what kind of thing, and how used.
-  const [cats, setCats] = useState<string[]>([]);
   const [cond, setCond] = useState<string[]>([]);
   const shopping = scope.includes('Buy or swap');
   const shopOnly = shopping && scope.length === 1;
   // Item types follow the chosen categories; with none chosen, every category is listed.
-  const typeGroups = SHOP_CATEGORIES.filter((k) => !cats.length || cats.includes(k.name));
+  const cats = picked.Category;
+  const typeGroups = SHOP_CATEGORIES.filter((k) => cats.includes(k.name));
   const [draft, setDraft] = useState<string[]>([]);
 
   const go = (term = q) => router.push({ pathname: '/discover/results', params: { q: term.trim() || 'foam' } });
@@ -55,9 +60,8 @@ export default function SearchScreen() {
     setWho([]);
     setWhere([]);
     setPrice(null);
-    setCats([]);
     setCond([]);
-    setPicked({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], 'Item type': [] });
+    setPicked({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], Category: [], 'Item type': [] });
   };
   const openPicker = (p: Picker) => {
     setDraft(picked[p]);
@@ -112,29 +116,12 @@ export default function SearchScreen() {
           {shopping ? (
             <>
               <FieldLabel>Shop for</FieldLabel>
-              <Group title="Category">
-                {SHOP_CATEGORIES.map((k) => (
-                  <Chip
-                    key={k.name}
-                    label={k.name}
-                    selected={cats.includes(k.name)}
-                    onPress={() => {
-                      const next = toggle(cats, k.name);
-                      setCats(next);
-                      // Drop item types that no longer belong to a chosen category.
-                      const allowed = SHOP_CATEGORIES.filter((g) => !next.length || next.includes(g.name)).flatMap((g) => g.types);
-                      setPicked((p) => ({ ...p, 'Item type': p['Item type'].filter((t) => allowed.includes(t)) }));
-                    }}
-                  />
-                ))}
-              </Group>
-              <Group title="Item type">
-                <FilterChip
-                  label="Item type"
-                  count={picked['Item type'].length}
-                  onPress={() => openPicker('Item type')}
-                />
-              </Group>
+              <View style={styles.wrap}>
+                <FilterChip label="Category" count={cats.length} onPress={() => openPicker('Category')} />
+                {cats.length ? (
+                  <FilterChip label="Item type" count={picked['Item type'].length} onPress={() => openPicker('Item type')} />
+                ) : null}
+              </View>
               <Group title="Condition">
                 {CONDITIONS.map((k) => (
                   <Chip key={k} label={k} selected={cond.includes(k)} onPress={() => setCond(toggle(cond, k))} />
@@ -188,7 +175,11 @@ export default function SearchScreen() {
             <Button
               label="Done"
               onPress={() => {
-                if (open) setPicked({ ...picked, [open]: draft });
+                if (open === 'Category') {
+                  // Keep only item types that still belong to a chosen category.
+                  const allowed = SHOP_CATEGORIES.filter((g) => draft.includes(g.name)).flatMap((g) => g.types);
+                  setPicked({ ...picked, Category: draft, 'Item type': picked['Item type'].filter((t) => allowed.includes(t)) });
+                } else if (open) setPicked({ ...picked, [open]: draft });
                 setOpen(null);
               }}
             />
