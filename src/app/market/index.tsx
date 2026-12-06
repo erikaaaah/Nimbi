@@ -2,8 +2,8 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
-import { ChipChoice, ListingRow, SectionHead } from '@/components/app/blocks';
-import { ListingItem, MakerCard } from '@/components/app/market';
+import { ChipChoice, SectionHead } from '@/components/app/blocks';
+import { FeatureCard, ListingItem, MakerCard } from '@/components/app/market';
 import { listings, makers, photos } from '@/data/hallola';
 
 const SHOW = ['All', 'For sale', 'Commission', 'Swap', 'Free'] as const;
@@ -30,11 +30,13 @@ export default function MarketScreen() {
         <>
           <SectionHead title="All listings" action="Filter" onAction={() => setShow('For sale')} />
           <SectionHead title="Commissions open" />
-          <ListingRow
+          <FeatureCard
             image={photos.fairyWings}
+            imageLabel="Rosa's painted fairy wings"
+            tag="Commission"
+            tagKind="commission"
             title="Rosa Diaz"
-            meta="Costumes, creatures and anything that glows · Berkeley · 3 slots in Nov"
-            fact="Made in 2–3 weeks · ready by Oct 28 if you order today"
+            lines={['Costumes, creatures and anything that glows', 'Berkeley', '3 slots in Nov', 'Made in 2–3 weeks', 'ready by Oct 28 if you order today']}
             price="$150–$400"
             href={{ pathname: '/market/maker/[id]', params: { id: 'rosa' } }}
           />

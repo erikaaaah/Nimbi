@@ -1,25 +1,95 @@
-import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
 
-import { Tag } from '@/components/ds/controls';
+import { Tag, type TagKind } from '@/components/ds/controls';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { people, photos, type Listing, type Maker } from '@/data/hallola';
 
 import { ListingRow, Thumb } from './blocks';
 
-/** A listing as a row: For sale, Swap or Free. Opens the listing page. */
+/**
+ * A listing in the Market list: For sale, Swap or Free. Opens the listing page. Most are a
+ * row with a small photo; a `feature` listing is a big photo card (Figma M1).
+ */
 export function ListingItem({ listing }: { listing: Listing }) {
+  const href: Href = { pathname: '/market/listing/[id]', params: { id: listing.id } };
+  const price = listing.price ? `$${listing.price}` : undefined;
+  if (listing.feature && listing.image) {
+    return (
+      <FeatureCard
+        image={listing.image}
+        imageLabel={listing.title}
+        tag={listing.kind}
+        title={listing.title}
+        lines={[listing.meta, listing.fact].filter((l): l is string => !!l)}
+        price={price}
+        href={href}
+        photoHeight={420}
+      />
+    );
+  }
   return (
     <ListingRow
+      image={listing.image}
       imageLabel={listing.label}
       tag={listing.kind}
       title={listing.title}
       meta={listing.meta}
       fact={listing.fact}
-      price={listing.price ? `$${listing.price}` : undefined}
-      href={{ pathname: '/market/listing/[id]', params: { id: listing.id } }}
+      price={price}
+      href={href}
     />
+  );
+}
+
+/**
+ * A big card in the Market list (Figma M1 "listing · Rosa Diaz · commissions"): the photo
+ * across the top, a tag, the name, a line about it, and the price.
+ */
+export function FeatureCard({
+  image,
+  imageLabel,
+  tag,
+  tagKind = 'forSale',
+  title,
+  lines,
+  price,
+  href,
+  photoHeight = 208,
+}: {
+  image: ImageSourcePropType;
+  imageLabel: string;
+  tag: string;
+  tagKind?: TagKind;
+  title: string;
+  lines: string[];
+  price?: string;
+  href: Href;
+  photoHeight?: number;
+}) {
+  const { c } = useTheme();
+  const { state, handlers } = useInteraction();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[tag, title, ...lines, price].filter(Boolean).join('. ')}
+      onPress={() => router.push(href)}
+      {...handlers}
+      style={[
+        styles.feature,
+        { backgroundColor: state === 'pressed' ? c.subtle : c.surface, borderColor: state === 'hover' ? c.inkMuted : c.border },
+      ]}>
+      <Image source={image} resizeMode="cover" style={[styles.featurePhoto, { height: photoHeight }]} accessibilityLabel={imageLabel} />
+      <View style={styles.featureText}>
+        <Tag kind={tagKind} label={tag} />
+        <Txt variant="headingSmall">{title}</Txt>
+        <Txt variant="caption" color="inkMuted">
+          {lines.join(' · ')}
+        </Txt>
+        {price ? <Txt variant="headingSmall">{price}</Txt> : null}
+      </View>
+    </Pressable>
   );
 }
 
@@ -61,6 +131,9 @@ export function MakerCard({ maker }: { maker: Maker }) {
 }
 
 const styles = StyleSheet.create({
+  feature: { padding: space[16], borderRadius: radius.large, borderWidth: borderWidth.default, gap: space[12] },
+  featurePhoto: { width: '100%', borderRadius: radius.medium },
+  featureText: { gap: space[8], alignItems: 'flex-start' },
   card: { padding: space[12], borderRadius: radius.large, borderWidth: borderWidth.default, gap: space[8] },
   row: { flexDirection: 'row', gap: space[12] },
   text: { flex: 1, gap: 2 },
