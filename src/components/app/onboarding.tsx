@@ -28,12 +28,14 @@ export function OnboardingStep({
   nextVariant = 'primary',
   plain,
   skipLabel = 'Skip',
+  display,
 }: {
   step?: string;
   title: string;
   help?: string;
   children?: ReactNode;
-  next: () => void;
+  /** Leave out when the answers are the way on (O7 · Let's get started). */
+  next?: () => void;
   canNext?: boolean;
   skip?: () => void;
   nextLabel?: string;
@@ -43,6 +45,8 @@ export function OnboardingStep({
   plain?: boolean;
   /** O8 says "Skip for now". */
   skipLabel?: string;
+  /** The big display title (O7). */
+  display?: boolean;
 }) {
   const { c } = useTheme();
   const tone = plain ? 'background' : 'subtle';
@@ -52,13 +56,13 @@ export function OnboardingStep({
       barTone={tone}
       topBar={<TopBar title={step ?? ''} tone={tone} onBack={() => router.back()} />}>
       <View style={[styles.band, { backgroundColor: c[tone] }]}>
-        <Txt variant="heading" accessibilityRole="header">
+        <Txt variant={display ? 'display' : 'heading'} accessibilityRole="header">
           {title}
         </Txt>
         {help ? <Txt color="inkMuted">{help}</Txt> : null}
       </View>
       {children}
-      <Button label={nextLabel} variant={nextVariant} block disabled={!canNext} onPress={next} />
+      {next ? <Button label={nextLabel} variant={nextVariant} block disabled={!canNext} onPress={next} /> : null}
       {skip ? <TextLink center label={skipLabel} onPress={skip} /> : null}
     </DsScreen>
   );

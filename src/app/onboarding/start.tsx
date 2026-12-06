@@ -1,9 +1,9 @@
 import { router, type Href } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { ChoiceCard } from '@/components/app/blocks';
-import { Wordmark } from '@/components/ds/brand';
-import { DsScreen } from '@/components/ds/screen';
-import { Txt } from '@/components/ds/theme';
+import { OnboardingStep } from '@/components/app/onboarding';
+import { space } from '@/constants/tokens';
 
 const FIRST: { title: string; body: string; href: Href }[] = [
   { title: 'Explore costumes and makers', body: 'See what people are making, and who makes it.', href: '/discover' },
@@ -14,27 +14,31 @@ const FIRST: { title: string; body: string; href: Href }[] = [
   { title: 'Add to your collection', body: "Post something you've made.", href: '/create/share-work' },
 ];
 
-/** O7 · Let's get started: the end of onboarding, and a first thing to do. */
+/**
+ * O7 · Let's get started: the end of onboarding, and a first thing to do. A Linen band with
+ * the big title, then the choices on graph paper. Each choice is the way on.
+ */
 export default function StartScreen() {
   return (
-    <DsScreen>
-      <Wordmark />
-      <Txt variant="display" accessibilityRole="header">
-        {"Let's get started."}
-      </Txt>
-      <Txt color="inkMuted">What do you want to do first?</Txt>
-      {FIRST.map((f) => (
-        <ChoiceCard
-          key={f.title}
-          title={f.title}
-          body={f.body}
-          onPress={() => {
-            // Onboarding is done: Discover becomes home, and the chosen screen opens on top.
-            router.replace('/discover');
-            if (f.href !== '/discover') router.push(f.href);
-          }}
-        />
-      ))}
-    </DsScreen>
+    <OnboardingStep display title="Let's get started." help="What do you want to do first?">
+      <View style={styles.list}>
+        {FIRST.map((f) => (
+          <ChoiceCard
+            key={f.title}
+            title={f.title}
+            body={f.body}
+            onPress={() => {
+              // Onboarding is done: Discover becomes home, and the chosen screen opens on top.
+              router.replace('/discover');
+              if (f.href !== '/discover') router.push(f.href);
+            }}
+          />
+        ))}
+      </View>
+    </OnboardingStep>
   );
 }
+
+const styles = StyleSheet.create({
+  list: { gap: space[16] },
+});
