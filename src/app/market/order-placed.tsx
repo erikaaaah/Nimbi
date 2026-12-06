@@ -1,12 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Receipt } from '@/components/app/blocks';
+import { Receipt, StitchedCard } from '@/components/app/blocks';
 import { Texture } from '@/components/ds/art';
 import { Button } from '@/components/ds/controls';
-import { Txt, useTheme } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
+import { Txt } from '@/components/ds/theme';
 import { listingById, people } from '@/data/hallola';
 
 /**
@@ -14,17 +13,12 @@ import { listingById, people } from '@/data/hallola';
  * arrives, and when the seller gets paid. Then Message and Back to the Market.
  */
 export default function OrderPlacedScreen() {
-  const { c } = useTheme();
   const { id = 'velvet' } = useLocalSearchParams<{ id?: string }>();
   const l = listingById(id);
   const first = people[l.seller].name.split(' ')[0];
   return (
-    <AppScreen
-      title="Order"
-      tab="discover"
-      background={<Texture name="satin" flat style={StyleSheet.absoluteFill} />}>
-      <View style={[styles.card, { backgroundColor: c.surface }]}>
-        <View pointerEvents="none" style={[styles.stitch, { borderColor: c.selected }]} />
+    <AppScreen title="Order" tab="discover" background={<Texture name="satin" flat style={StyleSheet.absoluteFill} />}>
+      <StitchedCard>
         <Txt variant="heading" accessibilityRole="header">
           Order placed
         </Txt>
@@ -38,7 +32,7 @@ export default function OrderPlacedScreen() {
             { label: `Confirm it arrived, ${first} gets paid`, value: 'Then' },
           ]}
         />
-      </View>
+      </StitchedCard>
       <Button label={`Message ${first}`} variant="secondary" block onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${l.seller}` } })} />
       <Button label="Back to the Market" variant="link" onPress={() => router.navigate('/market')} style={styles.center} />
     </AppScreen>
@@ -46,7 +40,5 @@ export default function OrderPlacedScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginTop: space[8], borderRadius: 16, padding: space[24], gap: space[16], overflow: 'hidden' },
-  stitch: { position: 'absolute', top: 6, left: 6, right: 6, bottom: 6, borderWidth: 1.2, borderStyle: 'dashed', borderRadius: 8 },
   center: { alignSelf: 'center' },
 });

@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Byline, Quote, Receipt, TextLink, Thumb } from '@/components/app/blocks';
+import { Byline, Quote, Receipt, Thumb } from '@/components/app/blocks';
 import { Button } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
+import { space } from '@/constants/tokens';
 import { photos } from '@/data/hallola';
 
 /** C4 · Quote received: Rosa's plan in her words, her sketch, the price line by line, and the deposit. */
@@ -27,8 +29,15 @@ export default function QuoteScreen() {
         {"Fit: the wings sit on elastic straps sized to Mia's shoulders, and the tip sheet sizes the skirt to her height."}
       </Txt>
       <Button label="Accept and pay $20 deposit" block onPress={() => router.replace('/projects/commission')} />
-      <Button label="Ask a question" variant="secondary" block onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: 'rosa' } })} />
-      <TextLink center label="Not now" tone="ink" onPress={() => router.back()} />
+      <View style={styles.row}>
+        <Button label="Ask a question" variant="secondary" block small style={styles.flex} onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: 'rosa' } })} />
+        <Button label="Not now" variant="secondary" block small style={styles.flex} onPress={() => (router.canGoBack() ? router.back() : router.navigate('/projects'))} />
+      </View>
     </AppScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  row: { flexDirection: 'row', gap: space[12] },
+});
