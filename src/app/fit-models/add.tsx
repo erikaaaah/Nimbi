@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, ChipChoice, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
 import { FitModel } from '@/components/ds/art';
-import { type FigureName } from '@/components/ds/artwork';
+import { figureArt, type FigureName } from '@/components/ds/artwork';
 import { Button, Input } from '@/components/ds/controls';
 import { FocusRing, Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
@@ -140,11 +140,18 @@ export default function AddFitModelScreen() {
   );
 }
 
+/**
+ * One figure choice. Every tile is the same size (three to a row), and the drawing is
+ * scaled to fit inside it by height or width, so wide animals like the dog stay inside.
+ */
 function FigureTile({ figure, selected, onPress }: { figure: FigureName; selected: boolean; onPress: () => void }) {
   const { c } = useTheme();
   const { handlers, focused } = useInteraction();
+  const [box, setBox] = useState(0);
+  const art = figureArt[figure];
+  const artHeight = box ? Math.min(ART_HEIGHT, (box * art.height) / art.width) : ART_HEIGHT;
   return (
-    <FocusRing on={focused} radius={radius.medium}>
+    <FocusRing on={focused} radius={radius.medium} style={styles.tileSlot}>
       <Pressable
         accessibilityRole="radio"
         accessibilityLabel={label(figure)}
@@ -155,8 +162,8 @@ function FigureTile({ figure, selected, onPress }: { figure: FigureName; selecte
           styles.tile,
           { backgroundColor: c.surface, borderColor: selected ? c.selected : c.border, borderWidth: selected ? borderWidth.strong : borderWidth.default },
         ]}>
-        <View style={styles.tileArt}>
-          <FitModel figure={figure} height={90} label={label(figure)} />
+        <View style={styles.tileArt} onLayout={(e) => setBox(e.nativeEvent.layout.width)}>
+          {box ? <FitModel figure={figure} height={artHeight} label={label(figure)} /> : null}
         </View>
         <Txt variant="caption" color={selected ? 'accentPressed' : 'ink'}>
           {label(figure)}
@@ -166,11 +173,15 @@ function FigureTile({ figure, selected, onPress }: { figure: FigureName; selecte
   );
 }
 
+const ART_HEIGHT = 90;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   figures: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
-  tile: { width: 96, alignItems: 'center', gap: space[4], padding: space[8], borderRadius: radius.medium },
-  tileArt: { height: 96, justifyContent: 'flex-end' },
+  // Three equal tiles to a row (the row's 8 px gaps take the rest).
+  tileSlot: { width: '31.5%' },
+  tile: { alignItems: 'center', gap: space[4], padding: space[8], borderRadius: radius.medium },
+  tileArt: { alignSelf: 'stretch', height: 96, alignItems: 'center', justifyContent: 'flex-end' },
   measureHead: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12] },
   cell: { width: '47%', flexGrow: 1 },
