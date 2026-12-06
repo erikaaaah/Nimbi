@@ -57,7 +57,7 @@ export default function ListItemScreen() {
       {picker.ui}
       <Input label="Title" placeholder="e.g. Worbla, 2 sheets, 50×37 cm" value={title} onChangeText={setTitle} />
       <FieldLabel>Category</FieldLabel>
-      <ChipChoice options={['Materials', 'Finished costume', 'Props', 'Wigs', 'Patterns']} value={category} onChange={setCategory} />
+      <ChipChoice options={['Materials', 'Costume pieces', 'Apparel & accessories', 'Finished costume', 'Props', 'Wigs', 'Patterns']} value={category} onChange={setCategory} />
       <FieldLabel>Condition</FieldLabel>
       <ChipChoice options={['New', 'Like new', 'Used']} value={condition} onChange={setCondition} />
       {selling ? (
