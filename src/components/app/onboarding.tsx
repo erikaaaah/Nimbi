@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { GraphPaper } from '@/components/ds/brand';
+import { GraphPaper, SolidBlock } from '@/components/ds/brand';
 import { Button, Input, OptionCard } from '@/components/ds/controls';
 import { TopBar } from '@/components/ds/navigation';
 import { DsScreen } from '@/components/ds/screen';
@@ -63,7 +63,15 @@ export function OnboardingStep({
       </View>
       {children}
       {next ? <Button label={nextLabel} variant={nextVariant} block disabled={!canNext} onPress={next} /> : null}
-      {skip ? <TextLink center label={skipLabel} onPress={skip} /> : null}
+      {skip ? (
+        plain ? (
+          <TextLink center label={skipLabel} onPress={skip} />
+        ) : (
+          <SolidBlock center>
+            <TextLink center label={skipLabel} onPress={skip} />
+          </SolidBlock>
+        )
+      ) : null}
     </DsScreen>
   );
 }
