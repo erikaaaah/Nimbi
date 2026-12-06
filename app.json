@@ -45,7 +45,10 @@
           "photosPermission": "Hallola only receives the photos you add: your profile photo and pictures of your work.",
           "cameraPermission": "Take a profile photo or a picture of something you've made."
         }
-      ]
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
