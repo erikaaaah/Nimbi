@@ -11,6 +11,7 @@ import { Sheet } from '@/components/app/sheet';
 import { Texture } from '@/components/ds/art';
 import { Button } from '@/components/ds/controls';
 import { SewnButton } from '@/components/ds/icons';
+import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { getLastPost } from '@/lib/last-post';
@@ -35,7 +36,7 @@ const SAM: MyProfile = {
  * PR1 · Your profile (Figma v4 EH): three zones with room between them.
  *  1. Who you are, on a linen swatch: a stitched avatar patch, name, bio, links, skills, commissions.
  *  2. What you can do: Edit profile, Share something, and More (Your shop, Fit models).
- *  3. Your work: one scrolling row of tabs with a hand-drawn underline, and pinned photo swatches.
+ *  3. Your work: one scrolling row of tabs with a hand-drawn underline, and photo swatches held by a sewing pin.
  * Logged in, it shows what you entered in onboarding and Edit profile; logged out, Sam's demo.
  */
 const NUDGE_KEY = 'profile.toolsNudgeDismissed';
@@ -173,7 +174,8 @@ export default function ProfileScreen() {
                 {work.map((w, i) => (
                   <View key={i} style={[styles.cell, { transform: [{ rotate: TILT[i % TILT.length] }] }]}>
                     <Thumb label={w.label} image={w.image} height={120} />
-                    <View style={[styles.tape, { backgroundColor: c.note, borderColor: c.border }]} />
+                    {/* Used sparingly: only the first swatch is pinned. */}
+                    {i === 0 ? <SewingPin size={54} style={styles.pin} /> : null}
                   </View>
                 ))}
               </View>
@@ -242,6 +244,7 @@ const styles = StyleSheet.create({
   tab: { alignItems: 'stretch', paddingTop: space[4] },
   underline: { height: 8, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12], paddingTop: space[8] },
-  cell: { width: '31%', borderRadius: radius.medium },
-  tape: { position: 'absolute', top: -7, alignSelf: 'center', width: 34, height: 14, borderWidth: 1, opacity: 0.9, transform: [{ rotate: '-4deg' }] },
+  cell: { width: '30%', borderRadius: radius.medium },
+  // A sewing pin across the top right corner, holding the photo to the board.
+  pin: { position: 'absolute', top: -20, right: -16 },
 });
