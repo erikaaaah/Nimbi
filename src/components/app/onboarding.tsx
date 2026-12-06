@@ -27,6 +27,7 @@ export function OnboardingStep({
   nextLabel = 'Next',
   nextVariant = 'primary',
   plain,
+  skipLabel = 'Skip',
 }: {
   step?: string;
   title: string;
@@ -40,6 +41,8 @@ export function OnboardingStep({
   nextVariant?: 'primary' | 'secondary';
   /** Plain paper, no band or graph paper (Figma O6 · Where you are). */
   plain?: boolean;
+  /** O8 says "Skip for now". */
+  skipLabel?: string;
 }) {
   const { c } = useTheme();
   const tone = plain ? 'background' : 'subtle';
@@ -56,7 +59,7 @@ export function OnboardingStep({
       </View>
       {children}
       <Button label={nextLabel} variant={nextVariant} block disabled={!canNext} onPress={next} />
-      {skip ? <TextLink center label="Skip" onPress={skip} /> : null}
+      {skip ? <TextLink center label={skipLabel} onPress={skip} /> : null}
     </DsScreen>
   );
 }
