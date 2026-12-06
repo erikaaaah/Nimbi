@@ -25,9 +25,9 @@ export default function InterestsScreen() {
     <OnboardingStep
       step="1 of 7"
       title="What are you into?"
-      help="Pick as many styles as you love, or add your own. This shapes what you see first."
+      help="Pick as many as you like. You can change these anytime in Edit profile."
       next={() => router.push('/onboarding/goals')}>
-      <TileGrid tiles={STYLES} isSelected={(t) => picked.includes(t)} onPress={(t) => setPicked(toggle(picked, t))} />
+      <TileGrid tilted tiles={STYLES} isSelected={(t) => picked.includes(t)} onPress={(t) => setPicked(toggle(picked, t))} />
       <Input
         label="Something else?"
         placeholder="Type your own, like cottagecore"
