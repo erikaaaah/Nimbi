@@ -62,7 +62,7 @@ const TEXTURES = {
   /** Maker moments: maker profile and studio headers, the commission invitation. */
   twill: { light: tex(require('../../../assets/textures/twill.jpg'), 0.55), dark: tex(require('../../../assets/textures/twill.jpg'), 0.75) },
   /** Celebrations (posted, listed, order placed, request sent), always under a stitched Paper card. */
-  satin: { light: tex(require('../../../assets/textures/satin.jpg'), 0.3), dark: tex(require('../../../assets/textures/satin.jpg'), 0.6) },
+  satin: { light: tex(require('../../../assets/textures/satin.jpg'), 0.55), dark: tex(require('../../../assets/textures/satin.jpg'), 0.72) },
   /** Black woven nylon: Dark's stand-in for linen. Use `linen` and it switches on its own. */
   nightWeave: { light: tex(require('../../../assets/textures/night-weave.jpg'), 0.35), dark: tex(require('../../../assets/textures/night-weave.jpg'), 0.35) },
   /** Print, packaging and ads. Too busy behind text: content goes on a stitched Paper card. */

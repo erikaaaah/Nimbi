@@ -49,7 +49,7 @@ const KINDS: Record<'work' | 'listing' | 'tutorial', Kind> = {
 };
 
 /**
- * PC1 · Posted (and PC2 · Listed, PC3 · Tutorial published): a stitched card on burlap with the
+ * PC1 · Posted (and PC2 · Listed, PC3 · Tutorial published): a stitched card on satin with the
  * success mark and a preview of what went live, and the next steps at the bottom.
  */
 export default function PostedScreen() {
