@@ -96,7 +96,6 @@ export default function CreateAccountScreen() {
 
       <Input
         label="Name"
-        placeholder="Marisol"
         value={values.name}
         onChangeText={(v) => set('name', v)}
         error={errors.name}
