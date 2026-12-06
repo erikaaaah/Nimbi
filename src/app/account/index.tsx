@@ -6,9 +6,16 @@ import { Avatar, ListRow, TextLink } from '@/components/app/blocks';
 import { Txt, useAppearance } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
 import { useMyFitModels } from '@/lib/my-fit-models';
+import { supabase } from '@/lib/supabase';
 
 const APPEARANCE = { light: 'Light', dark: 'Dark', system: 'Match my phone' };
 
+
+/** Signs out of Supabase, so the next person can log in, then goes back to the start. */
+async function logOut() {
+  await supabase.auth.signOut().catch(() => {});
+  router.replace('/onboarding');
+}
 /** AC1 · Account. */
 export default function AccountScreen() {
   const { pref } = useAppearance();
@@ -35,7 +42,7 @@ export default function AccountScreen() {
         <ListRow label="Saved" value="12" href="/profile/saved" />
         <ListRow label="Help and safety" href="/help" />
       </View>
-      <TextLink center label="Log out" tone="alert" onPress={() => router.replace('/onboarding')} />
+      <TextLink center label="Log out" tone="alert" onPress={logOut} />
     </AppScreen>
   );
 }

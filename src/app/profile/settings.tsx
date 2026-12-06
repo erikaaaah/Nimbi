@@ -6,7 +6,14 @@ import { AppScreen } from '@/components/app/app-screen';
 import { FieldLabel, ListRow, TextLink } from '@/components/app/blocks';
 import { Switch } from '@/components/ds/controls';
 import { useMyProfile } from '@/lib/my-profile';
+import { supabase } from '@/lib/supabase';
 
+
+/** Signs out of Supabase, so the next person can log in, then goes back to the start. */
+async function logOut() {
+  await supabase.auth.signOut().catch(() => {});
+  router.replace('/onboarding');
+}
 /** PR5 · Settings (selling): payouts, pickup and shipping, and safety. */
 export default function SellerSettingsScreen() {
   const [publicMeet, setPublicMeet] = useState(true);
@@ -31,7 +38,7 @@ export default function SellerSettingsScreen() {
         <ListRow label="Blocked makers" value="0" />
         <ListRow label="Community guidelines" href="/help/guidelines" />
       </View>
-      <TextLink center label="Log out" tone="alert" onPress={() => router.replace('/onboarding')} />
+      <TextLink center label="Log out" tone="alert" onPress={logOut} />
     </AppScreen>
   );
 }
