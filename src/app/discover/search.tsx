@@ -4,8 +4,10 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { CheckRow, ChipChoice, FieldLabel, FilterChip, TextLink, toggle } from '@/components/app/blocks';
+import { FilterMenuChip } from '@/components/app/filter-menu';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Chip } from '@/components/ds/controls';
+import { SearchIcon } from '@/components/ds/icons';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space, type } from '@/constants/tokens';
 import { CONDITIONS, CRAFTS, LEVELS, PRICES, SHOP_CATEGORIES, THEMES } from '@/data/hallola';
@@ -16,12 +18,8 @@ const WHO = ['Open for commissions', 'Takes big projects'];
 const WHERE = ['Near me', 'Ships', 'Swap', 'Free'];
 
 type Picker = 'Theme' | 'Craft' | 'Skill level' | 'Needed by' | 'Category' | 'Item type';
-const PICKERS: Record<Exclude<Picker, 'Needed by' | 'Item type'>, string[]> = {
-  Theme: THEMES,
-  Craft: CRAFTS,
-  'Skill level': LEVELS,
-  Category: SHOP_CATEGORIES.map((k) => k.name),
-};
+/** The calendar and the grouped item types open in a sheet; the rest open a menu at the chip (D3fa, D3fb). */
+type SheetPicker = 'Needed by' | 'Item type';
 
 /** Suggestions while typing (D3t). */
 function suggest(q: string) {
@@ -44,7 +42,9 @@ export default function SearchScreen() {
   const [where, setWhere] = useState<string[]>([]);
   const [price, setPrice] = useState<string | null>(null);
   const [picked, setPicked] = useState<Record<Picker, string[]>>({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], Category: [], 'Item type': [] });
-  const [open, setOpen] = useState<Picker | null>(null);
+  const [open, setOpen] = useState<SheetPicker | null>(null);
+  // D3t: while you type, the field moves up into the top bar and the filters step aside.
+  const [typing, setTyping] = useState(false);
   // Buy or swap: what kind of thing, and how used.
   const [cond, setCond] = useState<string[]>([]);
   const shopping = scope.includes('Buy or swap');
@@ -63,61 +63,99 @@ export default function SearchScreen() {
     setCond([]);
     setPicked({ Theme: [], Craft: [], 'Skill level': [], 'Needed by': [], Category: [], 'Item type': [] });
   };
-  const openPicker = (p: Picker) => {
+  const openPicker = (p: SheetPicker) => {
     setDraft(picked[p]);
     setOpen(p);
   };
+  const pick = (p: Picker) => (v: string[]) => setPicked({ ...picked, [p]: v });
+  const setCategories = (v: string[]) => {
+    const allowed = SHOP_CATEGORIES.filter((g) => v.includes(g.name)).flatMap((g) => g.types);
+    setPicked({ ...picked, Category: v, 'Item type': picked['Item type'].filter((t) => allowed.includes(t)) });
+  };
   const suggestions = suggest(q);
-
-  return (
-    <AppScreen
-      title="Search"
-      tab="discover"
-      footer={
-        suggestions.length ? undefined : (
-          <View style={styles.footer}>
-            <TextLink label="Clear all" underline={false} onPress={clearAll} />
-            <Button label="Show results" onPress={() => go()} style={styles.flex} block />
-          </View>
-        )
-      }>
-      <FieldLabel>Search</FieldLabel>
+  const showTyping = typing || suggestions.length > 0;
+  const field = (top: boolean) => (
+    <View style={[styles.field, top && styles.fieldTop, { backgroundColor: c.surface, borderColor: top ? c.ink : c.border, borderWidth: top ? borderWidth.strong : borderWidth.default }]}>
+      {top ? <SearchIcon color={c.ink} size={20} /> : null}
       <TextInput
         accessibilityLabel="Search"
         placeholder="Search makers, materials, costumes…"
         placeholderTextColor={c.inkMuted}
         value={q}
         onChangeText={setQ}
+        onFocus={() => setTyping(true)}
         onSubmitEditing={() => go()}
+        autoFocus={top}
         returnKeyType="search"
         autoCapitalize="none"
-        style={[type.body, styles.input, { color: c.ink, backgroundColor: c.surface, borderColor: c.border }]}
+        style={[type.body, styles.input, { color: c.ink }]}
       />
+    </View>
+  );
 
-      {suggestions.length ? (
-        <View>
-          {suggestions.map((s) => (
-            <Pressable
-              key={s.label}
-              accessibilityRole="button"
-              onPress={() => go(s.label)}
-              style={[styles.suggestion, { borderBottomColor: c.border }]}>
-              <Txt>{`⌕ ${s.label}`}</Txt>
-              <Txt variant="caption" color="inkMuted">
-                {s.hint}
-              </Txt>
-            </Pressable>
-          ))}
-        </View>
+  return (
+    <AppScreen
+      title="Search"
+      tab="discover"
+      titleNode={showTyping ? field(true) : undefined}
+      wideTitle={showTyping}
+      onBack={
+        showTyping
+          ? () => {
+              setTyping(false);
+              setQ('');
+            }
+          : undefined
+      }
+      footer={
+        showTyping ? undefined : (
+          <View style={styles.footer}>
+            <TextLink label="Clear all" underline={false} onPress={clearAll} />
+            <Button label="Show results" onPress={() => go()} style={styles.flex} block />
+          </View>
+        )
+      }>
+      {showTyping ? (
+        suggestions.length ? (
+          <View style={[styles.suggestions, { backgroundColor: c.surface, borderColor: c.border }]} accessibilityRole="list">
+            {suggestions.map((s, i) => (
+              <Pressable
+                key={s.label}
+                accessibilityRole="button"
+                accessibilityLabel={`${s.label}, ${s.hint}`}
+                onPress={() => go(s.label)}
+                style={({ pressed }) => [
+                  styles.suggestion,
+                  i > 0 && { borderTopColor: c.border, borderTopWidth: borderWidth.default },
+                  pressed && { backgroundColor: c.subtle },
+                ]}>
+                <SearchIcon color={c.inkMuted} size={18} />
+                <Txt variant="bodyStrong" style={styles.flex}>
+                  {s.label}
+                </Txt>
+                <Txt variant="caption" color="inkMuted">
+                  {s.hint}
+                </Txt>
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <>
+            <FieldLabel>Recent</FieldLabel>
+            <ChipChoice options={RECENT} value={null} onChange={(o) => go(o)} />
+          </>
+        )
       ) : (
         <>
+          <FieldLabel>Search</FieldLabel>
+          {field(false)}
           <ChipChoice options={SCOPES} value={scope} multi onChange={(o) => setScope(toggle(scope, o))} />
 
           {shopping ? (
             <>
               <FieldLabel>Shop for</FieldLabel>
               <View style={styles.wrap}>
-                <FilterChip label="Category" count={cats.length} onPress={() => openPicker('Category')} />
+                <FilterMenuChip label="Category" options={SHOP_CATEGORIES.map((k) => k.name)} value={cats} onChange={setCategories} />
                 {cats.length ? (
                   <FilterChip label="Item type" count={picked['Item type'].length} onPress={() => openPicker('Item type')} />
                 ) : null}
@@ -132,11 +170,11 @@ export default function SearchScreen() {
 
           <FieldLabel>Filters</FieldLabel>
           <Group title="What">
-            <FilterChip label="Theme" count={picked.Theme.length} onPress={() => openPicker('Theme')} />
-            <FilterChip label="Craft" count={picked.Craft.length} onPress={() => openPicker('Craft')} />
+            <FilterMenuChip label="Theme" options={THEMES} value={picked.Theme} onChange={pick('Theme')} />
+            <FilterMenuChip label="Craft" options={CRAFTS} value={picked.Craft} onChange={pick('Craft')} />
           </Group>
           <Group title="Who">
-            <FilterChip label="Skill level" count={picked['Skill level'].length} onPress={() => openPicker('Skill level')} />
+            <FilterMenuChip label="Skill level" options={LEVELS} value={picked['Skill level']} onChange={pick('Skill level')} />
             {(shopOnly ? [] : WHO).map((w) => (
               <Chip key={w} label={w} selected={who.includes(w)} onPress={() => setWho(toggle(who, w))} />
             ))}
@@ -167,7 +205,7 @@ export default function SearchScreen() {
       <Sheet
         visible={!!open}
         onClose={() => setOpen(null)}
-        title={open === 'Needed by' ? 'Needed by' : open ?? undefined}
+        title={open ?? undefined}
         footer={
           <>
             <TextLink label="Clear" underline={false} onPress={() => setDraft([])} />
@@ -175,11 +213,7 @@ export default function SearchScreen() {
             <Button
               label="Done"
               onPress={() => {
-                if (open === 'Category') {
-                  // Keep only item types that still belong to a chosen category.
-                  const allowed = SHOP_CATEGORIES.filter((g) => draft.includes(g.name)).flatMap((g) => g.types);
-                  setPicked({ ...picked, Category: draft, 'Item type': picked['Item type'].filter((t) => allowed.includes(t)) });
-                } else if (open) setPicked({ ...picked, [open]: draft });
+                if (open) setPicked({ ...picked, [open]: draft });
                 setOpen(null);
               }}
             />
@@ -197,10 +231,6 @@ export default function SearchScreen() {
                 <CheckRow key={o} label={o} checked={draft.includes(o)} onPress={() => setDraft(toggle(draft, o))} />
               ))}
             </View>
-          ))
-        ) : open ? (
-          PICKERS[open].map((o) => (
-            <CheckRow key={o} label={o} checked={draft.includes(o)} onPress={() => setDraft(toggle(draft, o))} />
           ))
         ) : null}
       </Sheet>
@@ -260,8 +290,12 @@ function Calendar({ value, onPick }: { value?: string; onPick: (d: string) => vo
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  input: { minHeight: 48, borderWidth: borderWidth.default, borderRadius: radius.medium, paddingHorizontal: space[12] },
-  suggestion: { paddingVertical: space[12], borderBottomWidth: borderWidth.default, gap: 2 },
+  // In the top bar (D3t) the field fills the space beside Back.
+  fieldTop: { width: '100%', alignSelf: 'stretch' },
+  field: { flexDirection: 'row', alignItems: 'center', gap: space[8], minHeight: 48, borderRadius: radius.medium, paddingHorizontal: space[12] },
+  input: { flex: 1, minHeight: 46, outlineStyle: 'solid', outlineWidth: 0 },
+  suggestions: { borderRadius: radius.large, borderWidth: borderWidth.default, paddingHorizontal: space[16] },
+  suggestion: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 60 },
   group: { gap: space[8] },
   typeGroup: { gap: space[4], marginBottom: space[16] },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },

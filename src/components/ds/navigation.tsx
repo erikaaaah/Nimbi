@@ -98,8 +98,11 @@ export function TopBar({
   onAction,
   right,
   tone = 'background',
+  wide,
 }: {
   title: string;
+  /** The title node takes the whole bar beside Back, with no right slot (the search field in Figma D3t). */
+  wide?: boolean;
   /** The bar's fill: the page ground, or Linen when it sits on a header band (onboarding questions). */
   tone?: 'background' | 'subtle';
   /** Replaces the title text (e.g. an avatar and a name in a conversation). `title` stays the accessible name. */
@@ -113,8 +116,12 @@ export function TopBar({
   const { c } = useTheme();
   return (
     <View style={[styles.topBar, { backgroundColor: c[tone] }]}>
-      <View style={styles.slot}>{onBack ? <BackButton iconOnly onPress={onBack} /> : null}</View>
-      {titleNode ? (
+      <View style={wide ? styles.slotNarrow : styles.slot}>{onBack ? <BackButton iconOnly onPress={onBack} /> : null}</View>
+      {wide && titleNode ? (
+        <View accessibilityLabel={title} style={styles.flex}>
+          {titleNode}
+        </View>
+      ) : titleNode ? (
         <View accessibilityRole="header" accessibilityLabel={title} style={styles.titleNode}>
           {titleNode}
         </View>
@@ -123,7 +130,7 @@ export function TopBar({
           {title}
         </Txt>
       )}
-      <View style={[styles.slot, styles.slotRight]}>
+      <View style={[styles.slot, styles.slotRight, wide && styles.hidden]}>
         {right}
         {action ? (
           <Pressable accessibilityRole="button" onPress={onAction} hitSlop={12} style={styles.action}>
@@ -193,6 +200,9 @@ const styles = StyleSheet.create({
     minHeight: 56,
   },
   slot: { width: 96, alignItems: 'flex-start' },
+  slotNarrow: { width: 52, alignItems: 'flex-start' },
+  flex: { flex: 1 },
+  hidden: { display: 'none' },
   slotRight: { alignItems: 'flex-end' },
   title: { flex: 1, textAlign: 'center' },
   titleNode: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[8] },
