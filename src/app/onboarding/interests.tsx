@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toggle } from '@/components/app/blocks';
 import { OnboardingStep, TileGrid, type Tile } from '@/components/app/onboarding';
 import { Input } from '@/components/ds/controls';
+import { SolidBlock } from '@/components/ds/brand';
 
 const STYLES: Tile[] = [
   { title: 'Fantasy', body: 'Elves, fairies and enchanted armor' },
@@ -28,6 +29,8 @@ export default function InterestsScreen() {
       help="Pick as many as you like. You can change these anytime in Edit profile."
       next={() => router.push('/onboarding/goals')}>
       <TileGrid tilted tiles={STYLES} isSelected={(t) => picked.includes(t)} onPress={(t) => setPicked(toggle(picked, t))} />
+      {/* The label would sit on the grid: give it solid paper (see SolidBlock). */}
+      <SolidBlock>
       <Input
         label="Something else?"
         placeholder="Type your own, like cottagecore"
@@ -35,6 +38,7 @@ export default function InterestsScreen() {
         onChangeText={setOther}
         inputProps={{ autoCapitalize: 'none', returnKeyType: 'done' }}
       />
+      </SolidBlock>
     </OnboardingStep>
   );
 }
