@@ -9,10 +9,10 @@ import { palette, shadow, space } from '@/constants/tokens';
 
 /**
  * The in-app camera, full screen: "Camera on" while it's live, then Cancel, the shutter and
- * flip. With `selfie` (O8h) it starts on the front camera with a dotted circle to put your
- * face in; otherwise it starts on the back camera, for photos of things you've made. Always
- * dark, like a camera, in light and dark mode. Ask for camera permission before opening it
- * (O8g); `usePhotoPicker` does that.
+ * flip. The front camera (O8h) shows a dotted circle to put your face in; the back camera
+ * (O8k) a dashed one to line things up in. `selfie` starts on the front camera; otherwise it
+ * starts on the back, for photos of things you've made. Always dark, like a camera, in light
+ * and dark mode. Ask for camera permission before opening it (O8g); `usePhotoPicker` does that.
  */
 export function PhotoCamera({
   visible,
@@ -28,6 +28,7 @@ export function PhotoCamera({
   const insets = useSafeAreaInsets();
   const camera = useRef<CameraView>(null);
   const [facing, setFacing] = useState<CameraType>(selfie ? 'front' : 'back');
+  const front = facing === 'front';
   const [ready, setReady] = useState(false);
   const [taking, setTaking] = useState(false);
 
@@ -51,7 +52,7 @@ export function PhotoCamera({
     <Modal visible={visible} animationType="slide" onRequestClose={close} statusBarTranslucent>
       <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, space[16]) }]}>
         <Txt variant="caption" style={styles.hint}>
-          {selfie ? 'Center your face in the circle' : 'Fit the whole piece in the frame'}
+          {front ? 'Center your face in the circle' : 'Line it up in the circle'}
         </Txt>
         <View style={styles.viewfinder}>
           {/* Only mounted while open: one camera preview at a time. */}
@@ -64,9 +65,12 @@ export function PhotoCamera({
               onCameraReady={() => setReady(true)}
             />
           ) : null}
-          {selfie ? (
-            <View style={styles.guide} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no" />
-          ) : null}
+          <View
+            style={front ? styles.faceGuide : styles.lineUpGuide}
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
           {ready ? (
             <View style={styles.live} accessibilityLiveRegion="polite">
               <View style={styles.dot} />
@@ -109,8 +113,17 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.night },
   hint: { color: palette.white, textAlign: 'center', paddingVertical: space[24] },
   viewfinder: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  // Figma: a 252 pt dotted circle, a little above the middle.
-  guide: {
+  // O8k: a 240 pt dashed circle in the middle.
+  lineUpGuide: {
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: palette.white,
+  },
+  // O8h: a 252 pt dotted circle, a little above the middle.
+  faceGuide: {
     width: 252,
     height: 252,
     borderRadius: 126,
