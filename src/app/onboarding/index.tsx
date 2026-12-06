@@ -1,4 +1,4 @@
-import { router, useNavigation } from 'expo-router';
+import { router, useCanGoBack } from 'expo-router';
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
 
 import { Wordmark } from '@/components/ds/brand';
@@ -19,7 +19,7 @@ const photos = {
 /** O1 · Welcome. What Hallola is, real people making things, and one thing to do: create an account. */
 export default function WelcomeScreen() {
   // The app opens here, so there is only somewhere to go back to when you came from the menu.
-  const canGoBack = useNavigation().canGoBack();
+  const canGoBack = useCanGoBack();
 
   return (
     <DsScreen topBar={canGoBack ? <TopBar title="Welcome" titleNode={<View />} onBack={() => router.back()} /> : undefined}>
