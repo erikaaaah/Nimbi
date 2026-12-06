@@ -16,7 +16,7 @@ import { nearYou, photos, posts } from '@/data/hallola';
  * the rest of the feed. Filters live in Search (D3), reached from the top bar.
  */
 export default function DiscoverScreen() {
-  const [lead, ...rest] = posts;
+  const [lead, ...rest] = posts.filter((p) => !p.demoOnly);
   const listing = nearYou.find((n) => n.tag !== 'Tutorial');
   const tutorial = nearYou.find((n) => n.tag === 'Tutorial');
   const [working, setWorking] = useState(false);

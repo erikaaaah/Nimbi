@@ -31,8 +31,8 @@ export default function MarketScreen() {
           <SectionHead title="All listings" action="Filter" onAction={() => setShow('For sale')} />
           <SectionHead title="Commissions open" />
           <FeatureCard
-            image={photos.fairyWings}
-            imageLabel="Rosa's painted fairy wings"
+            image={photos.petalWings}
+            imageLabel="Rosa's petal wings"
             tag="Commission"
             tagKind="commission"
             title="Rosa Diaz"

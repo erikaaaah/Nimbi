@@ -57,7 +57,7 @@ export default function DesignTogetherScreen() {
       <FieldLabel>Anything that helps</FieldLabel>
       <View style={styles.thumbs}>
         <Thumb label="Needed: Mia's drawing" size={TILE} dashed />
-        <Image source={photos.fairyWings} style={styles.thumb} resizeMode="cover" accessibilityLabel="Reference: painted fairy wings" />
+        <Image source={photos.petalWings} style={styles.thumb} resizeMode="cover" accessibilityLabel="Reference: petal wings" />
         {added.map((uri, i) => (
           <Image key={uri} source={{ uri }} style={styles.thumb} resizeMode="cover" accessibilityLabel={`Your picture ${i + 1}`} />
         ))}

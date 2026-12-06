@@ -49,6 +49,10 @@ export const photos = {
   petalWings: require('../../assets/discover/petal-wings.jpg') as ImageSourcePropType,
   /** Sam's finished Vigilante chest armor (PC1). */
   chestArmor: require('../../assets/projects/vigilante-chest-armor.jpg') as ImageSourcePropType,
+  /**
+   * Erika's own butterfly wings. Reserved for the demo (a new user adds them to their project or
+   * collection), so they don't appear in Discover, the Market or Rosa's work.
+   */
   fairyWings: require('../../assets/onboarding/butterfly-wings.jpg') as ImageSourcePropType,
   /** Rosa's sketch for Mia's fairy costume, sent with the quote (C4). */
   fairySketch: require('../../assets/projects/fairy-sketch.jpg') as ImageSourcePropType,
@@ -93,6 +97,8 @@ export type Post = {
   themes: string[];
   crafts: string[];
   level: 'Beginner' | 'Intermediate' | 'Advanced';
+  /** Hidden from Discover and other public feeds. */
+  demoOnly?: boolean;
 };
 
 const ROSA_DETAIL = 'Costumes · Berkeley · 14 commissions · 4.9 ★ (31)';
@@ -104,6 +110,8 @@ export const posts: Post[] = [
     meta: 'Costumes · Berkeley · 2h',
     blurb: 'Hand-painted fairy wings with a mandala border and gems. Commissions open for November.',
     image: photos.fairyWings,
+    // Kept out of Discover: these are the demo's wings (see photos.fairyWings).
+    demoOnly: true,
     imageLabel: 'Painted fairy wings',
     title: 'Painted fairy wings',
     note: 'This is the full adult version, about 35 hours of work. Simpler kid-size wings start around $50.',
@@ -239,7 +247,7 @@ export const posts: Post[] = [
 
 ];
 
-export const postById = (id: string) => posts.find((p) => p.id === id) ?? posts[0];
+export const postById = (id: string) => posts.find((p) => p.id === id) ?? posts.find((p) => !p.demoOnly)!;
 export const postDetail = (p: Post) => (p.author === 'rosa' ? ROSA_DETAIL : `${people[p.author].about} · 4.8 ★`);
 
 /** "New near you" strip on Discover. */

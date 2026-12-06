@@ -74,7 +74,7 @@ function MakerProfile({ id }: { id: PersonId }) {
       <View style={styles.grid}>
         {work.map((label, i) => (
           <View key={i} style={styles.cell}>
-            <Thumb image={isRosa && i === 1 ? photos.fairyWings : undefined} label={label} height={110} />
+            <Thumb image={isRosa && i === 1 ? photos.petalWings : undefined} label={label} height={110} />
           </View>
         ))}
       </View>

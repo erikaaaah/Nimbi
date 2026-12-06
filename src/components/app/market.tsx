@@ -119,7 +119,7 @@ export function MakerCard({ maker, onPress, lead = 'work' }: { maker: Maker; onP
         {lead === 'face' ? (
           <Avatar person={maker.id} size={72} />
         ) : (
-          <Thumb image={maker.id === 'rosa' ? photos.fairyWings : undefined} label={maker.tags[0]} size={72} />
+          <Thumb image={maker.id === 'rosa' ? photos.petalWings : undefined} label={maker.tags[0]} size={72} />
         )}
         <View style={styles.text}>
           <Txt variant="bodyStrong">{p.name}</Txt>
