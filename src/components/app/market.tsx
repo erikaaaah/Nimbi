@@ -93,8 +93,11 @@ export function FeatureCard({
   );
 }
 
-/** A maker taking commissions (M1c, M1p): who, what they make, rating, slots, price range. */
-export function MakerCard({ maker }: { maker: Maker }) {
+/**
+ * A maker taking commissions (M1c, M1p): who, what they make, rating, slots, price range.
+ * Tapping opens their profile, unless `onPress` says otherwise (choosing a maker for a request).
+ */
+export function MakerCard({ maker, onPress }: { maker: Maker; onPress?: () => void }) {
   const { c } = useTheme();
   const { state, handlers } = useInteraction();
   const p = people[maker.id];
@@ -102,7 +105,7 @@ export function MakerCard({ maker }: { maker: Maker }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${p.name}. ${maker.tagline}. ${maker.stats}. ${maker.range}`}
-      onPress={() => router.push({ pathname: '/market/maker/[id]', params: { id: maker.id } })}
+      onPress={onPress ?? (() => router.push({ pathname: '/market/maker/[id]', params: { id: maker.id } }))}
       {...handlers}
       style={[
         styles.card,

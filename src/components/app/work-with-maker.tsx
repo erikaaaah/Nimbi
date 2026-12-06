@@ -4,7 +4,7 @@ import { ChoiceCard } from './blocks';
 import { Sheet } from './sheet';
 
 const WAYS: { title: string; body: string; href: Href }[] = [
-  { title: 'Make the whole thing', body: 'A full commission, quoted and made for you', href: '/projects/request' },
+  { title: 'Make the whole thing', body: 'A full commission, quoted and made for you', href: '/projects/choose-maker' as Href },
   { title: 'Make it together', body: "Share the build with a maker. You'll choose who makes what next.", href: '/projects/design-together' },
   { title: 'Book a design session', body: 'Plan it with a maker, however you like to meet. From $25.', href: '/projects/design-together' },
   { title: 'Ask for advice', body: 'A question for a maker who knows. Asking is free.', href: '/create/ask-advice' },
