@@ -5,22 +5,26 @@ import { Chip } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
 
-import { FieldLabel, TextLink } from './blocks';
+import { FieldLabel, TextLink, toggle } from './blocks';
 
 /**
  * A list of chips you can add to: Materials, Techniques, What you'll need. Tap a chip to
  * remove it; "+ Add" opens a field for a new one.
+ * With `suggestions` (Figma O9b, O9d) it's pick-any instead: suggestions show unpicked, a tap
+ * picks or unpicks, and the label is the small caps one.
  */
 export function TagsField({
   label,
   value,
   onChange,
   placeholder = 'Add one',
+  suggestions,
 }: {
   label: string;
   value: string[];
   onChange: (next: string[]) => void;
   placeholder?: string;
+  suggestions?: string[];
 }) {
   const { c } = useTheme();
   const [adding, setAdding] = useState(false);
@@ -33,11 +37,21 @@ export function TagsField({
   };
   return (
     <View style={styles.wrap}>
-      <FieldLabel>{label}</FieldLabel>
+      {suggestions ? (
+        <Txt variant="label" color="inkMuted">
+          {label}
+        </Txt>
+      ) : (
+        <FieldLabel>{label}</FieldLabel>
+      )}
       <View style={styles.row}>
-        {value.map((v) => (
-          <Chip key={v} label={`${v}  ×`} selected onPress={() => onChange(value.filter((x) => x !== v))} />
-        ))}
+        {suggestions
+          ? [...suggestions, ...value.filter((v) => !suggestions.includes(v))].map((v) => (
+              <Chip key={v} label={v} selected={value.includes(v)} onPress={() => onChange(toggle(value, v))} />
+            ))
+          : value.map((v) => (
+              <Chip key={v} label={`${v}  ×`} selected onPress={() => onChange(value.filter((x) => x !== v))} />
+            ))}
         {adding ? null : <Chip label="+ Add" onPress={() => setAdding(true)} />}
       </View>
       {adding ? (
@@ -56,9 +70,11 @@ export function TagsField({
           <TextLink label="Add" underline={false} onPress={add} />
         </View>
       ) : null}
-      <Txt variant="caption" color="inkMuted" accessibilityElementsHidden importantForAccessibility="no">
-        {value.length ? 'Tap one to remove it.' : ''}
-      </Txt>
+      {suggestions ? null : (
+        <Txt variant="caption" color="inkMuted" accessibilityElementsHidden importantForAccessibility="no">
+          {value.length ? 'Tap one to remove it.' : ''}
+        </Txt>
+      )}
     </View>
   );
 }
