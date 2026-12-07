@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { ListRow, Panel, Stepper } from '@/components/app/blocks';
+import { Texture } from '@/components/ds/art';
 import { Button, Switch } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
@@ -22,6 +23,13 @@ export default function CommissionSettingsScreen() {
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <AppScreen title="Commissions">
+      {/* A maker moment, so it sits on twill (the maker texture), like a maker's header. The rest stays plain. */}
+      <Texture name="twill" seam style={styles.swatch}>
+        <Txt variant="headingSmall" accessibilityRole="header">
+          Your commissions
+        </Txt>
+        <Txt>{open ? `Open · ${slots} ${slots === 1 ? 'slot' : 'slots'} this month` : 'Closed to new requests'}</Txt>
+      </Texture>
       <Panel>
         <Switch
           label="Taking commissions"
@@ -67,5 +75,6 @@ export default function CommissionSettingsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  swatch: { padding: space[16], gap: space[4] },
   slots: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
 });
