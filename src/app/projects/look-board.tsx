@@ -65,7 +65,7 @@ export default function LookBoardScreen() {
       tab="projects"
       right={<TextLink label="Share" underline={false} onPress={() => (fresh ? router.push('/market/find-maker') : router.push('/projects/request?maker=sam'))} />}>
       {fresh ? (
-        <Input label="Look name" placeholder="e.g. Fairy costume for Halloween" value={title} onChangeText={setTitle} />
+        <Input label="Look name" placeholder="Name your look" value={title} onChangeText={setTitle} />
       ) : (
         <Txt variant="heading" accessibilityRole="header">
           {title}
@@ -125,7 +125,7 @@ export default function LookBoardScreen() {
       {fresh ? (
         <View style={styles.addRow}>
           <View style={styles.flex}>
-            <Input label="Add a piece" hideLabel placeholder="Add a piece, e.g. Wings" value={newPiece} onChangeText={setNewPiece} inputProps={{ onSubmitEditing: addPiece, returnKeyType: 'done' }} />
+            <Input label="Add a piece" hideLabel placeholder="Add a piece" value={newPiece} onChangeText={setNewPiece} inputProps={{ onSubmitEditing: addPiece, returnKeyType: 'done' }} />
           </View>
           <Button label="Add" variant="secondary" onPress={addPiece} disabled={!newPiece.trim()} />
         </View>

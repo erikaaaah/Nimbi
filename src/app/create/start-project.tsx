@@ -61,7 +61,7 @@ export default function StartProjectScreen() {
           router.push({ pathname: '/projects/look-board', params: { fresh: '1', name: name.trim(), model: who ?? '', pieces: pieces.map((p) => p.name).join('|') } })
         }
       />
-      <Input label="Name" placeholder="e.g. Fairy costume for Halloween" value={name} onChangeText={setName} />
+      <Input label="Name" placeholder="Name your project" value={name} onChangeText={setName} />
 
       <FieldLabel>Who wears it</FieldLabel>
       <SelectField
