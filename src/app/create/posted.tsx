@@ -24,10 +24,9 @@ const KINDS: Record<'work' | 'listing' | 'tutorial', Kind> = {
     title: 'Your post is live',
     body: "It's on your profile and in your followers' feeds.",
     item: {
-      label: 'Vigilante chest armor',
-      image: photos.chestArmor,
-      title: 'Vigilante Chest Armor',
-      meta: 'Sam Ortega · just now · Work',
+      label: 'Your work',
+      title: 'Your post',
+      meta: 'just now · Work',
     },
     view: 'View on your profile',
     href: '/profile',

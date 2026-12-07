@@ -5,8 +5,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { Thumb } from '@/components/app/blocks';
+import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
+import { Texture } from '@/components/ds/art';
 import { TagsField } from '@/components/app/tags-field';
 import { Button, Input, Switch } from '@/components/ds/controls';
+import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { setLastPost } from '@/lib/last-post';
@@ -33,10 +36,14 @@ export default function ShareWorkScreen() {
   };
 
   return (
-    <AppScreen title="Share work">
+    <AppScreen title="Share work" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
       <View style={styles.photos}>
         {photos.map((uri, i) => (
-          <Thumb key={uri} image={{ uri }} label={`Photo ${i + 1} you added`} size={96} />
+          <View key={uri}>
+            <Thumb image={{ uri }} label={`Photo ${i + 1} you added`} size={96} />
+            {/* The first photo is pinned to the board. */}
+            {i === 0 ? <SewingPin size={60} angle={0} style={styles.pinSmall} /> : null}
+          </View>
         ))}
         {photos.length < 10 ? (
           <Pressable
@@ -45,11 +52,18 @@ export default function ShareWorkScreen() {
             onPress={pickPhotos}
             style={[styles.add, { backgroundColor: c.subtle }, photos.length === 0 && styles.addWide]}>
             <Txt color="inkMuted">{photos.length === 0 ? '+ Add up to 10 photos' : '+ Add'}</Txt>
+            {/* Before any photos, the empty box carries the screen's one pin, level along its top edge. */}
+            {photos.length === 0 ? <SewingPin size={72} angle={0} style={styles.pin} /> : null}
           </Pressable>
         ) : null}
       </View>
       <Input label="Title" value={title} onChangeText={setTitle} />
       <Input label="Story (optional)" value={story} onChangeText={setStory} multiline />
+      {/* Two fabrics: what it is on Paper, how you made it on Linen, sewn together by the seam. */}
+      <SeamPanel>
+      <Txt variant="bodyStrong" accessibilityRole="header">
+        How it was made
+      </Txt>
       <TagsField label="Materials" value={materials} onChange={setMaterials} placeholder="e.g. Worbla" suggestions={['EVA foam', 'Contact cement', 'Plasti Dip']} />
       <TagsField label="Techniques" value={techniques} onChange={setTechniques} placeholder="e.g. Sanding" suggestions={['Heat forming', 'Weathering']} />
       <Switch label={'Show "Commission something like this"'} value={commission} onValueChange={setCommission} />
@@ -62,12 +76,15 @@ export default function ShareWorkScreen() {
           router.replace({ pathname: '/create/posted', params: { kind: 'work', fresh: '1' } });
         }}
       />
+      </SeamPanel>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  pin: { position: 'absolute', top: -2, right: space[12] },
+  pinSmall: { position: 'absolute', top: -6, right: -4 },
   add: { width: 96, height: 96, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center', padding: space[8] },
   addWide: { width: '100%', height: 160 },
 });

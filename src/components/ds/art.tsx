@@ -55,8 +55,11 @@ const tex = (file: ImageSourcePropType, tint: number): TextureLook => ({ source:
  * so a higher tint means a quieter texture. One texture per screen, never behind photos.
  */
 const TEXTURES = {
-  /** Everyday: profile card, sign-up, log-in, verify, onboarding. Oatmeal linen; in Dark it becomes Night weave so it still reads as cloth. */
-  linen: { light: tex(require('../../../assets/textures/linen-oat.jpg'), 0.6), dark: tex(require('../../../assets/textures/night-weave.jpg'), 0.45) },
+  /**
+   * Everyday: profile card, sign-up, log-in, verify, onboarding. Oatmeal linen in both modes: a
+   * light wash in Light, a dark Night wash in Dark. Flat weave, so it never looks like it recedes.
+   */
+  linen: { light: tex(require('../../../assets/textures/linen-oat.jpg'), 0.6), dark: tex(require('../../../assets/textures/linen-oat.jpg'), 0.85) },
   /** The original barely-there linen, for surfaces that should stay almost plain. */
   linenPale: { light: tex(require('../../../assets/textures/linen.jpg'), 0.9), dark: tex(require('../../../assets/textures/linen.jpg'), 0.9) },
   /** Maker moments: maker profile and studio headers, the commission invitation. */
@@ -67,11 +70,19 @@ const TEXTURES = {
   nightWeave: { light: tex(require('../../../assets/textures/night-weave.jpg'), 0.35), dark: tex(require('../../../assets/textures/night-weave.jpg'), 0.35) },
   /** Print, packaging and ads. Too busy behind text: content goes on a stitched Paper card. */
   burlap: { light: tex(require('../../../assets/textures/burlap.jpg'), 0.8), dark: tex(require('../../../assets/textures/burlap.jpg'), 0.8) },
+  /**
+   * Watercolor (cold-press) paper (photo: Olga Thelavart, Unsplash). Paper tiles laid on the grid,
+   * like the choice strips on What are you sharing? Very subtle: a strong Surface wash on top.
+   */
+  paper: { light: tex(require('../../../assets/textures/paper.jpg'), 0.65), dark: tex(require('../../../assets/textures/paper.jpg'), 0.9) },
   /** Print and packaging. */
   kraft: { light: tex(require('../../../assets/textures/kraft.jpg'), 0.2), dark: tex(require('../../../assets/textures/kraft.jpg'), 0.2) },
 } as const;
 
 export type TextureName = keyof typeof TEXTURES;
+
+/** A texture's photo and tint for Light or Dark, for drawing it inside an SVG (the seam). */
+export const textureLook = (name: TextureName, scheme: 'light' | 'dark') => TEXTURES[name][scheme];
 
 /**
  * A photo texture (royalty-free) for special surfaces. The tint is the background color,

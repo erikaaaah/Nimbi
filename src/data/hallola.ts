@@ -45,9 +45,14 @@ export const photos = {
   flowerDress: require('../../assets/discover/flower-dress.jpg') as ImageSourcePropType,
   wolfMask: require('../../assets/discover/wolf-mask.jpg') as ImageSourcePropType,
   bumblebeeCat: require('../../assets/discover/bumblebee-cat.jpg') as ImageSourcePropType,
+  /**
+   * Madison's rhinestone bodysuit photo (the file is named feathered-wings). Reserved for her demo
+   * (a new user posting it), so it isn't used on any example profile, post or listing.
+   */
   featheredWings: require('../../assets/discover/feathered-wings.jpg') as ImageSourcePropType,
   petalWings: require('../../assets/discover/petal-wings.jpg') as ImageSourcePropType,
   /** Sam's finished Vigilante chest armor (PC1). */
+  /** Reserved for Madison's demo (her user flow): not used on example profiles, posts or listings. */
   chestArmor: require('../../assets/projects/vigilante-chest-armor.jpg') as ImageSourcePropType,
   /**
    * Erika's own butterfly wings. Reserved for the demo (a new user adds them to their project or
@@ -63,6 +68,7 @@ export const photos = {
   /** Market listings (Figma M1–M3). */
   velvet: require('../../assets/market/velvet.jpg') as ImageSourcePropType,
   foamOffcuts: require('../../assets/market/foam-offcuts.jpg') as ImageSourcePropType,
+  /** Reserved for Madison's demo (her user flow): not used on example profiles, posts or listings. */
   vigilanteArmor: require('../../assets/market/vigilante-armor.jpg') as ImageSourcePropType,
 };
 
@@ -213,6 +219,8 @@ export const posts: Post[] = [
     image: photos.featheredWings,
     imageLabel: 'Feathered wings',
     title: 'Feathered wings',
+    // Kept out of Discover: Madison's demo photo (see photos.featheredWings).
+    demoOnly: true,
     // Figma D1 v3 caption; the detail shows the caption until its D2 screen is built.
     description: 'Huge white feathered wings on a backpack harness, finished and ready to ship. Also open for commissions.',
     materials: [],
@@ -334,8 +342,7 @@ export const listings: Listing[] = [
     fact: 'Ships in 2–3 days · or pickup',
     price: 180,
     label: 'Armor',
-    image: photos.vigilanteArmor,
-    feature: true,
+    // No photo: the vigilante armor photos are Madison's demo (see photos.vigilanteArmor).
     section: 'collections',
   },
   {
@@ -351,7 +358,7 @@ export const listings: Listing[] = [
     fact: 'Ships in 2–3 days',
     price: 180,
     label: 'Wings',
-    image: photos.featheredWings,
+    // No photo: the one we had is Madison's demo photo (see photos.featheredWings).
     section: 'collections',
   },
   {
@@ -373,6 +380,48 @@ export const listings: Listing[] = [
       { label: 'Amount', value: 'About 2 sq ft, mixed pieces' },
       { label: 'Handover', value: 'Pickup · 2 mi away' },
     ],
+    sellerDetail: 'Props · Oakland · 4.8 ★ (12)',
+  },
+  {
+    id: 'sewing-box',
+    category: 'Materials & supplies',
+    type: 'Sewing notions',
+    condition: 'Used',
+    kind: 'Free',
+    title: 'Vintage sewing box, full of notions',
+    short: 'Vintage sewing box',
+    seller: 'dani',
+    meta: 'Dani Sato · SF · free to a good home',
+    fact: 'Pickup this week',
+    label: 'Sewing box',
+    // Photo: Figma 5655:13057 (Annie Spratt, CC0). Add assets/market/sewing-box.jpg, then set image here.
+    section: 'swaps',
+    facts: [
+      { label: 'Inside', value: 'Ribbons, lace, zippers, spools and buckles' },
+      { label: 'Handover', value: 'Pickup in SF' },
+    ],
+    about: 'An old tin sewing box, still packed with trims and notions. Free to someone who will use it.',
+    sellerDetail: 'Wigs and sewing · SF · 4.9 ★ (38)',
+  },
+  {
+    id: 'paint-jars',
+    category: 'Materials & supplies',
+    type: 'Paint and glue',
+    condition: 'Used',
+    kind: 'Free',
+    title: 'Paint jars and brushes, studio lot',
+    short: 'Paint jars and brushes',
+    seller: 'dev',
+    meta: 'Dev Patel · Oakland · free, clearing the studio',
+    fact: 'Pickup this week',
+    label: 'Paint',
+    // Photo: Figma 5655:13012 (Cindy Shebley, CC BY 2.0: needs credit wherever it shows). Add assets/market/paint-jars.jpg, then set image here.
+    section: 'swaps',
+    facts: [
+      { label: 'Inside', value: 'Glass jars of pigment and a cup of brushes' },
+      { label: 'Handover', value: 'Pickup in Oakland' },
+    ],
+    about: 'Clearing out the paint shelf. Good for props, armor weathering and base coats. Free to someone who will use it.',
     sellerDetail: 'Props · Oakland · 4.8 ★ (12)',
   },
   {

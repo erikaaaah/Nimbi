@@ -109,7 +109,7 @@ export default function ShareTutorialScreen() {
 
       <StitchDivider />
 
-      <Input label="Title" placeholder="e.g. Spiky anime wig, from a flat lace-front" value={title} onChangeText={setTitle} />
+      <Input label="Title" placeholder="What does it teach?" value={title} onChangeText={setTitle} />
 
       <FieldLabel>Steps</FieldLabel>
       {steps.length === 0 ? (
