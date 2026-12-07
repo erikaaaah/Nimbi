@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ChipChoice, FieldLabel, SelectField, Thumb, toggle } from '@/components/app/blocks';
+import { ChipChoice, FieldLabel, Thumb, toggle } from '@/components/app/blocks';
 import { usePhotoPicker } from '@/components/app/photo-picker';
-import { Sheet } from '@/components/app/sheet';
+import { ContentField } from '@/components/app/content-field';
 import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
 import { Texture } from '@/components/ds/art';
 import { Button, Input } from '@/components/ds/controls';
@@ -16,13 +16,6 @@ import { SHOP_CATEGORIES } from '@/data/hallola';
 
 const FEE = 0.08;
 
-/** What families can filter out for kids. General is shown to everyone. */
-const CONTENT = [
-  { name: 'General', detail: 'Fine for everyone' },
-  { name: 'Spooky', detail: 'Skulls, ghosts, creepy masks' },
-  { name: 'Gory or graphic', detail: 'Fake blood, wounds, special effects' },
-  { name: 'Revealing', detail: 'Corsets, bodysuits, low cuts' },
-] as const;
 
 /**
  * P3 · List an item: sell, swap or either. Built like Share work: what it is on pale linen, then
@@ -41,7 +34,6 @@ export default function ListItemScreen() {
   const [handover, setHandover] = useState<string[]>([]);
   const [ready, setReady] = useState<string | null>(null);
   const [content, setContent] = useState<string>('General');
-  const [contentOpen, setContentOpen] = useState(false);
 
   // Price shows until they pick Swap, so the screen reads as a sale by default.
   const selling = how !== 'Swap';
@@ -101,11 +93,7 @@ export default function ListItemScreen() {
         <Txt variant="caption" color="inkMuted">
           Shown on your listing, and used when buyers search by Needed by.
         </Txt>
-        <FieldLabel quiet>Content</FieldLabel>
-        <SelectField value={content} onPress={() => setContentOpen(true)} />
-        <Txt variant="caption" color="inkMuted">
-          Helps families choose what kids see. Spooky, Gory or graphic, and Revealing posts are hidden from kids whose parents filter them.
-        </Txt>
+        <ContentField value={content} onChange={setContent} />
         <Button
           label="List it"
           block
@@ -113,28 +101,6 @@ export default function ListItemScreen() {
           onPress={() => router.replace({ pathname: '/create/posted', params: { kind: 'listing' } })}
         />
       </SeamPanel>
-      <Sheet visible={contentOpen} onClose={() => setContentOpen(false)} title="Content">
-        {CONTENT.map((o) => (
-          <Pressable
-            key={o.name}
-            accessibilityRole="radio"
-            accessibilityLabel={`${o.name}. ${o.detail}`}
-            accessibilityState={{ checked: content === o.name }}
-            onPress={() => {
-              setContent(o.name);
-              setContentOpen(false);
-            }}
-            style={[styles.option, { borderColor: c.border }]}>
-            <View style={styles.flex}>
-              <Txt variant="bodyStrong">{o.name}</Txt>
-              <Txt variant="caption" color="inkMuted">
-                {o.detail}
-              </Txt>
-            </View>
-            {content === o.name ? <Txt variant="bodyStrong">✓</Txt> : null}
-          </Pressable>
-        ))}
-      </Sheet>
     </AppScreen>
   );
 }
@@ -145,6 +111,5 @@ const styles = StyleSheet.create({
   pinSmall: { position: 'absolute', top: -6, right: -4 },
   add: { width: 96, height: 96, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center', padding: space[8] },
   addWide: { width: '100%', height: 180 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingVertical: space[12], borderBottomWidth: StyleSheet.hairlineWidth },
   flex: { flex: 1 },
 });

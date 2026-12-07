@@ -68,6 +68,7 @@ export default function PostedScreen() {
         ...base,
         item: {
           label: tut.title,
+          image: tut.cover ? { uri: tut.cover } : undefined,
           title: tut.title,
           meta: [tut.video ? 'Video' : null, `${tut.steps.length} ${tut.steps.length === 1 ? 'step' : 'steps'}`, tut.level?.toLowerCase(), 'just now'].filter(Boolean).join(' · '),
         },
