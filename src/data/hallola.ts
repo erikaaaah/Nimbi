@@ -21,7 +21,7 @@ export const people = {
   dani: { name: 'Dani Sato', about: 'Wigs · San Francisco' },
   dev: { name: 'Dev Patel', about: 'Props · Oakland' },
   ana: { name: 'Ana Lopez', about: 'Wings and creatures · Alameda' },
-  marisol: { name: 'Marisol M.', about: 'Oakland' },
+  marisol: { name: 'Marisol M.', about: 'Oakland', photo: require('../../assets/people/marisol.jpg') },
   alex: { name: 'Alex Rivera', about: 'Cosplay · San Jose' },
 } satisfies Record<string, Person>;
 
