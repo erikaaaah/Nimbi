@@ -73,6 +73,9 @@ const TEXTURES = {
 
 export type TextureName = keyof typeof TEXTURES;
 
+/** A texture's photo and tint for Light or Dark, for drawing it inside an SVG (the seam). */
+export const textureLook = (name: TextureName, scheme: 'light' | 'dark') => TEXTURES[name][scheme];
+
 /**
  * A photo texture (royalty-free) for special surfaces. The tint is the background color,
  * so each one adapts to light and dark.

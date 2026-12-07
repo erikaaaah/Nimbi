@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { Thumb } from '@/components/app/blocks';
-import { SeamPanel } from '@/components/app/stitch';
+import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
 import { Texture } from '@/components/ds/art';
 import { TagsField } from '@/components/app/tags-field';
 import { Button, Input, Switch } from '@/components/ds/controls';
@@ -36,7 +36,7 @@ export default function ShareWorkScreen() {
   };
 
   return (
-    <AppScreen title="Share work" background={<Texture name="linenPale" flat style={StyleSheet.absoluteFill} />}>
+    <AppScreen title="Share work" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
       <View style={styles.photos}>
         {photos.map((uri, i) => (
           <View key={uri}>
