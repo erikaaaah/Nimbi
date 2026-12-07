@@ -131,7 +131,8 @@ export function StitchedTile({
         <View style={styles.weave} pointerEvents="none">
           <Image source={linen} resizeMode="cover" style={[styles.fill, { opacity: selected ? 0.12 : 0.18 }]} />
         </View>
-        <View style={[styles.seam, { borderColor: c.selected }]}>
+        {/* Thread purple when chosen (attention), gray stitching otherwise (quiet). */}
+        <View style={[styles.seam, { borderColor: selected ? c.selected : c.inkDisabled }]}>
           <Txt variant="bodyStrong" color={selected ? 'onInk' : 'ink'}>
             {title}
           </Txt>

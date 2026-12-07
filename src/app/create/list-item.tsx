@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ChipChoice, SelectField, Thumb, toggle } from '@/components/app/blocks';
+import { ChipChoice, FieldLabel, SelectField, Thumb, toggle } from '@/components/app/blocks';
 import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Sheet } from '@/components/app/sheet';
 import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
@@ -11,7 +11,7 @@ import { Texture } from '@/components/ds/art';
 import { Button, Input } from '@/components/ds/controls';
 import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
-import { font, radius, space } from '@/constants/tokens';
+import { radius, space } from '@/constants/tokens';
 import { SHOP_CATEGORIES } from '@/data/hallola';
 
 const FEE = 0.08;
@@ -29,15 +29,6 @@ const CONTENT = [
  * the hand-stitched seam into oatmeal linen for price and handover. One pin: on the empty photo
  * box, then on the first photo. Starts blank. Fields and chips stay clean.
  */
-/** The small, quiet field labels from the P3 mockup, so the chips and fields lead. */
-function Label({ children }: { children: string }) {
-  return (
-    <Txt variant="caption" color="inkMuted" style={styles.label}>
-      {children}
-    </Txt>
-  );
-}
-
 export default function ListItemScreen() {
   const { c } = useTheme();
   const [how, setHow] = useState<string | null>(null);
@@ -59,7 +50,7 @@ export default function ListItemScreen() {
 
   return (
     <AppScreen title="List an item" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
-      <Label>How</Label>
+      <FieldLabel quiet>How</FieldLabel>
       <ChipChoice options={['Sell', 'Swap', 'Sell or swap']} value={how} onChange={setHow} />
       <View style={styles.photos}>
         {photos.map((uri, i) => (
@@ -84,11 +75,11 @@ export default function ListItemScreen() {
         ) : null}
       </View>
       {picker.ui}
-      <Label>Title</Label>
+      <FieldLabel quiet>Title</FieldLabel>
       <Input label="Title" hideLabel value={title} onChangeText={setTitle} />
-      <Label>Category</Label>
+      <FieldLabel quiet>Category</FieldLabel>
       <ChipChoice options={SHOP_CATEGORIES.map((k) => k.name)} value={category} onChange={setCategory} />
-      <Label>Condition</Label>
+      <FieldLabel quiet>Condition</FieldLabel>
       <ChipChoice options={['New', 'Like new', 'Used']} value={condition} onChange={setCondition} />
       {/* Two fabrics, as on Share work: what it is above, selling it below, sewn together by the seam. */}
       <SeamPanel>
@@ -103,14 +94,14 @@ export default function ListItemScreen() {
             </Txt>
           </>
         ) : null}
-        <Label>Handover</Label>
+        <FieldLabel quiet>Handover</FieldLabel>
         <ChipChoice options={['Ship', 'Pickup']} value={handover} multi onChange={(o) => setHandover(toggle(handover, o))} />
-        <Label>Ready to send</Label>
+        <FieldLabel quiet>Ready to send</FieldLabel>
         <ChipChoice options={['Ships in 1–2 days', '3–5 days', '1–2 weeks', 'Pickup only', 'Made to order']} value={ready} onChange={setReady} />
         <Txt variant="caption" color="inkMuted">
           Shown on your listing, and used when buyers search by Needed by.
         </Txt>
-        <Label>Content</Label>
+        <FieldLabel quiet>Content</FieldLabel>
         <SelectField value={content} onPress={() => setContentOpen(true)} />
         <Txt variant="caption" color="inkMuted">
           Helps families choose what kids see. Spooky, Gory or graphic, and Revealing posts are hidden from kids whose parents filter them.
@@ -156,5 +147,4 @@ const styles = StyleSheet.create({
   addWide: { width: '100%', height: 180 },
   option: { flexDirection: 'row', alignItems: 'center', gap: space[12], paddingVertical: space[12], borderBottomWidth: StyleSheet.hairlineWidth },
   flex: { flex: 1 },
-  label: { fontFamily: font.textSemiBold, fontSize: 12, lineHeight: 16, marginBottom: -space[8] },
 });

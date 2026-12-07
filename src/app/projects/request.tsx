@@ -89,7 +89,7 @@ export default function RequestQuoteScreen() {
     <AppScreen title="Request a quote" tab="projects" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
       <Byline person={maker} prefix="To" detail={REPLIES[maker] ?? 'Usually replies within a day'} />
 
-      <FieldLabel>{"What you'd like"}</FieldLabel>
+      <FieldLabel quiet>{"What you'd like"}</FieldLabel>
       {/* One choice in a question: option cards, the selected one marked with the sewn button. */}
       <View style={styles.options}>
         {[
@@ -103,7 +103,7 @@ export default function RequestQuoteScreen() {
       <Input label="Your idea" value={idea} onChangeText={setIdea} multiline />
 
       {/* Reference images: whatever shows the look, laid out like a mood board. Nothing is required. */}
-      <FieldLabel>Reference images (optional)</FieldLabel>
+      <FieldLabel quiet>Reference images (optional)</FieldLabel>
       <Txt variant="caption" color="inkMuted">
         {`Anything that shows the look: photos, sketches, screenshots, fabric. ${first} sees them together, like a mood board.`}
       </Txt>
@@ -159,7 +159,7 @@ export default function RequestQuoteScreen() {
       {picker.ui}
       {extra.length ? <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" /> : null}
 
-      <FieldLabel>Look board</FieldLabel>
+      <FieldLabel quiet>Look board</FieldLabel>
       {attached ? (
         <Panel style={styles.board}>
           <View style={styles.flex}>
@@ -172,7 +172,7 @@ export default function RequestQuoteScreen() {
           <TextLink label="Remove" underline={false} tone="inkMuted" onPress={() => setBoard(null)} />
         </Panel>
       ) : (
-        <DashedButton label="+ Attach a look board" onPress={() => setSheet('board')} />
+        <Button variant="secondary" label="+ Attach a look board" block onPress={() => setSheet('board')} />
       )}
       <Txt variant="caption" color="inkMuted">
         {attached
@@ -185,18 +185,19 @@ export default function RequestQuoteScreen() {
         <Txt variant="bodyStrong" accessibilityRole="header">
           When, budget and who it’s for
         </Txt>
-      <FieldLabel>Needed by</FieldLabel>
+      <FieldLabel quiet>Needed by</FieldLabel>
       <SelectField
         value={deadline ? formatDay(deadline) : undefined}
         detail={deadline ? fromToday(deadline) : undefined}
-        placeholder="Pick a day"
+        placeholder="Choose a date"
+        arrow={false}
         onPress={() => setSheet('date')}
       />
-      <FieldLabel>Budget</FieldLabel>
+      <FieldLabel quiet>Budget</FieldLabel>
       <ChipChoice options={['Under $150', '$150–$250', '$250–$400', 'Not sure']} value={budget} onChange={setBudget} />
 
-      <FieldLabel>Who is it for?</FieldLabel>
-      {whoOpen || !model ? (
+      <FieldLabel quiet>Who is it for?</FieldLabel>
+      {whoOpen ? (
         models.length ? (
           <FitModelMenu
             models={models}
@@ -219,6 +220,16 @@ export default function RequestQuoteScreen() {
         ) : (
           <DashedButton label="+ Add a fit model" onPress={() => router.push('/fit-models/add')} />
         )
+      ) : !model ? (
+        <>
+          <SelectField
+            placeholder="Choose someone"
+            onPress={() => (models.length ? setWhoOpen(true) : router.push('/fit-models/add'))}
+          />
+          <Txt variant="caption" color="inkMuted">
+            {`Pick a fit model so ${first} has their measurements, or add someone new.`}
+          </Txt>
+        </>
       ) : (
         // Figma C1: who it's for, then what the maker should know about them.
         <Panel style={styles.whoCard}>
