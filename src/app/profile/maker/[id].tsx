@@ -71,6 +71,9 @@ function MakerProfile({ id }: { id: PersonId }) {
         <Button label={`Message ${first}`} block onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${id}` } })} />
       )}
       <ChipChoice options={['Work', 'Projects · 5', 'Shop · 2', 'Tools · 3', 'Reviews · 31']} value={tab} onChange={setTab} />
+      {isRosa && tab === 'Projects · 5' ? (
+        <ListingRow imageLabel="Rainbow wings" title="Rainbow light-up wings" meta="Night parade · May · 1 of 5 pieces" href="/projects/rainbow-wings" />
+      ) : null}
       <View style={styles.grid}>
         {work.map((label, i) => (
           <View key={i} style={styles.cell}>

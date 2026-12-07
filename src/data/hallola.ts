@@ -75,7 +75,7 @@ export const photos = {
 /** Look boards Marisol has made (LB1). */
 export const lookBoards = [
   { id: 'fairy-wings', title: 'Fairy wings · look board', detail: '2 pieces · references and notes' },
-  { id: 'vigilante', title: 'Vigilante · look board', detail: '5 pieces · 9 pictures and notes' },
+  { id: 'space-cowboy', title: 'Space cowboy · look board', detail: '3 pieces · 6 pictures and notes' },
 ];
 
 /* ------------------------------------------------------------------- Posts */
