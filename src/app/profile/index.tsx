@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Line, Path } from 'react-native-svg';
 
 import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
@@ -17,9 +17,12 @@ import { radius, space } from '@/constants/tokens';
 import { getLastPost } from '@/lib/last-post';
 import { type MyProfile, type Socials, socialUrl, useMyProfile } from '@/lib/my-profile';
 
-const SAM_TABS = ['Work', 'Projects · 2', 'Collection', 'Shop · 4', 'Swap · 2', 'Tools · 3', 'Reviews'];
+// The tabs that matter most get the big row; the rest sit in a quiet line under it.
+const SAM_TABS = ['Work', 'Projects · 2', 'Collection', 'Shop · 4'];
+const SAM_MORE_TABS = ['Swap · 2', 'Tools · 3', 'Reviews'];
 const SAM_WORK = ['Armor', 'Workspace', 'Armor', 'Mask', 'Armor', 'Prop'];
-const MY_TABS = ['Work', 'Projects', 'Collection', 'Shop', 'Swap', 'Tools', 'Reviews'];
+const MY_TABS = ['Work', 'Projects', 'Collection', 'Shop'];
+const MY_MORE_TABS = ['Swap', 'Tools', 'Reviews'];
 
 /** Sam Ortega, the maker from the Figma screens: what Profile shows when nobody is logged in. */
 const SAM: MyProfile = {
@@ -45,6 +48,7 @@ export default function ProfileScreen() {
   const { c } = useTheme();
   const [tab, setTab] = useState('Work');
   const [more, setMore] = useState(false);
+  const [links, setLinks] = useState(false);
   const [nudge, setNudge] = useState(false);
   const { signedIn, profile } = useMyProfile();
   const demo = signedIn === false;
@@ -52,6 +56,7 @@ export default function ProfileScreen() {
   const about = [me.studio, me.area, me.level].filter(Boolean).join(' · ');
   const socials = (Object.entries(me.socials ?? {}) as [keyof Socials, string][]).filter(([, v]) => v?.trim());
   const tabs = demo ? SAM_TABS : MY_TABS;
+  const moreTabs = demo ? SAM_MORE_TABS : MY_MORE_TABS;
   const last = demo ? null : getLastPost();
 
   // The "add your tools" nudge shows until it's dismissed on this phone.
@@ -85,15 +90,13 @@ export default function ProfileScreen() {
           {/* 1 · Who you are */}
           <Texture name="linen" seam style={styles.swatch}>
             <View style={styles.head}>
-              <View style={[styles.patch, { borderColor: c.selected }]}>
-                {demo ? (
-                  <Avatar person="sam" size={72} />
-                ) : me.photo ? (
-                  <ProfilePhoto uri={me.photo} crop={me.photoCrop} size={72} />
-                ) : (
-                  <Avatar name={me.name || '?'} size={72} />
-                )}
-              </View>
+              {demo ? (
+                <Avatar person="sam" size={72} />
+              ) : me.photo ? (
+                <ProfilePhoto uri={me.photo} crop={me.photoCrop} size={72} />
+              ) : (
+                <Avatar name={me.name || '?'} size={72} />
+              )}
               <View style={styles.flex}>
                 <Txt variant="heading" accessibilityRole="header">
                   {me.name || 'Your name'}
@@ -118,13 +121,6 @@ export default function ProfileScreen() {
                 {me.skills.join('  ·  ')}
               </Txt>
             ) : null}
-            {socials.length ? (
-              <View style={styles.links}>
-                {socials.map(([kind, value]) => (
-                  <TextLink key={kind} label={`${kind} ↗`} underline={false} onPress={() => Linking.openURL(socialUrl(kind, value))} />
-                ))}
-              </View>
-            ) : null}
             {demo ? (
               <View style={styles.status}>
                 <SewnButton size={20} fill={c.accent} edge={c.raisedEdge} stitch={c.stitch} />
@@ -140,15 +136,13 @@ export default function ProfileScreen() {
               <Button label="+ Share" variant="secondary" small accessibilityLabel="Share something" style={styles.flex} onPress={() => router.push('/create')} />
               <Button label="More" variant="secondary" small accessibilityLabel="More: your shop and fit models" onPress={() => setMore(true)} />
             </View>
-            {nudge ? (
-              <View>
-                <Banner title="Add the tools you use, so makers can find you to collaborate." action="Add tools" onPress={() => router.push('/profile/edit')} />
-                <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" hitSlop={12} onPress={dismissNudge} style={styles.dismiss}>
-                  <Txt variant="caption" color="inkMuted">
-                    ✕
-                  </Txt>
-                </Pressable>
-              </View>
+            {/* Socials are the least important thing here: one quiet link, all of them in a sheet. */}
+            {socials.length ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={`Socials: ${socials.map(([k]) => k).join(', ')}`} onPress={() => setLinks(true)} hitSlop={8}>
+                <Txt variant="caption" color="inkMuted">
+                  {`Socials · ${socials.length} ›`}
+                </Txt>
+              </Pressable>
             ) : null}
           </View>
 
@@ -156,19 +150,28 @@ export default function ProfileScreen() {
 
           {/* 3 · Your work */}
           <View style={styles.zone}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+            <View style={styles.tabs}>
               {tabs.map((t) => {
                 const on = t === tab;
+                const [name, count] = t.split(' · ');
                 return (
-                  <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => openTab(t)} style={styles.tab}>
-                    <Txt variant={on ? 'bodyStrong' : 'body'} color={on ? 'ink' : 'inkMuted'}>
-                      {t}
+                  <Pressable key={t} accessibilityRole="tab" accessibilityLabel={t} accessibilityState={{ selected: on }} onPress={() => openTab(t)} style={styles.tab}>
+                    <Txt variant="bodyStrong" color={on ? 'ink' : 'inkMuted'} numberOfLines={1}>
+                      {name}
+                    </Txt>
+                    <Txt variant="caption" color="inkMuted">
+                      {count ?? ' '}
                     </Txt>
                     <View style={styles.underline}>{on ? <Scribble color={c.accent} /> : null}</View>
                   </Pressable>
                 );
               })}
-            </ScrollView>
+            </View>
+            <View style={styles.moreTabs}>
+              {moreTabs.map((t) => (
+                <TextLink key={t} label={t} underline={false} tone="inkMuted" onPress={() => openTab(t)} />
+              ))}
+            </View>
             {work.length ? (
               <View style={styles.grid}>
                 {work.map((w, i) => (
@@ -194,9 +197,25 @@ export default function ProfileScreen() {
             )}
           </View>
 
+          {nudge ? (
+            <View>
+              <Banner title="Add the tools you use, so makers can find you to collaborate." action="Add tools" onPress={() => router.push('/profile/edit')} />
+              <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" hitSlop={12} onPress={dismissNudge} style={styles.dismiss}>
+                <Txt variant="caption" color="inkMuted">
+                  ✕
+                </Txt>
+              </Pressable>
+            </View>
+          ) : null}
+
           <Sheet visible={more} onClose={() => setMore(false)} title="More">
             <ListRow label="Your shop" onPress={() => go('/profile/shop')} />
             <ListRow label="Fit models" onPress={() => go('/fit-models')} />
+          </Sheet>
+          <Sheet visible={links} onClose={() => setLinks(false)} title="Socials">
+            {socials.map(([kind, value]) => (
+              <ListRow key={kind} label={`${kind} ↗`} onPress={() => Linking.openURL(socialUrl(kind, value))} />
+            ))}
           </Sheet>
         </>
       )}
@@ -232,16 +251,15 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   swatch: { padding: space[16], gap: space[12] },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
-  patch: { padding: 4, borderRadius: 44, borderWidth: 1.5, borderStyle: 'dashed' },
-  links: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[16], rowGap: space[4] },
   status: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   zone: { gap: space[16] },
   empty: { gap: space[12], alignItems: 'flex-start' },
   row: { flexDirection: 'row', gap: space[8] },
   dismiss: { position: 'absolute', top: -8, right: -6, padding: 4 },
   stitch: { marginHorizontal: space[8] },
-  tabs: { gap: space[24], paddingRight: space[16] },
+  tabs: { flexDirection: 'row', justifyContent: 'space-between', gap: space[12] },
   tab: { alignItems: 'stretch', paddingTop: space[4] },
+  moreTabs: { flexDirection: 'row', gap: space[16], marginTop: -space[8] },
   underline: { height: 8, marginTop: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12], paddingTop: space[8] },
   cell: { width: '30%', borderRadius: radius.medium },
