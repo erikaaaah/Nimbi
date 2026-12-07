@@ -7,6 +7,8 @@ import { Avatar, Segmented, TextLink } from '@/components/app/blocks';
 import { Button, Tag, type TagKind } from '@/components/ds/controls';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space } from '@/constants/tokens';
+import { useMyFitModels } from '@/lib/my-fit-models';
+import { useMyProjects, type MyProject } from '@/lib/my-projects';
 
 type Group = 'commissioning' | 'making' | 'swaps';
 
@@ -32,30 +34,68 @@ const SWAPS: Project[] = [
   { title: 'Paint set for foam offcuts', status: 'Meet Sat, Nov 7 · 11:00', tone: 'forSale', detail: 'With Dev Patel · Fruitvale BART', href: '/market/swap/agreed' },
 ];
 
-const FIT_MODELS = ['Marisol M', 'Mia', 'Leo', 'Lola'];
 
-/** J1 · Projects (Figma v3): everything you have going on, by what you're doing. */
+const HOW_LABEL: Record<string, string> = { Commission: 'commission', Me: 'you make', Buy: 'buy', Swap: 'swap', 'Not decided': 'not decided' };
+
+/** One of your own projects as a card: commissioned pieces put it under Commissioning, else Making. */
+function toCard(p: MyProject, whoName?: string): Project & { group: Group } {
+  const n = p.pieces.length;
+  const commissioned = p.pieces.filter((x) => x.how === 'Commission').length;
+  const pieces = n ? p.pieces.map((x) => `${x.name} (${HOW_LABEL[x.how]})`).join(', ') : 'No pieces yet';
+  return {
+    title: p.name,
+    status: n ? `${n} piece${n === 1 ? '' : 's'}` : 'Just started',
+    tone: 'forSale',
+    detail: `${whoName ? `For ${whoName} · ` : ''}${pieces}`,
+    href: { pathname: '/projects/look-board', params: { fresh: '1', name: p.name, model: p.who ?? '', pieces: p.pieces.map((x) => x.name).join('|') } },
+    group: commissioned ? 'commissioning' : 'making',
+  };
+}
+
+/**
+ * J1 · Projects (Figma v3): everything you have going on, by what you're doing.
+ * Signed in, it shows only what you've made here, so a new account starts blank.
+ * Signed out, it shows the demo family from the Figma screens.
+ */
 export default function ProjectsScreen() {
   const [group, setGroup] = useState<Group>('commissioning');
-  const items = group === 'commissioning' ? COMMISSIONING : group === 'making' ? MAKING : SWAPS;
+  const fit = useMyFitModels();
+  const mine = useMyProjects();
+  const demo = fit.demo;
+  const own = mine.projects.map((p) => toCard(p, fit.models.find((m) => m.id === p.who)?.name));
+  const lists: Record<Group, Project[]> = demo
+    ? { commissioning: COMMISSIONING, making: MAKING, swaps: SWAPS }
+    : { commissioning: own.filter((x) => x.group === 'commissioning'), making: own.filter((x) => x.group === 'making'), swaps: [] };
+  const counts = demo ? { commissioning: 3, making: 4, swaps: 1 } : { commissioning: lists.commissioning.length, making: lists.making.length, swaps: 0 };
+  const items = lists[group];
+  const empty: Record<Group, string> = {
+    commissioning: 'Nothing commissioned yet. Start a project and choose "Commission it" for a piece, or request a quote from a maker.',
+    making: "Nothing you're making yet. Start a project, or take on a commission.",
+    swaps: 'No swaps yet. Find something to trade on the Market.',
+  };
   return (
     <AppScreen title="Projects" tab="projects" home right={<HeaderIcons />}>
       <Stack.Screen options={{ animation: 'none' }} />
       <Segmented
         options={[
-          { value: 'commissioning', label: 'Commissioning · 3' },
-          { value: 'making', label: 'Making · 4' },
-          { value: 'swaps', label: 'Swaps · 1' },
+          { value: 'commissioning', label: `Commissioning · ${counts.commissioning}` },
+          { value: 'making', label: `Making · ${counts.making}` },
+          { value: 'swaps', label: `Swaps · ${counts.swaps}` },
         ]}
         value={group}
         onChange={setGroup}
       />
 
-      <FitModelsCard />
+      <FitModelsCard names={fit.models.map((m) => m.name)} />
 
       {items.map((p) => (
-        <ProjectCard key={p.title + p.status} {...p} />
+        <ProjectCard key={p.title + p.status + p.detail} {...p} />
       ))}
+      {!demo && fit.ready && mine.ready && items.length === 0 ? (
+        <Txt color="inkMuted" style={styles.empty}>
+          {empty[group]}
+        </Txt>
+      ) : null}
 
       <Button label="+ Start a project" block onPress={() => router.push('/create/start-project')} />
       <View style={styles.center}>
@@ -68,13 +108,16 @@ export default function ProjectsScreen() {
   );
 }
 
-function FitModelsCard() {
+/** Mia; Mia and Leo; Marisol, Mia, Leo and Lola. */
+const listNames = (n: string[]) => (n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`);
+
+function FitModelsCard({ names }: { names: string[] }) {
   const { c } = useTheme();
   const { state, handlers } = useInteraction();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Your fit models: Marisol, Mia, Leo and Lola. Manage"
+      accessibilityLabel={names.length ? `Your fit models: ${listNames(names)}. Manage` : 'Add a fit model'}
       onPress={() => router.push('/fit-models')}
       {...handlers}
       style={[
@@ -83,19 +126,23 @@ function FitModelsCard() {
       ]}>
       <View style={[styles.flex, styles.fitText]}>
         <Txt variant="bodyStrong">Your fit models</Txt>
-        <View style={styles.people}>
-          {FIT_MODELS.map((name, i) => (
-            <View key={name} style={i < FIT_MODELS.length - 1 && styles.overlap}>
-              <Avatar name={name} size={30} />
-            </View>
-          ))}
-        </View>
+        {names.length ? (
+          <View style={styles.people}>
+            {names.map((name, i) => (
+              <View key={name + i} style={i < names.length - 1 && styles.overlap}>
+                <Avatar name={name} size={30} />
+              </View>
+            ))}
+          </View>
+        ) : null}
         <Txt variant="caption" color="inkMuted">
-          Marisol, Mia, Leo and Lola · measurements ready to share
+          {names.length
+            ? `${listNames(names)} · measurements ready to share`
+            : 'Add the people (and pets) you make costumes for, so makers get the right measurements.'}
         </Txt>
       </View>
       <Txt variant="caption" color="accentPressed" style={styles.medium}>
-        Manage ›
+        {names.length ? 'Manage ›' : 'Add ›'}
       </Txt>
     </Pressable>
   );
@@ -130,6 +177,7 @@ function ProjectCard({ title, status, tone, detail, href }: Project) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { alignItems: 'center' },
+  empty: { textAlign: 'center', paddingVertical: space[16] },
   medium: { fontFamily: font.textMedium },
   fit: {
     flexDirection: 'row',
