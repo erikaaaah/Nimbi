@@ -71,9 +71,9 @@ export function Seam() {
           {/* Above the line is the screen's own fabric: a filled shape whose lower edge is exactly the
               stitch line, so the two fabrics meet on it with no straight edge anywhere. */}
           <Path d={`M-4 0 L${width + 4} 0 L${[...points].reverse().join(' L')} Z`} fill={c.background} />
-          <Path d={`M${points.join(' L')}`} fill="none" stroke={c.ink} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d={`M${points.join(' L')}`} fill="none" stroke={c.inkDisabled} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
           {stitchesFor(width).map((t, i) => (
-            <Line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={c.ink} strokeWidth={t.w} strokeLinecap="round" />
+            <Line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={c.inkDisabled} strokeWidth={t.w - 0.2} strokeLinecap="round" />
           ))}
         </Svg>
       ) : null}
