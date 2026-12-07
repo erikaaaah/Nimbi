@@ -73,7 +73,7 @@ export default function ListItemScreen() {
         </View>
       )}
       {picker.ui}
-      <Input label="Title" placeholder="e.g. Worbla, 2 sheets, 50×37 cm" value={title} onChangeText={setTitle} />
+      <Input label="Title" value={title} onChangeText={setTitle} />
       <FieldLabel>Category</FieldLabel>
       <ChipChoice options={SHOP_CATEGORIES.map((k) => k.name)} value={category} onChange={setCategory} />
       <FieldLabel>Condition</FieldLabel>
