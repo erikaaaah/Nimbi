@@ -88,7 +88,7 @@ export default function ListItemScreen() {
         </Txt>
         {selling ? (
           <>
-            <Input label="Price" hideLabel placeholder="e.g. $40" value={price} onChangeText={setPrice} inputProps={{ keyboardType: 'decimal-pad' }} />
+            <Input label="Price" hideLabel value={price} onChangeText={setPrice} inputProps={{ keyboardType: 'decimal-pad' }} />
             <Txt variant="caption" color="inkMuted">
               {amount > 0 ? `You receive $${youGet} after the 8% fee.` : 'Hallola keeps 8% when it sells.'}
             </Txt>

@@ -142,7 +142,7 @@ export default function ShareTutorialScreen() {
       <FieldLabel>Level</FieldLabel>
       <ChipChoice options={['Beginner', 'Intermediate', 'Advanced']} value={level} onChange={(o) => setLevel(level === o ? null : o)} />
       <TagsField label="What you'll need" value={need} onChange={setNeed} />
-      <Input label="About how long" placeholder="e.g. 2 hours" value={time} onChangeText={setTime} />
+      <Input label="About how long" value={time} onChangeText={setTime} />
 
       <Button label="Publish tutorial" block disabled={!title.trim() || steps.length === 0} onPress={publish} />
     </AppScreen>

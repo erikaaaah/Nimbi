@@ -142,7 +142,7 @@ export default function AddFitModelScreen() {
           ))}
         </View>
       </Panel>
-      <Input label="Usual size" placeholder={pet ? 'e.g. Small' : age === 'Child' ? 'e.g. Kids 8' : "e.g. Women's M"} value={size} onChangeText={setSize} />
+      <Input label="Usual size" value={size} onChangeText={setSize} />
       <Button label={`Save ${name || 'fit model'}`} block disabled={!name.trim()} onPress={save} />
     </AppScreen>
   );

@@ -30,7 +30,6 @@ export default function SwapItemScreen() {
           if (v.length) setFree(false);
         }}
         suggestions={['Worbla', 'Resin', 'LED strips', 'Wig fiber', 'Open to offers']}
-        placeholder="e.g. Fabric"
       />
       <ChipGroup label="Or give it away">
         <Chip

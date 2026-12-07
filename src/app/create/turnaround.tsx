@@ -29,7 +29,7 @@ export default function TurnaroundScreen() {
       <ChipChoice options={['1 week', '2–3 weeks', '4–6 weeks', 'Longer']} value={usual} onChange={setUsual} />
       <Panel>
         <Switch label="Take rush orders" value={rush} onValueChange={setRush} />
-        {rush ? <Input label="Rush fee" placeholder="e.g. +20%" value={fee} onChangeText={setFee} /> : null}
+        {rush ? <Input label="Rush fee" value={fee} onChangeText={setFee} /> : null}
       </Panel>
       <Button
         label="Done"

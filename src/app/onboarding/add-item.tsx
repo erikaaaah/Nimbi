@@ -41,14 +41,12 @@ export default function AddItemScreen() {
         value={materials}
         onChange={setMaterials}
         suggestions={['EVA foam', '3D-printed base', 'Acrylic paint', 'Contact cement', 'Worbla']}
-        placeholder="e.g. Resin"
       />
       <TagsField
         label="Tools"
         value={tools}
         onChange={setTools}
         suggestions={['Heat gun', 'Rotary tool', 'Airbrush', '3D printer']}
-        placeholder="e.g. Sander"
       />
 
       <Txt variant="headingSmall" accessibilityRole="header">

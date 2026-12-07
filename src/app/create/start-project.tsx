@@ -7,6 +7,7 @@ import { ChipChoice, ChoiceCard, FieldLabel, SelectField, TextLink } from '@/com
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
 import { Notion } from '@/components/ds/notions';
+import { SewingPin } from '@/components/ds/sewing-pin';
 import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
 import { Texture } from '@/components/ds/art';
 import { Txt, useTheme } from '@/components/ds/theme';
@@ -56,7 +57,7 @@ export default function StartProjectScreen() {
 
   return (
     <AppScreen title="New project" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
-      {/* A plain photo box, as on Share work (no stitched border, no pin on this screen). */}
+      {/* A plain photo box with the pin, as on Share work (no stitched border). */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Add pictures for the look"
@@ -66,6 +67,8 @@ export default function StartProjectScreen() {
           router.push({ pathname: '/projects/look-board', params: { fresh: '1', name: name.trim(), model: who ?? '', pieces: pieces.map((p) => p.name).join('|') } })
         }>
         <Txt color="inkMuted">+ Add pictures for the look</Txt>
+        {/* The screen's one pin, level along the empty box's top edge, as on Share work. */}
+        <SewingPin size={72} angle={0} style={styles.pin} />
       </Pressable>
       <Input label="Name" value={name} onChangeText={setName} />
 
@@ -193,6 +196,7 @@ export default function StartProjectScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  pin: { position: 'absolute', top: -2, right: space[12] },
   photos: { height: 160, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   intro: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   piece: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[12], borderRadius: radius.medium, borderWidth: borderWidth.default },

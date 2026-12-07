@@ -53,7 +53,7 @@ export default function WhatYouMakeScreen() {
       ) : null}
       <View style={styles.addRow}>
         <View style={styles.flex}>
-          <Input label="Something else?" placeholder="e.g. animatronic tails" value={text} onChangeText={setText} />
+          <Input label="Something else?" value={text} onChangeText={setText} />
         </View>
         <Button
           label="Add"
