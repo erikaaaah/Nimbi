@@ -6,6 +6,9 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 
+import { moreListings, morePosts, owlPost } from './content';
+import { lib } from './library';
+
 /* ----------------------------------------------------------------- People */
 
 export type Person = {
@@ -18,11 +21,13 @@ export type Person = {
 export const people = {
   rosa: { name: 'Rosa Diaz', about: 'Costumes · Berkeley', photo: require('../../assets/people/rosa.png') },
   sam: { name: 'Sam Ortega', about: 'Ortega Props · Oakland · Professional' },
-  dani: { name: 'Dani Sato', about: 'Wigs · San Francisco' },
-  dev: { name: 'Dev Patel', about: 'Props · Oakland' },
-  ana: { name: 'Ana Lopez', about: 'Wings and creatures · Alameda' },
+  dani: { name: 'Dani Sato', about: 'Wigs · San Francisco', photo: require('../../assets/app/dani-sato.jpg') },
+  dev: { name: 'Dev Patel', about: 'Props · Oakland', photo: require('../../assets/app/dev-patel.jpg') },
+  ana: { name: 'Ana Lopez', about: 'Wings and creatures · Alameda', photo: require('../../assets/app/ana-lopez.jpg') },
   marisol: { name: 'Marisol M.', about: 'Oakland', photo: require('../../assets/people/marisol.jpg') },
-  alex: { name: 'Alex Rivera', about: 'Cosplay · San Jose' },
+  alex: { name: 'Alex Rivera', about: 'Cosplay · San Jose', photo: require('../../assets/app/alex-rivera.jpg') },
+  june: { name: 'June Park', about: 'Gowns and tailoring · Sacramento' } as Person,
+  kai: { name: 'Kai Morgan', about: "Kids' and pet costumes · Fremont" } as Person,
 } satisfies Record<string, Person>;
 
 export type PersonId = keyof typeof people;
@@ -105,6 +110,8 @@ export type Post = {
   level: 'Beginner' | 'Intermediate' | 'Advanced';
   /** Hidden from Discover and other public feeds. */
   demoOnly?: boolean;
+  /** Photo credit, shown under the photo (required for CC BY / BY-SA photos). */
+  credit?: string;
 };
 
 const ROSA_DETAIL = 'Costumes · Berkeley · 14 commissions · 4.9 ★ (31)';
@@ -255,6 +262,10 @@ export const posts: Post[] = [
 
 ];
 
+// The photo library (Best photos for app): the owl mask sits second in Discover, the rest follow.
+posts.splice(1, 0, owlPost);
+posts.push(...morePosts);
+
 export const postById = (id: string) => posts.find((p) => p.id === id) ?? posts.find((p) => !p.demoOnly)!;
 export const postDetail = (p: Post) => (p.author === 'rosa' ? ROSA_DETAIL : `${people[p.author].about} · 4.8 ★`);
 
@@ -301,6 +312,8 @@ export type Listing = {
   about?: string;
   sellerDetail?: string;
   swapNote?: string;
+  /** Photo credit, shown under the photo (required for CC BY / BY-SA photos). */
+  credit?: string;
 };
 
 export const listings: Listing[] = [
@@ -394,7 +407,8 @@ export const listings: Listing[] = [
     meta: 'Dani Sato · SF · free to a good home',
     fact: 'Pickup this week',
     label: 'Sewing box',
-    // Photo: Figma 5655:13057 (Annie Spratt, CC0). Add assets/market/sewing-box.jpg, then set image here.
+    image: lib.sewingBox.image,
+    credit: lib.sewingBox.credit,
     section: 'swaps',
     facts: [
       { label: 'Inside', value: 'Ribbons, lace, zippers, spools and buckles' },
@@ -415,7 +429,8 @@ export const listings: Listing[] = [
     meta: 'Dev Patel · Oakland · free, clearing the studio',
     fact: 'Pickup this week',
     label: 'Paint',
-    // Photo: Figma 5655:13012 (Cindy Shebley, CC BY 2.0: needs credit wherever it shows). Add assets/market/paint-jars.jpg, then set image here.
+    image: lib.paintJars.image,
+    credit: lib.paintJars.credit,
     section: 'swaps',
     facts: [
       { label: 'Inside', value: 'Glass jars of pigment and a cup of brushes' },
@@ -456,6 +471,8 @@ export const listings: Listing[] = [
     section: 'collections',
   },
 ];
+
+listings.push(...moreListings);
 
 export const listingById = (id: string) => listings.find((l) => l.id === id) ?? listings[0];
 
@@ -554,7 +571,7 @@ export const SHOP_CATEGORIES: { name: string; types: string[] }[] = [
   },
   {
     name: 'Tools & equipment',
-    types: ['Sewing machines', 'Heat guns', 'Cutting tools', 'Rotary tools', 'Dress forms', '3D printers'],
+    types: ['Sewing machines', 'Heat guns', 'Glue guns', 'Cutting tools', 'Rotary tools', 'Dress forms', '3D printers'],
   },
   {
     name: 'Costume pieces',

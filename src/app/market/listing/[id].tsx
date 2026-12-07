@@ -29,6 +29,11 @@ export default function ListingScreen() {
       ) : (
         <Thumb label={l.label} height={260} />
       )}
+      {l.credit ? (
+        <Txt variant="caption" color="inkMuted">
+          {l.credit}
+        </Txt>
+      ) : null}
       <View style={styles.head}>
         <Tag kind="forSale" label={l.kind} />
         <Txt variant="heading" accessibilityRole="header">

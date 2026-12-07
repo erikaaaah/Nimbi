@@ -24,6 +24,11 @@ export default function PostScreen() {
         onPress={() => router.push({ pathname: '/profile/maker/[id]', params: { id: post.author } })}
       />
       <Thumb image={post.image} label={post.imageLabel} height={post.image ? 440 : 300} />
+      {post.credit ? (
+        <Txt variant="caption" color="inkMuted">
+          {post.credit}
+        </Txt>
+      ) : null}
 
       <View style={styles.head}>
         {post.kind ? <Tag kind="forSale" label={post.kind} /> : null}
