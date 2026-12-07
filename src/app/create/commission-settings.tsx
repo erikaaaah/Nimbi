@@ -23,8 +23,8 @@ export default function CommissionSettingsScreen() {
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <AppScreen title="Commissions">
-      {/* A maker moment, so it sits on twill (the maker texture), like a maker's header. The rest stays plain. */}
-      <Texture name="twill" seam style={styles.swatch}>
+      {/* A maker moment, so it sits on twill (the maker texture), dimmed well down because text sits on it. */}
+      <Texture name="twill" seam tint={0.85} style={styles.swatch}>
         <Txt variant="headingSmall" accessibilityRole="header">
           Your commissions
         </Txt>
