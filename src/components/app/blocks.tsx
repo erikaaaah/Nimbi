@@ -77,9 +77,9 @@ export function Avatar({ person, name, size = 44 }: { person?: PersonId; name?: 
 /* ------------------------------------------------------------ Typography */
 
 /** Small label above a group of fields: "Handover", "Pay with", "Who is it for?". */
-export function FieldLabel({ children }: { children: ReactNode }) {
+export function FieldLabel({ children, quiet }: { children: ReactNode; /** Small and muted, so the fields lead (posting forms). */ quiet?: boolean }) {
   return (
-    <Txt variant="caption" style={styles.fieldLabel}>
+    <Txt variant="caption" color={quiet ? 'inkMuted' : 'ink'} style={[styles.fieldLabel, quiet && styles.fieldLabelQuiet]}>
       {children}
     </Txt>
   );
@@ -494,12 +494,15 @@ export function SelectField({
   person,
   onPress,
   placeholder,
+  arrow = true,
 }: {
   value?: string;
   detail?: string;
   person?: PersonId | string;
   onPress: () => void;
   placeholder?: string;
+  /** The ▾. Off for fields that open something other than a list, like a calendar. */
+  arrow?: boolean;
 }) {
   const { c } = useTheme();
   return (
@@ -519,7 +522,7 @@ export function SelectField({
           </Txt>
         ) : null}
       </View>
-      <Txt variant="caption">▾</Txt>
+      {arrow ? <Txt variant="caption">▾</Txt> : null}
     </Pressable>
   );
 }
@@ -780,7 +783,22 @@ export function Done({ title, body, children }: { title: string; body: string; c
 /* ---------------------------------------------------------------- Counter */
 
 /** − 3 + : a small counter with 44 pt buttons. */
-export function Stepper({ value, onChange, min, max, label }: { value: number; onChange: (n: number) => void; min: number; max: number; label: string }) {
+export function Stepper({
+  value,
+  onChange,
+  min,
+  max,
+  label,
+  compact,
+}: {
+  value: number;
+  onChange: (n: number) => void;
+  min: number;
+  max: number;
+  label: string;
+  /** One small pill ("− 3 +") for a settings row, instead of two boxed buttons. */
+  compact?: boolean;
+}) {
   const { c } = useTheme();
   const btn = (txt: string, next: number, disabled: boolean) => (
     <Pressable
@@ -789,14 +807,15 @@ export function Stepper({ value, onChange, min, max, label }: { value: number; o
       aria-disabled={disabled}
       disabled={disabled}
       onPress={() => onChange(next)}
-      style={[styles.stepBtn, { borderColor: c.border, backgroundColor: c.surface, opacity: disabled ? 0.4 : 1 }]}>
-      <Txt variant="headingSmall">{txt}</Txt>
+      hitSlop={compact ? 6 : undefined}
+      style={[compact ? styles.stepBtnCompact : styles.stepBtn, !compact && { borderColor: c.border, backgroundColor: c.surface }, { opacity: disabled ? 0.4 : 1 }]}>
+      <Txt variant={compact ? 'bodyStrong' : 'headingSmall'}>{txt}</Txt>
     </Pressable>
   );
   return (
-    <View style={styles.stepper} accessibilityLabel={`${label}: ${value}`}>
+    <View style={[styles.stepper, compact && [styles.stepperCompact, { backgroundColor: c.subtle }]]} accessibilityLabel={`${label}: ${value}`}>
       {btn('−', value - 1, value <= min)}
-      <Txt variant="headingSmall" style={styles.stepValue}>
+      <Txt variant={compact ? 'bodyStrong' : 'headingSmall'} style={compact ? styles.stepValueCompact : styles.stepValue}>
         {value}
       </Txt>
       {btn('+', value + 1, value >= max)}
@@ -815,6 +834,10 @@ const styles = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center', borderWidth: borderWidth.default },
   avatarPhoto: { overflow: 'hidden', borderWidth: borderWidth.default },
   fieldLabel: { fontFamily: font.textSemiBold, marginBottom: -space[8] },
+  fieldLabelQuiet: { fontSize: 12, lineHeight: 16 },
+  stepperCompact: { gap: 0, borderRadius: 999, paddingHorizontal: space[4], height: 40 },
+  stepBtnCompact: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center' },
+  stepValueCompact: { minWidth: 20, textAlign: 'center' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   segmented: { flexDirection: 'row', borderRadius: radius.medium, padding: 4, gap: 4 },
   segment: { flexGrow: 1, minHeight: 36, paddingHorizontal: space[12], borderRadius: 8, alignItems: 'center', justifyContent: 'center' },

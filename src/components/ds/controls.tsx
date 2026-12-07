@@ -442,8 +442,8 @@ export function PhotoTile({
         style={[
           styles.tile,
           fill && styles.tileWide,
-          // The outline is always Violet (Figma O3 and the state matrix); selection shows in the stitches and name.
-          { backgroundColor: c.subtle, borderColor: disabled ? c.border : c.selected, opacity: disabled ? 0.4 : 1 },
+          // Stitch color rule: thread purple draws attention (selected), gray stays quiet (not selected).
+          { backgroundColor: c.subtle, borderColor: disabled ? c.border : selected ? c.selected : c.inkDisabled, opacity: disabled ? 0.4 : 1 },
         ]}>
         {source ? <Image source={source} style={styles.tilePhoto} resizeMode="cover" /> : null}
         <Scrim />
@@ -576,12 +576,15 @@ export function Switch({
   onValueChange,
   disabled,
   label,
+  hideLabel,
   previewState,
 }: {
   value: boolean;
   onValueChange?: (next: boolean) => void;
   disabled?: boolean;
   label: string;
+  /** Keep the label for screen readers only, when the row beside the switch already says it. */
+  hideLabel?: boolean;
 } & Preview) {
   const { c } = useTheme();
   const { handlers, focused } = useInteraction(previewState);
@@ -601,7 +604,7 @@ export function Switch({
           <View style={[styles.knob, { backgroundColor: knob }]} />
         </View>
       </FocusRing>
-      <Txt color={disabled ? 'inkDisabled' : 'ink'}>{label}</Txt>
+      {hideLabel ? null : <Txt color={disabled ? 'inkDisabled' : 'ink'}>{label}</Txt>}
     </Pressable>
   );
 }
