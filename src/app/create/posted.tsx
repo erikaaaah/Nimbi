@@ -42,7 +42,7 @@ const KINDS: Record<'work' | 'listing' | 'tutorial', Kind> = {
   tutorial: {
     title: 'Your tutorial is live',
     body: 'People who want to learn this will see it in Discover.',
-    item: { label: 'Tutorial', title: 'Your tutorial', meta: 'just now · Tutorial' },
+    item: { label: 'Tutorial', title: 'Your tutorial’s title', meta: 'Video · steps · level · just now' },
     view: 'View your tutorial',
     href: '/projects/tutorial',
   },
@@ -54,13 +54,14 @@ const KINDS: Record<'work' | 'listing' | 'tutorial', Kind> = {
  */
 export default function PostedScreen() {
   const { c } = useTheme();
-  const { kind = 'work', fresh } = useLocalSearchParams<{ kind?: keyof typeof KINDS; fresh?: string }>();
+  const { kind = 'work', fresh, id } = useLocalSearchParams<{ kind?: keyof typeof KINDS; fresh?: string; id?: string }>();
   const name = useMyProfile().profile.name?.trim() || null;
   const base = KINDS[kind] ?? KINDS.work;
   // Right after Share work, show what was actually posted: its title and first photo.
   const mine = kind === 'work' && fresh ? getLastPost() : null;
   // After Share a tutorial, show the one just published: its title, steps and level.
-  const latest = useMyTutorials()[0];
+  const all = useMyTutorials();
+  const latest = all.find((t) => t.id === id) ?? all[0];
   const tut = kind === 'tutorial' && latest ? latest : null;
   const k: Kind = tut
     ? {
@@ -103,6 +104,9 @@ export default function PostedScreen() {
           accessibilityLabel={`${k.item.title}. ${k.item.meta}`}>
           {k.item.image ? (
             <Image source={k.item.image} style={[styles.thumb, { backgroundColor: c.subtle }]} resizeMode="cover" />
+          ) : kind === 'tutorial' ? (
+            // A tutorial's cover is its video, so the box stays plain rather than labelled.
+            <View style={[styles.thumb, { backgroundColor: c.subtle }]} />
           ) : (
             <Thumb label={k.item.label} size={72} />
           )}
@@ -117,7 +121,12 @@ export default function PostedScreen() {
 
       <View style={styles.spacer} />
 
-      <Button label={k.view} block onPress={() => router.navigate(k.href)} />
+      <Button
+        label={k.view}
+        block
+        // After publishing, open the tutorial itself.
+        onPress={() => (tut ? router.navigate({ pathname: '/tutorials/[id]', params: { id: tut.id } }) : router.navigate(k.href))}
+      />
       <Button label="Go to Discover" variant="secondary" block onPress={() => router.navigate('/discover')} />
       {kind !== 'work' ? (
         <Button label="Back to your profile" variant="secondary" block onPress={() => router.navigate('/profile')} />
@@ -131,7 +140,8 @@ const styles = StyleSheet.create({
   card: {
     marginTop: 74,
     borderRadius: 16,
-    paddingHorizontal: space[24],
+    // Room for the preview's one-line meta ("Video · steps · level · just now").
+    paddingHorizontal: space[16],
     paddingVertical: 28,
     gap: space[12],
     alignItems: 'center',

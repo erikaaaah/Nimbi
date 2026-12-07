@@ -64,7 +64,7 @@ export default function ShareTutorialScreen() {
 
   const publish = async () => {
     const t = await publishTutorial({ title: title.trim(), video, steps, level: level ?? undefined, need, time: time.trim() || undefined });
-    router.replace({ pathname: '/tutorials/[id]', params: { id: t.id, fresh: '1' } });
+    router.replace({ pathname: '/create/posted', params: { kind: 'tutorial', id: t.id } });
   };
 
   return (
