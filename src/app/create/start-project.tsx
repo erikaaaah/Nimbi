@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ChipChoice, ChoiceCard, DashedButton, FieldLabel, SelectField, TextLink } from '@/components/app/blocks';
+import { ChipChoice, ChoiceCard, FieldLabel, SelectField, TextLink } from '@/components/app/blocks';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
 import { Notion } from '@/components/ds/notions';
+import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
+import { Texture } from '@/components/ds/art';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
@@ -40,7 +42,7 @@ export default function StartProjectScreen() {
     setChoosing(null);
   };
   const [whoOpen, setWhoOpen] = useState(false);
-  const [visibility, setVisibility] = useState('Only me');
+  const [visibility, setVisibility] = useState<string | null>(null);
 
   const { models: fitModels } = useMyFitModels();
   const found = fitModels.find((f) => f.id === who);
@@ -53,15 +55,19 @@ export default function StartProjectScreen() {
   };
 
   return (
-    <AppScreen title="New project">
-      <DashedButton
-        label="+ Add pictures for the look"
+    <AppScreen title="New project" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
+      {/* A plain photo box, as on Share work (no stitched border, no pin on this screen). */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Add pictures for the look"
+        style={[styles.photos, { backgroundColor: c.subtle }]}
         onPress={() =>
           // A new project starts its own, blank look board: what you've typed so far carries over.
           router.push({ pathname: '/projects/look-board', params: { fresh: '1', name: name.trim(), model: who ?? '', pieces: pieces.map((p) => p.name).join('|') } })
-        }
-      />
-      <Input label="Name" placeholder="Name your project" value={name} onChangeText={setName} />
+        }>
+        <Txt color="inkMuted">+ Add pictures for the look</Txt>
+      </Pressable>
+      <Input label="Name" value={name} onChangeText={setName} />
 
       <FieldLabel>Who wears it</FieldLabel>
       <SelectField
@@ -75,9 +81,16 @@ export default function StartProjectScreen() {
         Pick from your fit models, or leave it open.
       </Txt>
 
-      <Input label="Notes (optional)" placeholder="What's it for? Anything a maker should know?" value={notes} onChangeText={setNotes} multiline />
+      <Input label="Notes (optional)" value={notes} onChangeText={setNotes} multiline />
+      <Txt variant="caption" color="inkMuted">
+        {"What it's for, and anything a maker should know."}
+      </Txt>
 
-      <FieldLabel>Pieces · how each one gets made</FieldLabel>
+      {/* Two fabrics: the project above, its pieces below the hand-stitched seam. */}
+      <SeamPanel>
+      <Txt variant="bodyStrong" accessibilityRole="header">
+        Pieces · how each one gets made
+      </Txt>
       {pieces.length === 0 ? (
         <View style={styles.intro}>
           <Txt variant="caption" color="inkMuted" style={styles.flex}>
@@ -104,7 +117,7 @@ export default function StartProjectScreen() {
       ))}
       <View style={styles.addRow}>
         <View style={styles.flex}>
-          <Input label="+ Add a piece" placeholder="e.g. Escrima sticks" value={newPiece} onChangeText={setNewPiece} inputProps={{ onSubmitEditing: addPiece, returnKeyType: 'done' }} />
+          <Input label="+ Add a piece" value={newPiece} onChangeText={setNewPiece} inputProps={{ onSubmitEditing: addPiece, returnKeyType: 'done' }} />
         </View>
         <Button label="Add" variant="secondary" onPress={addPiece} disabled={!newPiece.trim()} />
       </View>
@@ -113,6 +126,7 @@ export default function StartProjectScreen() {
       <ChipChoice options={['Only me', 'Makers I send it to', 'Everyone']} value={visibility} onChange={setVisibility} />
 
       <Button label="Create project" block disabled={!name.trim()} onPress={() => router.replace('/projects')} />
+      </SeamPanel>
 
       <Sheet visible={whoOpen} onClose={() => setWhoOpen(false)} title="Who wears it">
         {fitModels.length === 0 ? (
@@ -179,6 +193,7 @@ export default function StartProjectScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  photos: { height: 160, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   intro: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   piece: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[12], borderRadius: radius.medium, borderWidth: borderWidth.default },
   addRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space[12] },
