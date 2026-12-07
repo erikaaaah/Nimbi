@@ -15,7 +15,7 @@ export default function OfferScreen() {
   const price = l.price ?? 0;
   const [amount, setAmount] = useState<string | null>('$38');
   const [custom, setCustom] = useState('');
-  const [note, setNote] = useState('Would you do $38 if I pick up Saturday?');
+  const [note, setNote] = useState('');
 
   const value = amount === 'Custom' ? Number(custom.replace(/[^0-9.]/g, '')) : Number((amount ?? '').replace('$', ''));
   const tooLow = value > 0 && value < price * 0.6;

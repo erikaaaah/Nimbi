@@ -17,7 +17,7 @@ const PROBLEMS = [
 /** H4 · Report a problem with an order (Marisol's fairy wings from Rosa). The balance stays on hold. */
 export default function ProblemScreen() {
   const [problems, setProblems] = useState<string[]>(['It arrived damaged']);
-  const [details, setDetails] = useState('One wing strap tore off when we unpacked it.');
+  const [details, setDetails] = useState('');
   return (
     <AppScreen title="Report a problem" tab="profile">
       <Txt variant="heading" accessibilityRole="header">

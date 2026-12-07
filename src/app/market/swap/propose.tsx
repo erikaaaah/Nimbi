@@ -14,7 +14,7 @@ const MINE = [
 /** S1 · Propose a swap: pick what you'll give from your collection, and a note about meeting. */
 export default function ProposeSwapScreen() {
   const [offer, setOffer] = useState<string[]>([MINE[0].title]);
-  const [note, setNote] = useState('Happy to meet at the Fruitvale BART on Saturday.');
+  const [note, setNote] = useState('');
   return (
     <AppScreen title="Propose a swap" tab="discover">
       <Txt variant="heading" accessibilityRole="header">

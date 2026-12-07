@@ -7,7 +7,7 @@ import { Button, Input, Tag } from '@/components/ds/controls';
 
 /** J2 · Project page (Marisol's view): progress, Rosa's question, your answer, and the brief. */
 export default function FairyWingsScreen() {
-  const [answer, setAnswer] = useState("Yes please, she'll be on stairs and crossing streets. Mesh is perfect.");
+  const [answer, setAnswer] = useState('');
   const [sent, setSent] = useState(false);
   return (
     <AppScreen title="Fairy wings" tab="projects">

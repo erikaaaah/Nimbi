@@ -21,7 +21,7 @@ const TILE = 96;
 export default function DesignTogetherScreen() {
   const [session, setSession] = useState(SESSIONS[0].title);
   const [meet, setMeet] = useState('Video call');
-  const [idea, setIdea] = useState('Mia wants to be a fairy with sparkly wings. It has to be warm for trick-or-treating.');
+  const [idea, setIdea] = useState('');
   const [added, setAdded] = useState<string[]>([]);
   const [time, setTime] = useState<string | null>('Thu 6:00 pm');
   const [budget, setBudget] = useState('$150–$250');
