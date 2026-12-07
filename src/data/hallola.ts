@@ -261,7 +261,7 @@ export const postDetail = (p: Post) => (p.author === 'rosa' ? ROSA_DETAIL : `${p
 /** "New near you" strip on Discover. */
 export const nearYou = [
   { id: 'foam-offcuts', tag: 'Swap', title: 'EVA foam offcuts, 10mm', meta: 'Dev Patel · 2 mi · wants paint', fact: 'Pickup this week', label: 'Materials' },
-  { id: 'anime-wig-tutorial', tag: 'Tutorial', title: 'Spiky anime wig, from a flat lace-front', meta: 'Dani Sato · 6 steps · beginner', label: 'Tutorial' },
+  { id: 'lined-cape-tutorial', tag: 'Tutorial', title: 'Sew a simple lined cape', meta: 'Dani Sato · 6 steps · beginner', label: 'Tutorial' },
 ];
 
 /* --------------------------------------------------------------- Filters */

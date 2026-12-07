@@ -17,7 +17,7 @@ const RESULTS = [
 ];
 
 /** The tutorial that ships with the app (TU1). */
-const SAMPLE = { title: 'Spiky anime wig, from a flat lace-front' };
+const SAMPLE = { title: 'Sew a simple lined cape' };
 
 const split = (v?: string) => (v ? v.split('|').filter(Boolean) : []);
 
@@ -30,7 +30,7 @@ export default function ResultsScreen() {
   if (p.tutorials) {
     // Tutorials: the sample in the app (Dani's wig) plus any you've published.
     const all = [
-      { id: 'spiky-wig', title: SAMPLE.title, meta: `${people.dani.name} · video · 4 steps · beginner`, href: '/projects/tutorial' as const },
+      { id: 'lined-cape', title: SAMPLE.title, meta: `${people.dani.name} · video · 6 steps · beginner`, href: '/projects/tutorial' as const },
       ...mine.map((t) => ({ id: t.id, title: t.title, meta: `You · ${t.video ? 'video · ' : ''}${t.steps.length} steps`, href: { pathname: '/tutorials/[id]' as const, params: { id: t.id } } })),
     ];
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);

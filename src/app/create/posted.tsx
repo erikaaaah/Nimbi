@@ -9,6 +9,7 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { photos } from '@/data/hallola';
 import { getLastPost } from '@/lib/last-post';
+import { useMyTutorials } from '@/lib/my-tutorials';
 import { useMyProfile } from '@/lib/my-profile';
 
 type Kind = {
@@ -41,7 +42,7 @@ const KINDS: Record<'work' | 'listing' | 'tutorial', Kind> = {
   tutorial: {
     title: 'Your tutorial is live',
     body: 'People who want to learn this will see it in Discover.',
-    item: { label: 'Wig', image: photos.wigWaves, title: 'Spiky anime wig, from a flat lace-front', meta: 'Video · 12 min · beginner · just now' },
+    item: { label: 'Tutorial', title: 'Your tutorial', meta: 'just now · Tutorial' },
     view: 'View your tutorial',
     href: '/projects/tutorial',
   },
@@ -58,7 +59,19 @@ export default function PostedScreen() {
   const base = KINDS[kind] ?? KINDS.work;
   // Right after Share work, show what was actually posted: its title and first photo.
   const mine = kind === 'work' && fresh ? getLastPost() : null;
-  const k: Kind = mine
+  // After Share a tutorial, show the one just published: its title, steps and level.
+  const latest = useMyTutorials()[0];
+  const tut = kind === 'tutorial' && latest ? latest : null;
+  const k: Kind = tut
+    ? {
+        ...base,
+        item: {
+          label: tut.title,
+          title: tut.title,
+          meta: [tut.video ? 'Video' : null, `${tut.steps.length} ${tut.steps.length === 1 ? 'step' : 'steps'}`, tut.level?.toLowerCase(), 'just now'].filter(Boolean).join(' · '),
+        },
+      }
+    : mine
     ? {
         ...base,
         item: {

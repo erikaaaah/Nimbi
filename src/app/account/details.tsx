@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
@@ -18,12 +18,15 @@ export default function AccountDetailsScreen() {
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState<string | undefined>();
   // Logged in: your own name and login email. Logged out: Marisol's demo details.
-  useEffect(() => {
-    if (me.signedIn === null) return;
+  // Refilled whenever who's signed in changes; done during render rather than in an effect.
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  const who = `${me.signedIn}|${me.email ?? ''}`;
+  if (me.signedIn !== null && filledFor !== who) {
+    setFilledFor(who);
     setName(demo ? 'Marisol M.' : (me.profile.name ?? ''));
     setEmail(demo ? 'marisol.m@email.com' : (me.email ?? ''));
     setPhone(demo ? '(510) 555-0142' : '');
-  }, [me.signedIn, me.email]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
   const save = async () => {
     if (demo) return router.back();
     await saveProfile({ name: name.trim() });

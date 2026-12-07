@@ -45,7 +45,7 @@ export default function ShareTutorialScreen() {
     if (!cam.granted || !mic.granted) return setProblem('Camera or microphone is off for Hallola. You can upload a video from your photos instead.');
     fromPhone(await ImagePicker.launchCameraAsync({ mediaTypes: ['videos'], videoMaxDuration: 600 }));
   };
-  const useLink = (t: string) => {
+  const applyLink = (t: string) => {
     setLink(t);
     const url = t.trim();
     if (isVideoLink(url)) {
@@ -57,7 +57,7 @@ export default function ShareTutorialScreen() {
     const text = ((await Clipboard.getStringAsync().catch(() => '')) ?? '').trim();
     const url = text.match(/https?:\/\/\S+/)?.[0] ?? text;
     if (!isVideoLink(url)) return setProblem('Nothing to paste. On YouTube, tap Share, then Copy link, and come back.');
-    useLink(url);
+    applyLink(url);
   };
   const linkError = link.trim() && !isVideoLink(link.trim()) ? 'That doesn’t look like a YouTube or Vimeo link.' : undefined;
 
@@ -83,7 +83,7 @@ export default function ShareTutorialScreen() {
         label="Or link a video"
         placeholder="Paste a YouTube or Vimeo link"
         value={link}
-        onChangeText={useLink}
+        onChangeText={applyLink}
         error={linkError}
         inputProps={{ autoCapitalize: 'none', autoCorrect: false, keyboardType: 'url' }}
       />

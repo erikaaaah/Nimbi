@@ -63,7 +63,7 @@ export const conversations: Conversation[] = [
     tag: 'Order',
     preview: 'Order shipped · tracking added',
     when: 'Yesterday',
-    context: { kind: 'about', label: 'About a tutorial', title: 'Spiky anime wig, from a flat lace-front', detail: 'Video · 12 min' },
+    context: { kind: 'about', label: 'About a tutorial', title: 'Sew a simple lined cape', detail: 'Video · 14 min' },
     messages: [
       { mine: true, text: "Hi Dani! Loved the wig tutorial. Does the gel hold up outside, if it's damp on Halloween night?" },
       {

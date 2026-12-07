@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
@@ -22,12 +22,14 @@ export default function WhatYouMakeScreen() {
   const { ready, settings } = useMyCommissions();
   const [picked, setPicked] = useState<string[]>([]);
   const [extra, setExtra] = useState<string[]>([]);
-  useEffect(() => {
-    if (!ready) return;
+  // Fill the form once from what's saved, during render rather than in an effect (one render, no flash).
+  const [loaded, setLoaded] = useState(false);
+  if (ready && !loaded) {
+    setLoaded(true);
     const known = GROUPS.flatMap((g) => g.options);
     setPicked(settings.makes.filter((m) => known.includes(m)));
     setExtra(settings.makes.filter((m) => !known.includes(m)));
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
   const [text, setText] = useState('');
   return (
     <AppScreen title="What you make">

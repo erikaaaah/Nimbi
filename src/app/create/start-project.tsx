@@ -40,8 +40,10 @@ export default function StartProjectScreen() {
   const [choosing, setChoosing] = useState<number | null>(null);
   // The name a piece had when its sheet opened, so clearing the field by accident doesn't lose it.
   const [before, setBefore] = useState('');
+  const [renaming, setRenaming] = useState(false);
   const openPiece = (i: number) => {
     setBefore(pieces[i].name);
+    setRenaming(false);
     setChoosing(i);
   };
   const closePiece = () => {
@@ -160,48 +162,55 @@ export default function StartProjectScreen() {
       <Sheet
         visible={choosing !== null}
         onClose={closePiece}
-        title="Edit piece">
-        {/* Fix a typo right here: the name updates as you type. Emptied, it goes back to what it was. */}
-        <Input
-          label="Piece"
-          value={choosing !== null ? (pieces[choosing]?.name ?? '') : ''}
-          onChangeText={(v) => {
-            if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, name: v } : p)));
-          }}
-          inputProps={{ returnKeyType: 'done', autoCapitalize: 'sentences' }}
-        />
-        {/* Names the piece you tapped: "How will you get the escrima sticks?" */}
-        <FieldLabel>{pieceQuestion(choosing !== null ? pieces[choosing]?.name : undefined)}</FieldLabel>
-        <Txt variant="caption" color="inkMuted">
-          You can change your mind any time.
-        </Txt>
-        {HOW.map((h) => (
-          <ChoiceCard
-            key={h.how}
-            title={h.title}
-            body={h.body}
+        center
+        // Names the piece you tapped: "How will you get the lantern?" Keeps the name while it slides away.
+        title={pieceQuestion(choosing !== null ? pieces[choosing]?.name || before : before)}
+        note="You can change your mind any time.">
+        <View style={styles.howList}>
+          {HOW.map((h) => (
+            <ChoiceCard
+              key={h.how}
+              title={h.title}
+              body={h.body}
+              onPress={() => {
+                if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, how: h.how } : p)));
+                closePiece();
+              }}
+            />
+          ))}
+        </View>
+        <TextLink center label="Decide later" onPress={closePiece} />
+        {/* Quieter, below the question: fix a typo in the name, or take the piece off the list. */}
+        {renaming ? (
+          <Input
+            label="Piece name"
+            value={choosing !== null ? (pieces[choosing]?.name ?? '') : ''}
+            onChangeText={(v) => {
+              if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, name: v } : p)));
+            }}
+            inputProps={{ returnKeyType: 'done', autoCapitalize: 'sentences', autoFocus: true, onSubmitEditing: () => setRenaming(false) }}
+          />
+        ) : null}
+        <View style={styles.pieceActions}>
+          {renaming ? null : <TextLink label="Rename" tone="inkMuted" underline={false} onPress={() => setRenaming(true)} />}
+          <TextLink
+            label="Remove piece"
+            tone="inkMuted"
+            underline={false}
             onPress={() => {
-              if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, how: h.how } : p)));
-              closePiece();
+              if (choosing !== null) setPieces(pieces.filter((_, i) => i !== choosing));
+              setChoosing(null);
             }}
           />
-        ))}
-        <TextLink center label="Decide later" tone="ink" onPress={closePiece} />
-        <TextLink
-          center
-          label="Remove piece"
-          tone="alert"
-          onPress={() => {
-            if (choosing !== null) setPieces(pieces.filter((_, i) => i !== choosing));
-            setChoosing(null);
-          }}
-        />
+        </View>
       </Sheet>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  howList: { gap: space[8] },
+  pieceActions: { flexDirection: 'row', justifyContent: 'center', gap: space[24] },
   flex: { flex: 1 },
   pin: { position: 'absolute', top: -2, right: space[12] },
   photos: { height: 160, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
