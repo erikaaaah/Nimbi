@@ -87,7 +87,7 @@ function Markup() {
           accessibilityLabel="Drawing area. Draw with one finger."
           {...draw}>
           {page === 'Photo' ? (
-            <Image source={photos.vigilanteSketch} style={StyleSheet.absoluteFill} resizeMode="contain" />
+            <Image source={photos.fairySketch} style={StyleSheet.absoluteFill} resizeMode="contain" />
           ) : null}
           <Svg style={StyleSheet.absoluteFill}>
             {strokes.map((s, i) => (
@@ -97,9 +97,9 @@ function Markup() {
           </Svg>
           {page === 'Photo' ? (
             <>
-              <Label text="Built in LED?" color={c.accent} style={{ top: '6%', left: '20%' }} />
-              <Label text="Subtle but bold blue accents" color={c.selected} style={{ top: '45%', left: '24%' }} />
-              <Label text="Compression shirt" color={c.accent} style={{ top: '62%', left: '28%' }} />
+              <Label text="Lighter green here?" color={c.accent} style={{ top: '6%', left: '20%' }} />
+              <Label text="Shorten the straps an inch" color={c.selected} style={{ top: '45%', left: '24%' }} />
+              <Label text="Elastic straps" color={c.accent} style={{ top: '62%', left: '28%' }} />
             </>
           ) : null}
         </View>
