@@ -7,7 +7,6 @@ import { ChipChoice, ChoiceCard, DashedButton, FieldLabel, SelectField, TextLink
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
 import { Notion } from '@/components/ds/notions';
-import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
@@ -55,8 +54,6 @@ export default function StartProjectScreen() {
 
   return (
     <AppScreen title="New project">
-      {/* The look's photo box is pinned to the board: one level pin just inside its top edge. */}
-      <View>
       <DashedButton
         label="+ Add pictures for the look"
         onPress={() =>
@@ -64,8 +61,6 @@ export default function StartProjectScreen() {
           router.push({ pathname: '/projects/look-board', params: { fresh: '1', name: name.trim(), model: who ?? '', pieces: pieces.map((p) => p.name).join('|') } })
         }
       />
-      <SewingPin size={72} angle={0} style={styles.pin} />
-      </View>
       <Input label="Name" placeholder="e.g. Fairy costume for Halloween" value={name} onChangeText={setName} />
 
       <FieldLabel>Who wears it</FieldLabel>
@@ -184,7 +179,6 @@ export default function StartProjectScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  pin: { position: 'absolute', top: -2, right: space[12] },
   intro: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   piece: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[12], borderRadius: radius.medium, borderWidth: borderWidth.default },
   addRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space[12] },

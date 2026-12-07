@@ -7,8 +7,8 @@ import { useTheme } from './theme';
  * The Hallola sewing pin (Figma: Notion/Sewing pin, drawn by Erika). It pins a tile, card
  * or photo to the board: the gap in the shaft is where the pin goes under the cloth.
  * Outline = ink, head = accent, shaft = ink-muted, so it follows Light and Dark.
- * Only on photo tiles: a photo, or the empty box where photos go (profile work, Share work,
- * New project, List an item, Share a tutorial). Never on buttons or option cards. One per
+ * Only on photo tiles: a photo, or a big empty photo box (profile work, Share work,
+ * List an item, Share a tutorial). Never on buttons, short add-photo links or option cards. One per
  * screen, level along the top edge, just inside. Never over text.
  */
 export function SewingPin({ size = 72, angle = -3, style }: { size?: number; angle?: number; style?: StyleProp<ViewStyle> }) {
