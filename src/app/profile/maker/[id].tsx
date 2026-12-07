@@ -122,7 +122,7 @@ function BuyerProfile() {
         <Button label="Message" variant="secondary" block style={styles.flex} small onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: 'marisol' } })} />
       </View>
       <ChipChoice options={['Projects · 3', 'Collection · 7', 'Reviews']} value={tab} onChange={setTab} />
-      <ListingRow imageLabel="Vigilante" title="Vigilante" meta="Halloween 2026 · 1 of 5 pieces" href="/projects/vigilante" />
+      <ListingRow imageLabel="Bumblebee" title="Bumblebee" meta="Lola · Halloween 2026" href="/projects/vigilante" />
       <ListingRow imageLabel="Photo needed · Mia's fairy wings on a hanger" title="Fairy wings" meta="Mia · made by Rosa Diaz" href="/projects/fairy-wings" />
       <ListingRow imageLabel="Illustration" title="Space cowboy" meta="Leo · chest plate by Sam Ortega" href="/inbox/sam" />
       <DashedButton label="+ New project · Start from an idea" onPress={() => router.push('/create/start-project')} />

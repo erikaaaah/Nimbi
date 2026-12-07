@@ -6,7 +6,7 @@ import { MakerCard } from '@/components/app/market';
 import { Txt } from '@/components/ds/theme';
 import { makerById } from '@/data/hallola';
 
-/** M1p · Find a maker for one piece of a project (Vigilante's escrima sticks). */
+/** M1p · Find a maker for one piece of a project (Leo's space cowboy chest plate). */
 export default function FindMakerScreen() {
   return (
     <AppScreen
@@ -14,9 +14,9 @@ export default function FindMakerScreen() {
       tab="discover"
       right={<HeaderIcons />}>
       <Txt variant="heading" accessibilityRole="header">
-        Find a maker for your escrima sticks
+        Find a maker for your chest plate
       </Txt>
-      <Txt color="inkMuted">Vigilante · needed by Fri, Oct 24 · showing makers who do props and foam</Txt>
+      <Txt color="inkMuted">Space cowboy · needed by Fri, Oct 24 · showing makers who do props and foam</Txt>
       <SectionHead title="Good matches" />
       <MakerCard maker={makerById('sam')} />
       <MakerCard maker={makerById('ana')} />
