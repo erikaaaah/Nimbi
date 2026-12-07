@@ -21,7 +21,7 @@ const FEE = 0.08;
  */
 export default function ListItemScreen() {
   const { c } = useTheme();
-  const [how, setHow] = useState('Sell');
+  const [how, setHow] = useState<string | null>(null);
   const [photos, setPhotos] = useState<string[]>([]);
   const picker = usePhotoPicker({ title: 'Add photos', multiple: true, onPicked: (more) => setPhotos((p) => [...p, ...more]) });
   const [title, setTitle] = useState('');
@@ -31,7 +31,7 @@ export default function ListItemScreen() {
   const [handover, setHandover] = useState<string[]>([]);
   const [ready, setReady] = useState<string | null>(null);
 
-  const selling = how !== 'Swap';
+  const selling = how === 'Sell' || how === 'Sell or swap';
   const amount = Number(price.replace(/[^0-9.]/g, '')) || 0;
   const youGet = (amount * (1 - FEE)).toFixed(2);
 
@@ -63,10 +63,14 @@ export default function ListItemScreen() {
           </Pressable>
         </ScrollView>
       ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel="Add photos" onPress={picker.open} style={[styles.photos, styles.center, { backgroundColor: c.subtle }]}>
-          <View style={[styles.seam, { borderColor: c.selected }]} />
-          <Txt color="inkMuted">+ Add photos</Txt>
-        </Pressable>
+        <View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add photos" onPress={picker.open} style={[styles.photos, styles.center, { backgroundColor: c.subtle }]}>
+            <View style={[styles.seam, { borderColor: c.selected }]} />
+            <Txt color="inkMuted">+ Add photos</Txt>
+          </Pressable>
+          {/* The empty photo box is pinned to the board until the first photo takes the pin. */}
+          <SewingPin size={64} angle={0} style={styles.pinEmpty} />
+        </View>
       )}
       {picker.ui}
       <Input label="Title" placeholder="e.g. Worbla, 2 sheets, 50×37 cm" value={title} onChangeText={setTitle} />
@@ -122,7 +126,7 @@ export default function ListItemScreen() {
       <Button
         label="List it"
         block
-        disabled={!title.trim() || (selling && amount <= 0) || handover.length === 0}
+        disabled={!how || !title.trim() || (selling && amount <= 0) || handover.length === 0}
         onPress={() => router.replace({ pathname: '/create/posted', params: { kind: 'listing' } })}
       />
     </AppScreen>
@@ -140,6 +144,7 @@ const styles = StyleSheet.create({
   pinned: { transform: [{ rotate: '-1.5deg' }] },
   print: { borderWidth: 4, shadowOpacity: 0.14, shadowRadius: 0, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   pin: { position: 'absolute', top: 2, left: -22, zIndex: 2 },
+  pinEmpty: { position: 'absolute', top: -26, left: 18, zIndex: 2 },
   seam: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: radius.medium - 4, borderWidth: 1.5, borderStyle: 'dashed' },
   preview: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[16], borderRadius: radius.large, shadowOpacity: 0.12, shadowRadius: 0, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   previewSeam: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: radius.large - 4, borderWidth: 1.25, borderStyle: 'dashed', opacity: 0.8 },
