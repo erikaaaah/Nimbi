@@ -151,7 +151,6 @@ export const makerProjects: MakerProject[] = [
   { id: 'gold-masks', maker: 'ana', title: 'Masquerade order', meta: '6 masks · painting', photo: 'masksFlatLay' },
   { id: 'glow-wings-kid', maker: 'rosa', title: 'Glow wings, kid size', meta: 'Wiring the fiber optics', photo: 'glowWings' },
   { id: 'owl-mask-set', maker: 'rosa', title: 'Owl masks for a family', meta: '3 masks · cutting feathers', photo: 'owlMask' },
-  { id: 'fairy-meadow', maker: 'rosa', title: 'Meadow fairy, adult size', meta: 'Cutting the wing film', photo: 'fairyMeadow' },
   { id: 'wig-commission', maker: 'dani', title: 'Rainbow wig commission', meta: 'Wefting color 4 of 7', photo: 'rainbowStreet' },
   { id: 'twin-tails', maker: 'dani', title: 'Twin tails, second pair', meta: 'Styling', photo: 'pinkWigCosplay' },
   { id: 'cyborg-wings', maker: 'alex', title: 'Cyborg wings, lighter frame', meta: 'Reprinting the joints', photo: 'wingedCyborg' },

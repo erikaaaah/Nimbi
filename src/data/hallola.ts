@@ -47,7 +47,6 @@ export const fitModelById = (id: string) => fitModels.find((f) => f.id === id) ?
 export const photos = {
   /** Discover feed photos (Figma D1, v3). */
   wigWaves: require('../../assets/discover/wig-waves.jpg') as ImageSourcePropType,
-  flowerDress: require('../../assets/discover/flower-dress.jpg') as ImageSourcePropType,
   wolfMask: require('../../assets/discover/wolf-mask.jpg') as ImageSourcePropType,
   bumblebeeCat: require('../../assets/discover/bumblebee-cat.jpg') as ImageSourcePropType,
   /**
@@ -163,12 +162,14 @@ export const posts: Post[] = [
     id: 'glowing-mushroom',
     author: 'rosa',
     meta: 'Costumes · Berkeley · 5h',
-    blurb: 'A layered flower dress in tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
-    image: photos.flowerDress,
-    imageLabel: 'Flower dress',
-    title: 'Flower dress',
+    blurb: 'A meadow fairy dress in layered tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
+    // The old flower/butterfly photo is in Figma's Do not use frame.
+    image: lib.fairyMeadow.image,
+    credit: lib.fairyMeadow.credit,
+    imageLabel: 'Meadow fairy dress',
+    title: 'Meadow fairy dress',
     // Figma D1 v3 caption; the detail shows the caption until its D2 screen is built.
-    description: 'A layered flower dress in tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
+    description: 'A meadow fairy dress in layered tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
     materials: [],
     steps: [],
     tools: [],
