@@ -35,12 +35,12 @@ export default function CreateScreen() {
         </Txt>
       </View>
       {CHOICES.map((choice, i) => (
-        <ChoiceCard key={choice.title} title={choice.title} body={choice.body} paper tilt={TILTS[i]} onPress={() => router.push(choice.href)} />
+        <ChoiceCard key={choice.title} title={choice.title} body={choice.body} paper={i} tilt={TILTS[i]} onPress={() => router.push(choice.href)} />
       ))}
       <ChoiceCard
         title="Host an event"
         body="Meetups, swaps, workshops"
-        paper
+        paper={5}
         tilt={TILTS[5]}
         disabled
         trailing={

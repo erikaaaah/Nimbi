@@ -20,6 +20,7 @@ import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space, shadow } from '@/constants/tokens';
 import { people, type Person, type PersonId } from '@/data/hallola';
 
+import { PaperStrip } from './paper-strip';
 import { STUDIO_LOGOS } from './studio-logos';
 
 /**
@@ -371,8 +372,11 @@ export function ChoiceCard({
   disabled?: boolean;
   /** A fabric patch: a sewn line just inside the edge and a soft shadow. */
   stitched?: boolean;
-  /** A paper tile on the board (P1): a soft shadow, no stitches (you don't sew paper). */
-  paper?: boolean;
+  /**
+   * A strip of paper cut with scissors (P1): sharp, slightly uneven corners and a soft shadow, no
+   * stitches (you don't sew paper). The number picks the cut, so neighbors aren't cut alike.
+   */
+  paper?: boolean | number;
   /** Degrees off straight, for cards laid on the board by hand. */
   tilt?: number;
   /** Extras drawn over the card, such as a sewing pin. */
@@ -394,9 +398,11 @@ export function ChoiceCard({
           backgroundColor: state === 'pressed' ? c.subtle : c.surface,
           borderColor: state === 'hover' ? c.inkMuted : c.border,
         },
-        (stitched || paper) && styles.stitchedCard,
+        stitched && styles.stitchedCard,
+        paper !== undefined && paper !== false && styles.paperCard,
         tilt ? { transform: [{ rotate: `${tilt}deg` }] } : null,
       ]}>
+      {paper !== undefined && paper !== false ? <PaperStrip cut={typeof paper === 'number' ? paper : 0} pressed={state === 'pressed'} /> : null}
       {stitched ? <View pointerEvents="none" style={[styles.stitch, { borderColor: c.inkMuted }]} /> : null}
       <View style={styles.flex}>
         <Txt variant="bodyStrong" color={disabled ? 'inkDisabled' : 'ink'}>
@@ -832,6 +838,8 @@ const styles = StyleSheet.create({
   },
   cta: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[16], borderRadius: radius.large },
   stitchedCard: { boxShadow: `0 2px 6px ${shadow.button}` },
+  // The strip draws its own cut edge and shadow, so the card itself is see-through and square.
+  paperCard: { backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0 },
   stitch: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderWidth: 1.25, borderStyle: 'dashed', borderRadius: radius.medium },
   choice: {
     flexDirection: 'row',
