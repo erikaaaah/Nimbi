@@ -55,8 +55,11 @@ const tex = (file: ImageSourcePropType, tint: number): TextureLook => ({ source:
  * so a higher tint means a quieter texture. One texture per screen, never behind photos.
  */
 const TEXTURES = {
-  /** Everyday: profile card, sign-up, log-in, verify, onboarding. Oatmeal linen; in Dark it becomes Night weave so it still reads as cloth. */
-  linen: { light: tex(require('../../../assets/textures/linen-oat.jpg'), 0.6), dark: tex(require('../../../assets/textures/night-weave.jpg'), 0.45) },
+  /**
+   * Everyday: profile card, sign-up, log-in, verify, onboarding. Oatmeal linen in both modes: a
+   * light wash in Light, a dark Night wash in Dark. Flat weave, so it never looks like it recedes.
+   */
+  linen: { light: tex(require('../../../assets/textures/linen-oat.jpg'), 0.6), dark: tex(require('../../../assets/textures/linen-oat.jpg'), 0.85) },
   /** The original barely-there linen, for surfaces that should stay almost plain. */
   linenPale: { light: tex(require('../../../assets/textures/linen.jpg'), 0.9), dark: tex(require('../../../assets/textures/linen.jpg'), 0.9) },
   /** Maker moments: maker profile and studio headers, the commission invitation. */

@@ -26,7 +26,7 @@ export function StitchDivider() {
  * How much of the background color covers each fabric on a seamed screen: quieter than the
  * textures' own tints, so fields and labels stay easy to read.
  */
-export const SEAM_TINT = { top: 0.95, bottom: { light: 0.82, dark: 0.65 } } as const;
+export const SEAM_TINT = { top: 0.95, bottom: { light: 0.82, dark: 0.86 } } as const;
 
 const wobble = (x: number) => 11 + 1.6 * Math.sin(x / 38) + 1.1 * Math.sin(x / 17 + 1.3);
 
