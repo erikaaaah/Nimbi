@@ -17,7 +17,13 @@ export type MyTutorial = {
   id: string;
   title: string;
   video?: TutorialVideo;
+  /** A photo of the finished piece, on this phone. Shown where the tutorial is listed. */
+  cover?: string;
   steps: string[];
+  /** An optional photo for each step, in the same order as `steps`. */
+  stepPhotos?: (string | null)[];
+  /** General, Spooky, Gory or graphic, or Revealing: what families can filter out for kids. */
+  content?: string;
   level?: string;
   need: string[];
   time?: string;

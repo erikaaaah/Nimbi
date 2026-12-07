@@ -19,12 +19,15 @@ export function TagsField({
   onChange,
   placeholder = 'Add one',
   suggestions,
+  quiet,
 }: {
   label: string;
   value: string[];
   onChange: (next: string[]) => void;
   placeholder?: string;
   suggestions?: string[];
+  /** The small grey label, for posting forms. */
+  quiet?: boolean;
 }) {
   const { c } = useTheme();
   const [adding, setAdding] = useState(false);
@@ -42,7 +45,7 @@ export function TagsField({
           {label}
         </Txt>
       ) : (
-        <FieldLabel>{label}</FieldLabel>
+        <FieldLabel quiet={quiet}>{label}</FieldLabel>
       )}
       <View style={styles.row}>
         {suggestions
