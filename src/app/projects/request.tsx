@@ -21,7 +21,7 @@ import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Sheet } from '@/components/app/sheet';
 import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
 import { Texture } from '@/components/ds/art';
-import { Button, Input, Tag } from '@/components/ds/controls';
+import { Button, Input, OptionCard, Tag } from '@/components/ds/controls';
 import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
@@ -90,7 +90,15 @@ export default function RequestQuoteScreen() {
       <Byline person={maker} prefix="To" detail={REPLIES[maker] ?? 'Usually replies within a day'} />
 
       <FieldLabel>{"What you'd like"}</FieldLabel>
-      <ChipChoice options={['Make it for me', 'Write me a plan']} value={what} onChange={setWhat} />
+      {/* One choice in a question: option cards, the selected one marked with the sewn button. */}
+      <View style={styles.options}>
+        {[
+          { title: 'Make it for me', body: `${first} makes the whole piece` },
+          { title: 'Write me a plan', body: 'A sketch and materials list you make from' },
+        ].map((o) => (
+          <OptionCard key={o.title} title={o.title} description={o.body} selected={what === o.title} onPress={() => setWhat(o.title)} />
+        ))}
+      </View>
 
       <Input label="Your idea" value={idea} onChangeText={setIdea} multiline />
 
@@ -299,6 +307,7 @@ export default function RequestQuoteScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  options: { gap: space[12] },
   board: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   add: { width: 96, height: 96, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
