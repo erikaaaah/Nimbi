@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { ClipPath, Defs, Image as SvgImage, Path } from 'react-native-svg';
 
+import { textureLook } from '@/components/ds/art';
 import { useTheme } from '@/components/ds/theme';
 
 /**
@@ -18,12 +19,15 @@ const CUTS: [number, number][][] = [
 ];
 
 /**
- * A strip of paper cut with scissors (Figma P1): sharp corners, edges a little off true, a soft
- * shadow under it. Paper is laid down, never stitched. Sits behind a card's content.
+ * A strip of paper cut with scissors (Figma P1): watercolor paper, sharp corners, edges a little
+ * off true, a soft shadow under it. Paper is laid down, never stitched. Sits behind a card's content.
  */
 export function PaperStrip({ cut = 0, pressed }: { cut?: number; pressed?: boolean }) {
   const { c, scheme } = useTheme();
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const clipId = `cut${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  // The watercolor paper, under a Surface wash so its tooth is barely there.
+  const paper = textureLook('paper', scheme);
   const j = CUTS[cut % CUTS.length];
   const d = (dx: number, dy: number) =>
     size
@@ -37,7 +41,14 @@ export function PaperStrip({ cut = 0, pressed }: { cut?: number; pressed?: boole
       {size ? (
         <Svg width={size.w + 8} height={size.h + 8} style={styles.svg}>
           <Path d={d(4 + 1, 4 + 3)} fill="#000" opacity={scheme === 'dark' ? 0.45 : 0.1} />
-          <Path d={d(4, 4)} fill={pressed ? c.subtle : c.surface} />
+          <Defs>
+            <ClipPath id={clipId}>
+              <Path d={d(4, 4)} />
+            </ClipPath>
+          </Defs>
+          <Path d={d(4, 4)} fill={c.surface} />
+          <SvgImage href={paper.source} x={0} y={0} width={size.w + 8} height={size.h + 8} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clipId})`} />
+          <Path d={d(4, 4)} fill={pressed ? c.subtle : c.surface} opacity={pressed ? 0.85 : paper.tint} />
         </Svg>
       ) : null}
     </View>

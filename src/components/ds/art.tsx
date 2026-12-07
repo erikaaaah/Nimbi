@@ -70,6 +70,11 @@ const TEXTURES = {
   nightWeave: { light: tex(require('../../../assets/textures/night-weave.jpg'), 0.35), dark: tex(require('../../../assets/textures/night-weave.jpg'), 0.35) },
   /** Print, packaging and ads. Too busy behind text: content goes on a stitched Paper card. */
   burlap: { light: tex(require('../../../assets/textures/burlap.jpg'), 0.8), dark: tex(require('../../../assets/textures/burlap.jpg'), 0.8) },
+  /**
+   * Watercolor (cold-press) paper (photo: Olga Thelavart, Unsplash). Paper tiles laid on the grid,
+   * like the choice strips on What are you sharing? Very subtle: a strong Surface wash on top.
+   */
+  paper: { light: tex(require('../../../assets/textures/paper.jpg'), 0.65), dark: tex(require('../../../assets/textures/paper.jpg'), 0.9) },
   /** Print and packaging. */
   kraft: { light: tex(require('../../../assets/textures/kraft.jpg'), 0.2), dark: tex(require('../../../assets/textures/kraft.jpg'), 0.2) },
 } as const;
