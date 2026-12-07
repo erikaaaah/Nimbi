@@ -383,6 +383,27 @@ export const listings: Listing[] = [
     sellerDetail: 'Props · Oakland · 4.8 ★ (12)',
   },
   {
+    id: 'sewing-box',
+    category: 'Materials & supplies',
+    type: 'Sewing notions',
+    condition: 'Used',
+    kind: 'Free',
+    title: 'Vintage sewing box, full of notions',
+    short: 'Vintage sewing box',
+    seller: 'dani',
+    meta: 'Dani Sato · SF · free to a good home',
+    fact: 'Pickup this week',
+    label: 'Sewing box',
+    // Photo: Figma 5655:13057 (Annie Spratt, CC0). Add assets/market/sewing-box.jpg, then set image here.
+    section: 'swaps',
+    facts: [
+      { label: 'Inside', value: 'Ribbons, lace, zippers, spools and buckles' },
+      { label: 'Handover', value: 'Pickup in SF' },
+    ],
+    about: 'An old tin sewing box, still packed with trims and notions. Free to someone who will use it.',
+    sellerDetail: 'Wigs and sewing · SF · 4.9 ★ (38)',
+  },
+  {
     id: 'led-lights',
     category: 'Materials & supplies',
     type: 'LEDs and electronics',
