@@ -66,7 +66,7 @@ export const photos = {
   fairyWings: require('../../assets/onboarding/butterfly-wings.jpg') as ImageSourcePropType,
   /** Rosa's sketch for Mia's fairy costume, sent with the quote (C4). */
   fairySketch: require('../../assets/projects/fairy-sketch.jpg') as ImageSourcePropType,
-  /** Rosa's progress photo: a wing frame with the printed cotton on (C5). */
+  /** Erika's wing frame with printed cotton. Reserved for her new-project demo: not used on Rosa's screens. */
   wingProgress: require('../../assets/projects/wing-progress.jpg') as ImageSourcePropType,
   /** Marisol's Vigilante sketch. Reserved for Madison's demo; MU1 now marks up the fairy sketch. */
   vigilanteSketch: require('../../assets/projects/vigilante-sketch.jpg') as ImageSourcePropType,

@@ -1,3 +1,4 @@
+import { lib } from '@/data/library';
 import { router } from 'expo-router';
 import { Image, StyleSheet, View } from 'react-native';
 
@@ -41,13 +42,13 @@ export default function CommissionScreen() {
         {/* The box keeps the ratio; an Image with aspectRatio alone grows too tall on web. */}
         <View style={styles.photoBox}>
           <Image
-            source={photos.wingProgress}
+            source={lib.sewingTable.image}
             resizeMode="cover"
             style={styles.fill}
-            accessibilityLabel="A wing frame covered in printed cotton, on Rosa's worktable"
+            accessibilityLabel="Rosa's sewing machine and worktable, mid-project"
           />
         </View>
-        <Txt>Wire frames are shaped and the fabric is on. The border gets painted tomorrow.</Txt>
+        <Txt>Both wings are cut and the edges are stitched. The straps go on tomorrow.</Txt>
       </Panel>
 
       <Button label="Message Rosa" variant="secondary" block onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: 'rosa' } })} />
