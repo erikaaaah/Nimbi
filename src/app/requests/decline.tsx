@@ -8,8 +8,8 @@ import { Txt } from '@/components/ds/theme';
 
 /** K7 · Decline (Rosa's view): a kind, short reason, and optionally someone better suited. */
 export default function DeclineScreen() {
-  const [reason, setReason] = useState('Not enough time');
-  const [note, setNote] = useState("Not enough time to do it well before Oct 31. I'd love to for next year!");
+  const [reason, setReason] = useState<string | null>(null);
+  const [note, setNote] = useState('');
   const [suggest, setSuggest] = useState<string[]>([]);
   return (
     <AppScreen title="Decline" tab="projects">

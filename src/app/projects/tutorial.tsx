@@ -9,15 +9,14 @@ import { Button, Tag } from '@/components/ds/controls';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
 
-const NEED = ['Lace-front wig', 'Strong-hold gel', 'Hair dryer', 'Wig head', 'Rat-tail comb'];
+const NEED = ['Fabric, 2 yd', 'Lining, 2 yd', 'Fabric scissors', 'Pins', 'Sewing machine', 'Ribbon for the ties'];
 const STEPS = [
-  { at: 'Step 1 · 0:45', text: 'Pin the wig to the head and section it into spikes.' },
-  { at: 'Step 2 · 3:10', text: 'Gel each section from root to tip, then twist.' },
-  { at: 'Step 3 · 6:30', text: 'Dry each spike upward on a low setting.' },
-  { at: 'Step 4 · 9:15', text: 'Seal with spray and trim the tips.' },
+  { at: 'Step 1 · 0:40', text: 'Fold the fabric and cut two half-circle panels, with a neck curve.' },
+  { at: 'Step 2 · 3:20', text: 'Cut the lining the same way, from the same pattern.' },
+  { at: 'Step 3 · 6:05', text: 'Pin the shell to the lining, right sides together, and sew around the edge.' },
+  { at: 'Step 4 · 9:30', text: 'Leave the neck open, turn it right side out and press the seams.' },
 ];
 const PROJECTS = [
-  { title: 'Vigilante', body: 'Halloween · 1 of 5 pieces done' },
   { title: 'Fairy', body: 'Mia · made by Rosa Diaz' },
   { title: 'Space cowboy', body: 'Leo · chest plate by Sam Ortega' },
 ];
@@ -29,13 +28,13 @@ export default function TutorialScreen() {
   const [addedTo, setAddedTo] = useState<string | null>(null);
   return (
     <AppScreen title="Tutorial" tab="projects">
-      <Thumb label="Wig · video, 12:40" height={220} />
+      <Thumb label="Sewing · video, 14:20" height={220} />
       <Tag kind="forSale" label="Tutorial" />
       <Txt variant="caption" color="inkMuted">
-        Video · 12 min · 6 steps · beginner
+        Video · 14 min · 6 steps · beginner
       </Txt>
       <Txt variant="heading" accessibilityRole="header">
-        Spiky anime wig, from a flat lace-front
+        Sew a simple lined cape
       </Txt>
       <Byline person="dani" detail="Wigs and sewing · San Francisco" onPress={() => router.push({ pathname: '/profile/maker/[id]', params: { id: 'dani' } })} />
 

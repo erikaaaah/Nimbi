@@ -54,7 +54,7 @@ export default function VigilanteScreen() {
       </View>
 
       <FieldLabel>Saved tutorials · 1</FieldLabel>
-      <ListingRow imageLabel="Tutorial" tag="Tutorial" title="Spiky anime wig, from a flat lace-front" meta="Dani Sato · 6 steps · beginner" href="/projects/tutorial" />
+      <ListingRow imageLabel="Tutorial" tag="Tutorial" title="Sew a simple lined cape" meta="Dani Sato · 6 steps · beginner" href="/projects/tutorial" />
 
       <Button label="Commission a piece" block onPress={() => router.push('/market/find-maker')} />
       <View style={styles.row}>

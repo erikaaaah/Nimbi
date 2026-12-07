@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
@@ -20,9 +20,12 @@ export default function PricesScreen() {
   const { ready, settings } = useMyCommissions();
   const [prices, setPrices] = useState<Record<string, string>>({});
   const [open, setOpen] = useState<string | null>(null);
-  useEffect(() => {
-    if (ready) setPrices(Object.fromEntries(settings.bands.map((b) => [b.name, b.price])));
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Fill the form once from what's saved, during render rather than in an effect (one render, no flash).
+  const [loaded, setLoaded] = useState(false);
+  if (ready && !loaded) {
+    setLoaded(true);
+    setPrices(Object.fromEntries(settings.bands.map((b) => [b.name, b.price])));
+  }
 
   const items = settings.makes;
   const done = async () => {

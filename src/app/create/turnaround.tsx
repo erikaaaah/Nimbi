@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { ChipChoice, FieldLabel, Panel } from '@/components/app/blocks';
@@ -13,12 +13,14 @@ export default function TurnaroundScreen() {
   const [usual, setUsual] = useState<string | null>(null);
   const [rush, setRush] = useState(false);
   const [fee, setFee] = useState('');
-  useEffect(() => {
-    if (!ready) return;
+  // Fill the form once from what's saved, during render rather than in an effect (one render, no flash).
+  const [loaded, setLoaded] = useState(false);
+  if (ready && !loaded) {
+    setLoaded(true);
     setUsual(settings.turnaround);
     setRush(settings.rush);
     setFee(settings.rushFee);
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
   return (
     <AppScreen title="Turnaround">
       <Txt variant="heading" accessibilityRole="header">
@@ -29,7 +31,7 @@ export default function TurnaroundScreen() {
       <ChipChoice options={['1 week', '2–3 weeks', '4–6 weeks', 'Longer']} value={usual} onChange={setUsual} />
       <Panel>
         <Switch label="Take rush orders" value={rush} onValueChange={setRush} />
-        {rush ? <Input label="Rush fee" placeholder="e.g. +20%" value={fee} onChangeText={setFee} /> : null}
+        {rush ? <Input label="Rush fee" value={fee} onChangeText={setFee} /> : null}
       </Panel>
       <Button
         label="Done"

@@ -64,8 +64,8 @@ export default function ShareWorkScreen() {
       <Txt variant="bodyStrong" accessibilityRole="header">
         How it was made
       </Txt>
-      <TagsField label="Materials" value={materials} onChange={setMaterials} placeholder="e.g. Worbla" suggestions={['EVA foam', 'Contact cement', 'Plasti Dip']} />
-      <TagsField label="Techniques" value={techniques} onChange={setTechniques} placeholder="e.g. Sanding" suggestions={['Heat forming', 'Weathering']} />
+      <TagsField label="Materials" value={materials} onChange={setMaterials} suggestions={['EVA foam', 'Contact cement', 'Plasti Dip']} />
+      <TagsField label="Techniques" value={techniques} onChange={setTechniques} suggestions={['Heat forming', 'Weathering']} />
       <Switch label={'Show "Commission something like this"'} value={commission} onValueChange={setCommission} />
       <Button
         label="Post"

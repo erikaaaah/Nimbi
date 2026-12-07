@@ -7,6 +7,7 @@ import { ChipChoice, ChoiceCard, FieldLabel, SelectField, TextLink } from '@/com
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
 import { Notion } from '@/components/ds/notions';
+import { SewingPin } from '@/components/ds/sewing-pin';
 import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
 import { Texture } from '@/components/ds/art';
 import { Txt, useTheme } from '@/components/ds/theme';
@@ -22,6 +23,12 @@ const HOW: { how: How; title: string; body: string; detail: string }[] = [
 ];
 const TONE: Record<How, TagKind> = { Commission: 'project', Me: 'new', Buy: 'forSale', Swap: 'forSale', 'Not decided': 'forSale' };
 
+/** "How will you get the wings?" for the piece you tapped; "it" while the name is empty. */
+const pieceQuestion = (name?: string) => {
+  const n = name?.trim();
+  return n ? `How will you get the ${n.charAt(0).toLowerCase()}${n.slice(1)}?` : 'How will you get it?';
+};
+
 /** P6 · Start a project, and P6b · How will you get it? (one piece at a time). */
 export default function StartProjectScreen() {
   const { c } = useTheme();
@@ -33,8 +40,10 @@ export default function StartProjectScreen() {
   const [choosing, setChoosing] = useState<number | null>(null);
   // The name a piece had when its sheet opened, so clearing the field by accident doesn't lose it.
   const [before, setBefore] = useState('');
+  const [renaming, setRenaming] = useState(false);
   const openPiece = (i: number) => {
     setBefore(pieces[i].name);
+    setRenaming(false);
     setChoosing(i);
   };
   const closePiece = () => {
@@ -56,7 +65,7 @@ export default function StartProjectScreen() {
 
   return (
     <AppScreen title="New project" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
-      {/* A plain photo box, as on Share work (no stitched border, no pin on this screen). */}
+      {/* A plain photo box with the pin, as on Share work (no stitched border). */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Add pictures for the look"
@@ -66,6 +75,8 @@ export default function StartProjectScreen() {
           router.push({ pathname: '/projects/look-board', params: { fresh: '1', name: name.trim(), model: who ?? '', pieces: pieces.map((p) => p.name).join('|') } })
         }>
         <Txt color="inkMuted">+ Add pictures for the look</Txt>
+        {/* The screen's one pin, level along the empty box's top edge, as on Share work. */}
+        <SewingPin size={72} angle={0} style={styles.pin} />
       </Pressable>
       <Input label="Name" value={name} onChangeText={setName} />
 
@@ -151,48 +162,57 @@ export default function StartProjectScreen() {
       <Sheet
         visible={choosing !== null}
         onClose={closePiece}
-        title="Edit piece">
-        {/* Fix a typo right here: the name updates as you type. Emptied, it goes back to what it was. */}
-        <Input
-          label="Piece"
-          value={choosing !== null ? (pieces[choosing]?.name ?? '') : ''}
-          onChangeText={(v) => {
-            if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, name: v } : p)));
-          }}
-          inputProps={{ returnKeyType: 'done', autoCapitalize: 'sentences' }}
-        />
-        <FieldLabel>How will you get it?</FieldLabel>
-        <Txt variant="caption" color="inkMuted">
-          You can change your mind any time.
-        </Txt>
-        {HOW.map((h) => (
-          <ChoiceCard
-            key={h.how}
-            title={h.title}
-            body={h.body}
+        center
+        // Names the piece you tapped: "How will you get the lantern?" Keeps the name while it slides away.
+        title={pieceQuestion(choosing !== null ? pieces[choosing]?.name || before : before)}
+        note="You can change your mind any time.">
+        <View style={styles.howList}>
+          {HOW.map((h) => (
+            <ChoiceCard
+              key={h.how}
+              title={h.title}
+              body={h.body}
+              onPress={() => {
+                if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, how: h.how } : p)));
+                closePiece();
+              }}
+            />
+          ))}
+        </View>
+        <TextLink center label="Decide later" onPress={closePiece} />
+        {/* Quieter, below the question: fix a typo in the name, or take the piece off the list. */}
+        {renaming ? (
+          <Input
+            label="Piece name"
+            value={choosing !== null ? (pieces[choosing]?.name ?? '') : ''}
+            onChangeText={(v) => {
+              if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, name: v } : p)));
+            }}
+            inputProps={{ returnKeyType: 'done', autoCapitalize: 'sentences', autoFocus: true, onSubmitEditing: () => setRenaming(false) }}
+          />
+        ) : null}
+        <View style={styles.pieceActions}>
+          {renaming ? null : <TextLink label="Rename" tone="inkMuted" underline={false} onPress={() => setRenaming(true)} />}
+          <TextLink
+            label="Remove piece"
+            tone="inkMuted"
+            underline={false}
             onPress={() => {
-              if (choosing !== null) setPieces(pieces.map((p, i) => (i === choosing ? { ...p, how: h.how } : p)));
-              closePiece();
+              if (choosing !== null) setPieces(pieces.filter((_, i) => i !== choosing));
+              setChoosing(null);
             }}
           />
-        ))}
-        <TextLink center label="Decide later" tone="ink" onPress={closePiece} />
-        <TextLink
-          center
-          label="Remove piece"
-          tone="alert"
-          onPress={() => {
-            if (choosing !== null) setPieces(pieces.filter((_, i) => i !== choosing));
-            setChoosing(null);
-          }}
-        />
+        </View>
       </Sheet>
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  howList: { gap: space[8] },
+  pieceActions: { flexDirection: 'row', justifyContent: 'center', gap: space[24] },
   flex: { flex: 1 },
+  pin: { position: 'absolute', top: -2, right: space[12] },
   photos: { height: 160, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   intro: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   piece: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[12], borderRadius: radius.medium, borderWidth: borderWidth.default },

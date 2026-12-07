@@ -20,7 +20,7 @@ export default function WriteQuoteScreen() {
   const [rush, setRush] = useState('$0');
   const [deposit, setDeposit] = useState('$20');
   const [ready, setReady] = useState('Wed, Oct 29');
-  const [fit, setFit] = useState('From measurements');
+  const [fit, setFit] = useState<string | null>(null);
   const [note, setNote] = useState(
     "I'll make the wings. You sew the skirt: two layers of lavender tulle on an elastic waist. Tip sheet coming with the quote.",
   );

@@ -134,7 +134,7 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
           {areaNote}
         </Txt>
       ) : null}
-      <TagsField label="Skills · also added when you tag your work" value={skills} onChange={setSkills} placeholder="e.g. Sculpting" />
+      <TagsField label="Skills · also added when you tag your work" value={skills} onChange={setSkills} />
 
       <FieldLabel>Show on my profile</FieldLabel>
       <ChipChoice

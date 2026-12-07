@@ -79,7 +79,7 @@ export default function MeasurementsScreen() {
         <Txt color="inkMuted">{`No measurements yet. Add them so ${first} can size it.`}</Txt>
       )}
 
-      <Input label="Usual size (optional)" placeholder="e.g. Kids 8" value={size} onChangeText={setSize} />
+      <Input label="Usual size (optional)" value={size} onChangeText={setSize} />
 
       <Button label="Send request" block onPress={send} />
       <Button

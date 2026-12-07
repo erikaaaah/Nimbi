@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { ChipChoice, FieldLabel } from '@/components/app/blocks';
@@ -12,11 +12,13 @@ export default function DepositScreen() {
   const { ready, settings } = useMyCommissions();
   const [much, setMuch] = useState<string | null>(null);
   const [when, setWhen] = useState<string | null>(null);
-  useEffect(() => {
-    if (!ready) return;
+  // Fill the form once from what's saved, during render rather than in an effect (one render, no flash).
+  const [loaded, setLoaded] = useState(false);
+  if (ready && !loaded) {
+    setLoaded(true);
     setMuch(settings.deposit);
     setWhen(settings.depositWhen);
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
   return (
     <AppScreen title="Deposit">
       <Txt variant="heading" accessibilityRole="header">

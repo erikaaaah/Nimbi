@@ -17,8 +17,8 @@ export default function CheckoutScreen() {
   const l = listingById(id);
   const seller = people[l.seller].name;
   const first = seller.split(' ')[0];
-  const [handover, setHandover] = useState(`Ship · $${SHIPPING}`);
-  const ship = handover.startsWith('Ship');
+  const [handover, setHandover] = useState<string | null>(null);
+  const ship = !!handover?.startsWith('Ship');
   const price = l.price ?? 0;
   const total = price + (ship ? SHIPPING : 0);
 
@@ -71,7 +71,7 @@ export default function CheckoutScreen() {
       <Txt variant="caption" color="inkMuted">
         {`${first} is paid when you confirm it arrived. Protected if it doesn't.`}
       </Txt>
-      <Button label={`Pay ${money(total)}`} block onPress={() => router.replace({ pathname: '/market/order-placed', params: { id: l.id } })} />
+      <Button label={`Pay ${money(total)}`} block disabled={!handover} onPress={() => router.replace({ pathname: '/market/order-placed', params: { id: l.id } })} />
     </AppScreen>
   );
 }

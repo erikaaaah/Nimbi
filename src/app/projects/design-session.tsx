@@ -26,9 +26,9 @@ const PIECES: { piece: string; who: string; notion: NotionName }[] = [
  */
 export default function DesignSessionScreen() {
   const [option, setOption] = useState('Option A');
-  const [wings, setWings] = useState('Umbrella frame');
+  const [wings, setWings] = useState<string | null>(null);
   const [skirt, setSkirt] = useState<string[]>(['Tulle and elastic']);
-  const [warmth, setWarmth] = useState('Fleece underlayer');
+  const [warmth, setWarmth] = useState<string | null>(null);
 
   const choices = [
     { label: 'Wings', node: <ChipChoice options={['Umbrella frame', 'Foam dome']} value={wings} onChange={setWings} /> },

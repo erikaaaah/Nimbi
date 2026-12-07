@@ -8,8 +8,8 @@ import { Txt } from '@/components/ds/theme';
 
 /** K6 · Post an update (Rosa's view). */
 export default function PostUpdateScreen() {
-  const [text, setText] = useState('Wire frames are shaped and the fabric is on. The border gets painted tomorrow.');
-  const [kind, setKind] = useState('Just an update');
+  const [text, setText] = useState('');
+  const [kind, setKind] = useState<string | null>(null);
   return (
     <AppScreen title="Update" tab="projects">
       <Tag kind="commission" label="Rosa's view" />

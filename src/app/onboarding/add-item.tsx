@@ -17,7 +17,7 @@ import { Txt } from '@/components/ds/theme';
 export default function AddItemScreen() {
   const [uris, setUris] = useState<string[]>([]);
   const [what, setWhat] = useState(SAMPLE_ITEM.title);
-  const [how, setHow] = useState('Heat-formed EVA foam over a 3D-printed base, sealed, then hand-painted.');
+  const [how, setHow] = useState('');
   const [materials, setMaterials] = useState(['EVA foam', '3D-printed base', 'Acrylic paint']);
   const [tools, setTools] = useState(['Heat gun', 'Rotary tool', '3D printer']);
 
@@ -41,14 +41,12 @@ export default function AddItemScreen() {
         value={materials}
         onChange={setMaterials}
         suggestions={['EVA foam', '3D-printed base', 'Acrylic paint', 'Contact cement', 'Worbla']}
-        placeholder="e.g. Resin"
       />
       <TagsField
         label="Tools"
         value={tools}
         onChange={setTools}
         suggestions={['Heat gun', 'Rotary tool', 'Airbrush', '3D printer']}
-        placeholder="e.g. Sander"
       />
 
       <Txt variant="headingSmall" accessibilityRole="header">

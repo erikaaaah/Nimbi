@@ -19,6 +19,7 @@ export function Sheet({
   footer,
   children,
   onDismiss,
+  center,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -28,6 +29,8 @@ export function Sheet({
   note?: string;
   footer?: ReactNode;
   children: ReactNode;
+  /** Centre the title and note, for a sheet that asks one question. */
+  center?: boolean;
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -50,11 +53,15 @@ export function Sheet({
           <View style={[styles.grabber, { backgroundColor: c.border }]} />
           <ScrollView contentContainerStyle={styles.body} bounces={false} keyboardShouldPersistTaps="handled">
             {title ? (
-              <Txt variant="headingSmall" accessibilityRole="header">
+              <Txt variant="headingSmall" accessibilityRole="header" style={center && styles.centerText}>
                 {title}
               </Txt>
             ) : null}
-            {note ? <Txt color="inkMuted">{note}</Txt> : null}
+            {note ? (
+              <Txt color="inkMuted" style={[center && styles.centerText, center && !!title && styles.tuckedNote]}>
+                {note}
+              </Txt>
+            ) : null}
             {children}
           </ScrollView>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
@@ -76,5 +83,8 @@ const styles = StyleSheet.create({
   },
   grabber: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: space[8] },
   body: { paddingHorizontal: screenMargin, paddingBottom: space[16], gap: space[12] },
+  centerText: { textAlign: 'center' },
+  // A centred question and its note read as one block.
+  tuckedNote: { marginTop: -space[8] },
   footer: { paddingHorizontal: screenMargin, flexDirection: 'row', alignItems: 'center', gap: space[16] },
 });

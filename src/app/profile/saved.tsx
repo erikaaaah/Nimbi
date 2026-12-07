@@ -33,7 +33,7 @@ export default function SavedScreen() {
         </>
       ) : null}
       {tab.startsWith('Tutorials') ? (
-        <ListingRow imageLabel="Wig" title="Spiky anime wig, from a flat lace-front" meta="Dani Sato · Video · 12 min · beginner" href="/projects/tutorial" />
+        <ListingRow imageLabel="Sewing" title="Sew a simple lined cape" meta="Dani Sato · Video · 14 min · beginner" href="/projects/tutorial" />
       ) : null}
       <Txt variant="caption" color="inkMuted">
         {"Saved work is private. Makers don't see who saved it."}
