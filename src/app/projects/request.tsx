@@ -19,7 +19,10 @@ import { Calendar, formatDay, fromToday } from '@/components/app/calendar';
 import { FitModelAvatar, FitModelMenu, fitModelSummary } from '@/components/app/fit-model';
 import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Sheet } from '@/components/app/sheet';
+import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
+import { Texture } from '@/components/ds/art';
 import { Button, Input, Tag } from '@/components/ds/controls';
+import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { lookBoards, people, type PersonId } from '@/data/hallola';
@@ -44,14 +47,11 @@ export default function RequestQuoteScreen() {
   const first = name.split(' ')[0];
   const { c } = useTheme();
 
-  const [what, setWhat] = useState('Make it for me');
+  // Starts blank: nothing chosen, nothing written (Figma C1).
+  const [what, setWhat] = useState<string | null>(null);
   const forSam = maker === 'sam';
-  const [who, setWho] = useState(forSam ? 'marisol' : 'mia');
-  const [idea, setIdea] = useState(
-    forSam
-      ? 'Two lightweight escrima sticks for my Vigilante costume, black with blue grip tape. They need to be convention-safe.'
-      : 'Fairy wings that sparkle, teal and lavender, light enough to wear all night. The rest needs to be warm for trick-or-treating.',
-  );
+  const [who, setWho] = useState<string | null>(null);
+  const [idea, setIdea] = useState('');
   const [board, setBoard] = useState<string | null>(null);
   const [extra, setExtra] = useState<string[]>([]);
   const [pinterest, setPinterest] = useState('');
@@ -75,27 +75,117 @@ export default function RequestQuoteScreen() {
   const picker = usePhotoPicker({ title: 'Add reference images', multiple: true, onPicked: (more) => setExtra((e) => [...e, ...more]) });
   // Starts empty: tap the field to pick a day on the calendar.
   const [deadline, setDeadline] = useState<Date | null>(null);
-  const [budget, setBudget] = useState('Under $150');
+  const [budget, setBudget] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'board' | 'date' | null>(null);
 
   const { models } = useMyFitModels();
-  const model = models.find((m) => m.id === who) ?? models[0];
+  const model = models.find((m) => m.id === who);
   const [whoOpen, setWhoOpen] = useState(false);
-  // Mia's notes from Figma C1; Sam's request starts with none.
-  const [known, setKnown] = useState<string[]>(forSam ? [] : ['Sensitive to scratchy fabrics', 'Moves a lot', 'Wears it over warm layers']);
-  const [note, setNote] = useState(
-    forSam
-      ? ''
-      : "She can't stand tags or scratchy seams, and she'll be twirling all night. It's cold on Halloween, so the wings need to fit over a puffer jacket.",
-  );
+  const [known, setKnown] = useState<string[]>([]);
+  const [note, setNote] = useState('');
   const attached = lookBoards.find((b) => b.id === board);
 
   return (
-    <AppScreen title="Request a quote" tab="projects">
+    <AppScreen title="Request a quote" tab="projects" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
       <Byline person={maker} prefix="To" detail={REPLIES[maker] ?? 'Usually replies within a day'} />
 
       <FieldLabel>{"What you'd like"}</FieldLabel>
       <ChipChoice options={['Make it for me', 'Write me a plan']} value={what} onChange={setWhat} />
+
+      <Input label="Your idea" value={idea} onChangeText={setIdea} multiline />
+
+      {/* Reference images: whatever shows the look, laid out like a mood board. Nothing is required. */}
+      <FieldLabel>Reference images (optional)</FieldLabel>
+      <Txt variant="caption" color="inkMuted">
+        {`Anything that shows the look: photos, sketches, screenshots, fabric. ${first} sees them together, like a mood board.`}
+      </Txt>
+      {extra.length ? (
+        <View style={styles.collage} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
+          {extra.map((uri, i) => (
+            <View key={uri}>
+              <Image
+                source={{ uri }}
+                style={[styles.ref, { width: tile, height: tile, borderColor: c.surface, shadowColor: c.ink, transform: [{ rotate: TILT[i % TILT.length] }] }]}
+                accessibilityLabel={`Reference image ${i + 1}`}
+              />
+              {/* The first image is pinned to the board. */}
+              {i === 0 ? <SewingPin size={60} angle={0} style={styles.pinSmall} /> : null}
+            </View>
+          ))}
+          <Pressable accessibilityRole="button" accessibilityLabel="Add more reference images" onPress={picker.open} style={[styles.addTile, { width: tile, height: tile, backgroundColor: c.subtle }]}>
+            <Txt variant="bodyStrong" color="inkMuted" style={styles.centred}>
+              + Add
+            </Txt>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" accessibilityLabel="Add reference images" onPress={picker.open} style={[styles.addWide, { backgroundColor: c.subtle }]}>
+          {/* Before any images, the empty box carries the screen's one pin, level along its top edge. */}
+          <SewingPin size={72} angle={0} style={styles.pin} />
+          <Txt variant="bodyStrong" color="inkMuted">
+            + Add images
+          </Txt>
+          <Txt variant="caption" color="inkMuted">
+            Photos, sketches or screenshots
+          </Txt>
+        </Pressable>
+      )}
+      <Input
+        label="Pinterest board (optional)"
+        placeholder="Paste a link to your board"
+        value={pinterest}
+        onChangeText={setPinterest}
+        error={pinterestOk ? undefined : 'That doesn’t look like a Pinterest link. In Pinterest, open your board, tap Share, then Copy link.'}
+        helper={`${first} can open it from your request.`}
+        inputProps={{ autoCapitalize: 'none', autoCorrect: false, keyboardType: 'url' }}
+      />
+      <View style={styles.pinActions}>
+        <TextLink label="Open Pinterest ↗" underline={false} onPress={openPinterest} />
+        <TextLink label="Paste" underline={false} onPress={pastePinterest} />
+      </View>
+      {pinNote ? (
+        <Txt variant="caption" color="inkMuted">
+          {pinNote}
+        </Txt>
+      ) : null}
+      {picker.ui}
+      {extra.length ? <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" /> : null}
+
+      <FieldLabel>Look board</FieldLabel>
+      {attached ? (
+        <Panel style={styles.board}>
+          <View style={styles.flex}>
+            <Txt variant="bodyStrong">{attached.title}</Txt>
+            <Txt variant="caption" color="inkMuted">
+              {attached.detail}
+            </Txt>
+          </View>
+          <TextLink label="View" underline={false} href="/projects/look-board" />
+          <TextLink label="Remove" underline={false} tone="inkMuted" onPress={() => setBoard(null)} />
+        </Panel>
+      ) : (
+        <DashedButton label="+ Attach a look board" onPress={() => setSheet('board')} />
+      )}
+      <Txt variant="caption" color="inkMuted">
+        {attached
+          ? `Shared with ${first} only. Your fit model's measurements are shared in the next step.`
+          : 'Optional. Share pictures and notes for each piece.'}
+      </Txt>
+
+      {/* Two fabrics, as on Share work: what you want above, the practical details below the seam. */}
+      <SeamPanel>
+        <Txt variant="bodyStrong" accessibilityRole="header">
+          When, budget and who it’s for
+        </Txt>
+      <FieldLabel>Needed by</FieldLabel>
+      <SelectField
+        value={deadline ? formatDay(deadline) : undefined}
+        detail={deadline ? fromToday(deadline) : undefined}
+        placeholder="Pick a day"
+        onPress={() => setSheet('date')}
+      />
+      <FieldLabel>Budget</FieldLabel>
+      <ChipChoice options={['Under $150', '$150–$250', '$250–$400', 'Not sure']} value={budget} onChange={setBudget} />
 
       <FieldLabel>Who is it for?</FieldLabel>
       {whoOpen || !model ? (
@@ -147,104 +237,19 @@ export default function RequestQuoteScreen() {
         </Panel>
       )}
 
-      <Input label="Your idea" value={idea} onChangeText={setIdea} multiline />
-
-      <FieldLabel>Look board</FieldLabel>
-      {attached ? (
-        <Panel style={styles.board}>
-          <View style={styles.flex}>
-            <Txt variant="bodyStrong">{attached.title}</Txt>
-            <Txt variant="caption" color="inkMuted">
-              {attached.detail}
-            </Txt>
-          </View>
-          <TextLink label="View" underline={false} href="/projects/look-board" />
-          <TextLink label="Remove" underline={false} tone="inkMuted" onPress={() => setBoard(null)} />
-        </Panel>
-      ) : (
-        <DashedButton label="+ Attach a look board" onPress={() => setSheet('board')} />
-      )}
-      <Txt variant="caption" color="inkMuted">
-        {attached
-          ? `Shared with ${first} only. Your fit model's measurements are shared in the next step.`
-          : 'Optional. Share pictures and notes for each piece.'}
-      </Txt>
-
-      {/* Reference images: whatever shows the look, laid out like a mood board. Nothing is required. */}
-      <FieldLabel>Reference images (optional)</FieldLabel>
-      <Txt variant="caption" color="inkMuted">
-        {`Anything that shows the look: photos, sketches, screenshots, fabric. ${first} sees them together, like a mood board.`}
-      </Txt>
-      {extra.length ? (
-        <View style={styles.collage} onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}>
-          {extra.map((uri, i) => (
-            <Image
-              key={uri}
-              source={{ uri }}
-              style={[styles.ref, { width: tile, height: tile, borderColor: c.surface, shadowColor: c.ink, transform: [{ rotate: TILT[i % TILT.length] }] }]}
-              accessibilityLabel={`Reference image ${i + 1}`}
-            />
-          ))}
-          <Pressable accessibilityRole="button" accessibilityLabel="Add more reference images" onPress={picker.open} style={[styles.addTile, { width: tile, height: tile, backgroundColor: c.subtle }]}>
-            <View style={[styles.seam, { borderColor: c.selected }]} />
-            <Txt variant="bodyStrong" color="inkMuted" style={styles.centred}>
-              + Add
-            </Txt>
-          </Pressable>
-        </View>
-      ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel="Add reference images" onPress={picker.open} style={[styles.addWide, { backgroundColor: c.subtle }]}>
-          <View style={[styles.seam, { borderColor: c.selected }]} />
-          <Txt variant="bodyStrong" color="inkMuted">
-            + Add images
-          </Txt>
-          <Txt variant="caption" color="inkMuted">
-            Photos, sketches or screenshots
-          </Txt>
-        </Pressable>
-      )}
-      <Input
-        label="Pinterest board (optional)"
-        placeholder="Paste a link to your board"
-        value={pinterest}
-        onChangeText={setPinterest}
-        error={pinterestOk ? undefined : 'That doesn’t look like a Pinterest link. In Pinterest, open your board, tap Share, then Copy link.'}
-        helper={`${first} can open it from your request.`}
-        inputProps={{ autoCapitalize: 'none', autoCorrect: false, keyboardType: 'url' }}
-      />
-      <View style={styles.pinActions}>
-        <TextLink label="Open Pinterest ↗" underline={false} onPress={openPinterest} />
-        <TextLink label="Paste" underline={false} onPress={pastePinterest} />
-      </View>
-      {pinNote ? (
-        <Txt variant="caption" color="inkMuted">
-          {pinNote}
-        </Txt>
-      ) : null}
-      {picker.ui}
-      <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" />
-
-      <FieldLabel>Needed by</FieldLabel>
-      <SelectField
-        value={deadline ? formatDay(deadline) : undefined}
-        detail={deadline ? fromToday(deadline) : undefined}
-        placeholder="Pick a day"
-        onPress={() => setSheet('date')}
-      />
-      <FieldLabel>Budget</FieldLabel>
-      <ChipChoice options={['Under $150', '$150–$250', '$250–$400', 'Not sure']} value={budget} onChange={setBudget} />
-
       {/* Sam's request goes straight out (C1s); Rosa's asks for measurements first (C2). */}
       <Button
         label={forSam ? 'Send request' : 'Next: measurements'}
         block
-        disabled={!idea.trim()}
+        disabled={!what || !idea.trim() || !model}
         onPress={() =>
           forSam
             ? router.replace({ pathname: '/projects/request-sent', params: { maker } })
-            : router.push({ pathname: '/projects/measurements', params: { maker, who } })
+            : router.push({ pathname: '/projects/measurements', params: { maker, who: who ?? '' } })
         }
       />
+
+      </SeamPanel>
 
       <Sheet
         visible={sheet === 'date'}
@@ -284,7 +289,7 @@ export default function RequestQuoteScreen() {
           onPress={() => {
             setSheet(null);
             // A new board starts blank (fresh), with the fit model already chosen for this request.
-            router.push({ pathname: '/projects/look-board', params: { fresh: '1', model: who } });
+            router.push({ pathname: '/projects/look-board', params: { fresh: '1', model: who ?? '' } });
           }}
         />
       </Sheet>
@@ -304,8 +309,9 @@ const styles = StyleSheet.create({
   // Centre the label on the tile itself, not on the font's line box (Android adds top padding to text).
   centred: { textAlign: 'center', includeFontPadding: false, textAlignVertical: 'center' },
   pinActions: { flexDirection: 'row', gap: space[24] },
-  addWide: { height: 120, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  seam: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderRadius: radius.medium - 4, borderWidth: 1.5, borderStyle: 'dashed' },
+  pin: { position: 'absolute', top: -2, right: space[12] },
+  pinSmall: { position: 'absolute', top: -6, right: -4 },
+  addWide: { height: 160, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center', gap: 2 },
   whoCard: { gap: space[16] },
   whoHead: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
   rule: { height: 1 },
