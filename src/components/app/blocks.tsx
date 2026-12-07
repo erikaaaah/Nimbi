@@ -360,6 +360,7 @@ export function ChoiceCard({
   trailing,
   disabled,
   stitched,
+  paper,
   tilt = 0,
   children,
 }: {
@@ -368,8 +369,10 @@ export function ChoiceCard({
   onPress?: () => void;
   trailing?: ReactNode;
   disabled?: boolean;
-  /** Studio look (P1): a sewn line just inside the edge and a soft shadow, like a patch on the board. */
+  /** A fabric patch: a sewn line just inside the edge and a soft shadow. */
   stitched?: boolean;
+  /** A paper tile on the board (P1): a soft shadow, no stitches (you don't sew paper). */
+  paper?: boolean;
   /** Degrees off straight, for cards laid on the board by hand. */
   tilt?: number;
   /** Extras drawn over the card, such as a sewing pin. */
@@ -391,7 +394,7 @@ export function ChoiceCard({
           backgroundColor: state === 'pressed' ? c.subtle : c.surface,
           borderColor: state === 'hover' ? c.inkMuted : c.border,
         },
-        stitched && styles.stitchedCard,
+        (stitched || paper) && styles.stitchedCard,
         tilt ? { transform: [{ rotate: `${tilt}deg` }] } : null,
       ]}>
       {stitched ? <View pointerEvents="none" style={[styles.stitch, { borderColor: c.inkMuted }]} /> : null}

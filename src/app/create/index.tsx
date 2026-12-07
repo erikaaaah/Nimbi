@@ -20,7 +20,8 @@ const TILTS = [-0.6, 0.5, -0.3, 0.6, -0.5, 0.3];
 
 /**
  * P1 · What are you sharing? Reached from Projects and Profile (v3 has no + Post tab).
- * Studio look: the choices are stitched patches on graph paper. No pin: pins are for photo tiles only.
+ * Studio look: the choices are paper tiles laid on graph paper, a little off straight. No stitches
+ * (you don't sew paper) and no pin (pins are for photo tiles only).
  * The heading sits in a solid Linen band, never on the grid.
  */
 export default function CreateScreen() {
@@ -34,12 +35,12 @@ export default function CreateScreen() {
         </Txt>
       </View>
       {CHOICES.map((choice, i) => (
-        <ChoiceCard key={choice.title} title={choice.title} body={choice.body} stitched tilt={TILTS[i]} onPress={() => router.push(choice.href)} />
+        <ChoiceCard key={choice.title} title={choice.title} body={choice.body} paper tilt={TILTS[i]} onPress={() => router.push(choice.href)} />
       ))}
       <ChoiceCard
         title="Host an event"
         body="Meetups, swaps, workshops"
-        stitched
+        paper
         tilt={TILTS[5]}
         disabled
         trailing={
