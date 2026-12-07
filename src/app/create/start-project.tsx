@@ -23,6 +23,12 @@ const HOW: { how: How; title: string; body: string; detail: string }[] = [
 ];
 const TONE: Record<How, TagKind> = { Commission: 'project', Me: 'new', Buy: 'forSale', Swap: 'forSale', 'Not decided': 'forSale' };
 
+/** "How will you get the wings?" for the piece you tapped; "it" while the name is empty. */
+const pieceQuestion = (name?: string) => {
+  const n = name?.trim();
+  return n ? `How will you get the ${n.charAt(0).toLowerCase()}${n.slice(1)}?` : 'How will you get it?';
+};
+
 /** P6 · Start a project, and P6b · How will you get it? (one piece at a time). */
 export default function StartProjectScreen() {
   const { c } = useTheme();
@@ -164,7 +170,8 @@ export default function StartProjectScreen() {
           }}
           inputProps={{ returnKeyType: 'done', autoCapitalize: 'sentences' }}
         />
-        <FieldLabel>How will you get it?</FieldLabel>
+        {/* Names the piece you tapped: "How will you get the escrima sticks?" */}
+        <FieldLabel>{pieceQuestion(choosing !== null ? pieces[choosing]?.name : undefined)}</FieldLabel>
         <Txt variant="caption" color="inkMuted">
           You can change your mind any time.
         </Txt>
