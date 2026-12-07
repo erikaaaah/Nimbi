@@ -45,9 +45,14 @@ export const photos = {
   flowerDress: require('../../assets/discover/flower-dress.jpg') as ImageSourcePropType,
   wolfMask: require('../../assets/discover/wolf-mask.jpg') as ImageSourcePropType,
   bumblebeeCat: require('../../assets/discover/bumblebee-cat.jpg') as ImageSourcePropType,
+  /**
+   * Madison's rhinestone bodysuit photo (the file is named feathered-wings). Reserved for her demo
+   * (a new user posting it), so it isn't used on any example profile, post or listing.
+   */
   featheredWings: require('../../assets/discover/feathered-wings.jpg') as ImageSourcePropType,
   petalWings: require('../../assets/discover/petal-wings.jpg') as ImageSourcePropType,
   /** Sam's finished Vigilante chest armor (PC1). */
+  /** Reserved for Madison's demo (her user flow): not used on example profiles, posts or listings. */
   chestArmor: require('../../assets/projects/vigilante-chest-armor.jpg') as ImageSourcePropType,
   /**
    * Erika's own butterfly wings. Reserved for the demo (a new user adds them to their project or
@@ -63,6 +68,7 @@ export const photos = {
   /** Market listings (Figma M1–M3). */
   velvet: require('../../assets/market/velvet.jpg') as ImageSourcePropType,
   foamOffcuts: require('../../assets/market/foam-offcuts.jpg') as ImageSourcePropType,
+  /** Reserved for Madison's demo (her user flow): not used on example profiles, posts or listings. */
   vigilanteArmor: require('../../assets/market/vigilante-armor.jpg') as ImageSourcePropType,
 };
 
@@ -213,6 +219,8 @@ export const posts: Post[] = [
     image: photos.featheredWings,
     imageLabel: 'Feathered wings',
     title: 'Feathered wings',
+    // Kept out of Discover: Madison's demo photo (see photos.featheredWings).
+    demoOnly: true,
     // Figma D1 v3 caption; the detail shows the caption until its D2 screen is built.
     description: 'Huge white feathered wings on a backpack harness, finished and ready to ship. Also open for commissions.',
     materials: [],
@@ -334,8 +342,7 @@ export const listings: Listing[] = [
     fact: 'Ships in 2–3 days · or pickup',
     price: 180,
     label: 'Armor',
-    image: photos.vigilanteArmor,
-    feature: true,
+    // No photo: the vigilante armor photos are Madison's demo (see photos.vigilanteArmor).
     section: 'collections',
   },
   {
@@ -351,7 +358,7 @@ export const listings: Listing[] = [
     fact: 'Ships in 2–3 days',
     price: 180,
     label: 'Wings',
-    image: photos.featheredWings,
+    // No photo: the one we had is Madison's demo photo (see photos.featheredWings).
     section: 'collections',
   },
   {
