@@ -83,7 +83,7 @@ export default function ProfileScreen() {
       : [];
 
   return (
-    <AppScreen title="Profile" tab="profile" home gap={space[32]} right={<HeaderIcons account search={false} />}>
+    <AppScreen title="Profile" tab="profile" home gap={space[32]} right={<HeaderIcons account />}>
       <Stack.Screen options={{ animation: 'none' }} />
       {signedIn === null ? null : (
         <>

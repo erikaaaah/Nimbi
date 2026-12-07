@@ -102,6 +102,22 @@ export function SearchIcon({ color, size = 22 }: { color: string; size?: number 
   );
 }
 
+/** Account and settings: a simple gear in the same 1.6 line as Search and Alerts. */
+export function GearIcon({ color, size = 22 }: { color: string; size?: number }) {
+  const teeth = [0, 45, 90, 135, 180, 225, 270, 315];
+  return (
+    <Svg width={size} height={size} viewBox="0 0 22 22">
+      <G stroke={color} strokeWidth={1.6} strokeLinecap="round" fill="none">
+        {teeth.map((a) => (
+          <Line key={a} x1={11} y1={2.6} x2={11} y2={4.6} transform={`rotate(${a} 11 11)`} />
+        ))}
+        <Circle cx={11} cy={11} r={6} />
+        <Circle cx={11} cy={11} r={2.4} />
+      </G>
+    </Svg>
+  );
+}
+
 export function BellIcon({ color, size = 22 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 22 22">
