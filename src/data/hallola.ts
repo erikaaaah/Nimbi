@@ -404,6 +404,27 @@ export const listings: Listing[] = [
     sellerDetail: 'Wigs and sewing · SF · 4.9 ★ (38)',
   },
   {
+    id: 'paint-jars',
+    category: 'Materials & supplies',
+    type: 'Paint and glue',
+    condition: 'Used',
+    kind: 'Free',
+    title: 'Paint jars and brushes, studio lot',
+    short: 'Paint jars and brushes',
+    seller: 'dev',
+    meta: 'Dev Patel · Oakland · free, clearing the studio',
+    fact: 'Pickup this week',
+    label: 'Paint',
+    // Photo: Figma 5655:13012 (Cindy Shebley, CC BY 2.0: needs credit wherever it shows). Add assets/market/paint-jars.jpg, then set image here.
+    section: 'swaps',
+    facts: [
+      { label: 'Inside', value: 'Glass jars of pigment and a cup of brushes' },
+      { label: 'Handover', value: 'Pickup in Oakland' },
+    ],
+    about: 'Clearing out the paint shelf. Good for props, armor weathering and base coats. Free to someone who will use it.',
+    sellerDetail: 'Props · Oakland · 4.8 ★ (12)',
+  },
+  {
     id: 'led-lights',
     category: 'Materials & supplies',
     type: 'LEDs and electronics',
