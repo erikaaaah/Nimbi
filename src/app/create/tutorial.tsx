@@ -7,7 +7,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { ChipChoice, ChoiceCard, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
-import { StitchDivider } from '@/components/app/stitch';
+import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
+import { Texture } from '@/components/ds/art';
 import { TagsField } from '@/components/app/tags-field';
 import { VideoTile } from '@/components/app/video-tile';
 import { Button, Input } from '@/components/ds/controls';
@@ -67,7 +68,7 @@ export default function ShareTutorialScreen() {
   };
 
   return (
-    <AppScreen title="Share a tutorial">
+    <AppScreen title="Share a tutorial" background={<Texture name="linenPale" flat tint={SEAM_TINT.top} style={StyleSheet.absoluteFill} />}>
       {/* The video is pinned to the board: one level pin just inside its top edge. */}
       <View>
         <VideoTile video={video} label="Your video shows here" height={190} />
@@ -107,9 +108,7 @@ export default function ShareTutorialScreen() {
         </Txt>
       ) : null}
 
-      <StitchDivider />
-
-      <Input label="Title" placeholder="What does it teach?" value={title} onChangeText={setTitle} />
+      <Input label="Title" value={title} onChangeText={setTitle} />
 
       <FieldLabel>Steps</FieldLabel>
       {steps.length === 0 ? (
@@ -126,7 +125,7 @@ export default function ShareTutorialScreen() {
       ))}
       <View style={styles.addRow}>
         <View style={styles.flex}>
-          <Input label="+ Add a step" placeholder="What happens next?" value={newStep} onChangeText={setNewStep} />
+          <Input label="+ Add a step" value={newStep} onChangeText={setNewStep} />
         </View>
         <Button
           label="Add"
@@ -139,12 +138,18 @@ export default function ShareTutorialScreen() {
         />
       </View>
 
+      {/* Two fabrics, as on Share work: the tutorial above, its details below the seam. */}
+      <SeamPanel>
+      <Txt variant="bodyStrong" accessibilityRole="header">
+        Details
+      </Txt>
       <FieldLabel>Level</FieldLabel>
       <ChipChoice options={['Beginner', 'Intermediate', 'Advanced']} value={level} onChange={(o) => setLevel(level === o ? null : o)} />
       <TagsField label="What you'll need" value={need} onChange={setNeed} />
       <Input label="About how long" value={time} onChangeText={setTime} />
 
       <Button label="Publish tutorial" block disabled={!title.trim() || steps.length === 0} onPress={publish} />
+      </SeamPanel>
     </AppScreen>
   );
 }
