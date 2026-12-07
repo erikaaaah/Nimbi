@@ -1,8 +1,10 @@
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Svg, { Line } from 'react-native-svg';
+import Svg, { Line, Path } from 'react-native-svg';
 
+import { Texture } from '@/components/ds/art';
 import { useTheme } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
+import { screenMargin, space } from '@/constants/tokens';
 
 /**
  * A row of stitches between sections (the Carnival seam). Drawn as an SVG line: dashed
@@ -16,5 +18,67 @@ export function StitchDivider() {
         <Line x1="0" y1="1" x2="100%" y2="1" stroke={c.border} strokeWidth={1.5} strokeDasharray="6 5" strokeLinecap="round" />
       </Svg>
     </View>
+  );
+}
+
+/** The seam's wobble: a gentle rise and fall, like a line sewn by hand (from Erika's sketch). */
+const wobble = (x: number) => 11 + 1.6 * Math.sin(x / 38) + 1.1 * Math.sin(x / 17 + 1.3);
+
+/** Uneven cross stitches along the seam, the same every time (seeded). */
+function stitchesFor(width: number) {
+  let s = 7;
+  const r = () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+  const out: { x1: number; y1: number; x2: number; y2: number; w: number }[] = [];
+  for (let x = -2; x < width + 6; x += 11 + r() * 3) {
+    const cy = wobble(x);
+    const len = 6 + r() * 3.5;
+    const tilt = (r() - 0.4) * 3.2;
+    const up = len * (0.45 + r() * 0.15);
+    out.push({ x1: x - tilt / 2, y1: cy - up, x2: x + tilt / 2, y2: cy + len - up, w: 1.7 + r() * 0.5 });
+  }
+  return out;
+}
+
+/**
+ * The hand-stitched seam (Figma: Stitch, Type=Seam): two fabrics sewn together on a slightly
+ * wobbly line with uneven cross stitches. Full bleed, edge to edge; the stitches run off the
+ * screen. Above the line it shows the screen's own fabric (pale linen, which reads as the plain
+ * background), below it the panel's oatmeal linen. Use only at big section breaks, at the top of
+ * a <SeamPanel>. Fields and cards sit on the fabric like pieces of paper.
+ */
+export function Seam() {
+  const { c } = useTheme();
+  const [width, setWidth] = useState(0);
+  const points = [];
+  for (let x = -4; x <= width + 4; x += 4) points.push(`${x} ${wobble(x).toFixed(2)}`);
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ height: 22 }}>
+      {width ? (
+        <Svg width={width} height={22}>
+          <Path d={`M-4 0 L${width + 4} 0 L${points.reverse().join(' L')} Z`} fill={c.background} />
+          <Path d={`M${points.reverse().join(' L')}`} fill="none" stroke={c.ink} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+          {stitchesFor(width).map((t, i) => (
+            <Line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={c.ink} strokeWidth={t.w} strokeLinecap="round" />
+          ))}
+        </Svg>
+      ) : null}
+    </View>
+  );
+}
+
+/** The lower fabric: a full-bleed oatmeal Linen panel (Night weave in Dark) that starts with the seam and runs to the end of the screen. */
+export function SeamPanel({ children }: { children: ReactNode }) {
+  return (
+    <Texture name="linen" flat style={{ marginHorizontal: -screenMargin, marginBottom: -space[32] }}>
+      <Seam />
+      <View style={{ paddingHorizontal: screenMargin, paddingTop: space[16], paddingBottom: space[32] + space[16], gap: space[16] }}>{children}</View>
+    </Texture>
   );
 }

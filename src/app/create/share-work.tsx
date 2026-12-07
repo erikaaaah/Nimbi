@@ -5,7 +5,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { Thumb } from '@/components/app/blocks';
-import { StitchDivider } from '@/components/app/stitch';
+import { SeamPanel } from '@/components/app/stitch';
+import { Texture } from '@/components/ds/art';
 import { TagsField } from '@/components/app/tags-field';
 import { Button, Input, Switch } from '@/components/ds/controls';
 import { SewingPin } from '@/components/ds/sewing-pin';
@@ -35,7 +36,7 @@ export default function ShareWorkScreen() {
   };
 
   return (
-    <AppScreen title="Share work">
+    <AppScreen title="Share work" background={<Texture name="linenPale" flat style={StyleSheet.absoluteFill} />}>
       <View style={styles.photos}>
         {photos.map((uri, i) => (
           <View key={uri}>
@@ -58,7 +59,8 @@ export default function ShareWorkScreen() {
       </View>
       <Input label="Title" value={title} onChangeText={setTitle} />
       <Input label="Story (optional)" value={story} onChangeText={setStory} multiline />
-      <StitchDivider />
+      {/* Two fabrics: what it is on Paper, how you made it on Linen, sewn together by the seam. */}
+      <SeamPanel>
       <Txt variant="bodyStrong" accessibilityRole="header">
         How it was made
       </Txt>
@@ -74,6 +76,7 @@ export default function ShareWorkScreen() {
           router.replace({ pathname: '/create/posted', params: { kind: 'work', fresh: '1' } });
         }}
       />
+      </SeamPanel>
     </AppScreen>
   );
 }
