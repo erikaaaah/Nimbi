@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Svg, { ClipPath, Defs, G, Image as SvgImage, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Line, Path } from 'react-native-svg';
 
-import { Texture, textureLook } from '@/components/ds/art';
+import { Texture } from '@/components/ds/art';
 import { useTheme } from '@/components/ds/theme';
 import { screenMargin, space } from '@/constants/tokens';
 
@@ -56,9 +56,7 @@ function stitchesFor(width: number) {
  * a <SeamPanel>. Fields and cards sit on the fabric like pieces of paper.
  */
 export function Seam() {
-  const { c, scheme } = useTheme();
-  // Above the line: the screen's pale linen, drawn here so it meets the stitches exactly.
-  const top = textureLook('linenPale', scheme);
+  const { c } = useTheme();
   const [width, setWidth] = useState(0);
   const points = [];
   for (let x = -4; x <= width + 4; x += 4) points.push(`${x} ${wobble(x).toFixed(2)}`);
@@ -70,15 +68,9 @@ export function Seam() {
       style={{ height: 22 }}>
       {width ? (
         <Svg width={width} height={22}>
-          <Defs>
-            <ClipPath id="seam-top">
-              <Path d={`M-4 0 L${width + 4} 0 L${[...points].reverse().join(' L')} Z`} />
-            </ClipPath>
-          </Defs>
-          <G clipPath="url(#seam-top)">
-            <SvgImage href={top.source} x={0} y={0} width={width} height={22} preserveAspectRatio="xMidYMid slice" />
-            <Rect x={-4} y={0} width={width + 8} height={22} fill={c.background} opacity={SEAM_TINT.top} />
-          </G>
+          {/* Above the line is the screen's own fabric: a filled shape whose lower edge is exactly the
+              stitch line, so the two fabrics meet on it with no straight edge anywhere. */}
+          <Path d={`M-4 0 L${width + 4} 0 L${[...points].reverse().join(' L')} Z`} fill={c.background} />
           <Path d={`M${points.join(' L')}`} fill="none" stroke={c.ink} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
           {stitchesFor(width).map((t, i) => (
             <Line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={c.ink} strokeWidth={t.w} strokeLinecap="round" />
