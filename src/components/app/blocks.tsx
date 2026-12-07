@@ -12,6 +12,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { Image as PhotoImage } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 
 import { Check, Chip, Tag, type TagKind } from '@/components/ds/controls';
@@ -546,11 +547,30 @@ export function DashedButton({ label, onPress }: { label: string; onPress: () =>
  * A picture, or a labeled placeholder where the real photo will go. Placeholders say what
  * belongs there ("Fabric", "Armor"), as in the Figma file.
  */
+/**
+ * The photo's own width ÷ height, for bundled photos (require). Undefined for photos from the phone
+ * that don't say their size.
+ */
+export function photoRatio(image?: ImageSourcePropType) {
+  if (!image) return undefined;
+  const src = Image.resolveAssetSource(image as never);
+  return src?.width && src?.height ? src.width / src.height : undefined;
+}
+
+/**
+ * A photo, or a labeled placeholder where the photo belongs.
+ *
+ * `fit` sizes the box to the photo's own shape, kept between two ratios (width ÷ height), so a
+ * feed shows each photo whole or nearly whole instead of slicing every one to the same strip.
+ * The feed uses 4:5 (0.8, tall) to 1.91:1 (wide), the same limits as most photo feeds.
+ * When a photo has to be trimmed, it keeps its top: in costume photos that's where faces are.
+ */
 export function Thumb({
   label,
   image,
   size,
   height,
+  fit,
   dashed,
   style,
 }: {
@@ -558,11 +578,17 @@ export function Thumb({
   image?: ImageSourcePropType;
   size?: number;
   height?: number;
+  fit?: { min: number; max: number };
   dashed?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const { c } = useTheme();
-  const dims = size ? { width: size, height: size } : { height: height ?? 180 };
+  const ratio = fit ? photoRatio(image) : undefined;
+  const dims = size
+    ? { width: size, height: size }
+    : fit && ratio
+      ? { width: '100%' as const, aspectRatio: Math.min(fit.max, Math.max(fit.min, ratio)) }
+      : { height: height ?? 180 };
   return (
     <View
       style={[
@@ -574,7 +600,7 @@ export function Thumb({
       ]}
       accessibilityLabel={image ? label : undefined}>
       {image ? (
-        <Image source={image} style={styles.fill} resizeMode="cover" />
+        <PhotoImage source={image as never} style={styles.fill} contentFit="cover" contentPosition="top" transition={0} />
       ) : label ? (
         <Txt variant="caption" color="inkMuted" style={styles.centerText}>
           {label}

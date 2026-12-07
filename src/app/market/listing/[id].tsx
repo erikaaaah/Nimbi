@@ -1,3 +1,4 @@
+import { Image as PhotoImage } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image, StyleSheet, View } from 'react-native';
 
@@ -20,9 +21,10 @@ export default function ListingScreen() {
     <AppScreen title="Listing" tab="discover">
       {/* Figma M2 and M3: the photo, 280 tall for sale and 260 for a swap. */}
       {l.image ? (
-        <Image
-          source={l.image}
-          resizeMode="cover"
+        <PhotoImage
+          source={l.image as never}
+          contentFit="cover"
+          contentPosition="top"
           style={[styles.photo, { height: l.kind === 'For sale' ? 280 : 260 }]}
           accessibilityLabel={l.title}
         />
