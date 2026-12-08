@@ -8,7 +8,7 @@ Team 9 · Erika Hallquist and Madison Jakub · ART 646
 
 > How might we help people turn a costume idea into a fitted custom design, using materials they can find and afford, to build themselves or commission?
 
-We build first for the **Imaginative parent**: someone whose kid dreamed up a costume no store sells, who wants to make it real and needs help with step one. Next is the **DIY explorer**, who has made a costume or two and is ready for something bigger. Then the **Pro maker**, a costume maker who loves bringing other people's ideas to life and plans each costume together with the people who'll wear it.
+We build first for the **Imaginative family**: a kid dreams up a costume no store sells, and parents, siblings (and sometimes pets) make it real together, with help from step one. Next is the **DIY explorer**, who has made a costume or two and is ready for something bigger. Then the **Pro maker**, a costume maker who loves bringing other people's ideas to life and plans each costume together with the people who'll wear it.
 
 ## Stack
 
