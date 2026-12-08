@@ -52,4 +52,4 @@ Figma: *Team 9 · Erika Hallquist · Madison Jakub* (file key `AVlFc7OZKcI0Uunyd
 - Week 6: hi-fi wireframes (mobile and desktop, phases 1–9).
 - Week 8: restructured wireframes and the Carnival style tiles (light and dark).
 
-The V1 target user is the Imaginative parent (Marisol). Build for her first.
+The V1 target user is the Imaginative family (Marisol and her family). Build for them first: parent and child use the app together.
