@@ -128,6 +128,32 @@
     .play { width: 76px; height: 76px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; box-shadow: 0 5px 0 #C93A16; }
     .play svg { margin-left: 5px; }
 
+    /* App demo: a screen recording inside a phone frame. */
+    .demo .wrap { display: grid; grid-template-columns: 1fr auto; gap: 56px; align-items: center; }
+    .demo .section-head { margin-bottom: 24px; }
+    .phone {
+      position: relative; width: 300px; aspect-ratio: 9 / 19.5; border-radius: 48px; padding: 12px;
+      background: #19191F; box-shadow: 0 0 0 2px #454550, 0 24px 48px var(--shadow);
+    }
+    .phone .screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #000; }
+    .phone .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .phone .video-placeholder {
+      background: linear-gradient(rgba(25, 25, 31, 0.72), rgba(25, 25, 31, 0.72)), url(images/butterfly-wings.jpg) center / cover;
+    }
+    .phone.empty .video-placeholder { display: flex; }
+    .phone.empty video { display: none; }
+    ol.walk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; counter-reset: walk; }
+    ol.walk li { counter-increment: walk; display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; }
+    ol.walk li::before {
+      content: counter(walk); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--subtle); border: 1px solid var(--border); font-weight: 700; color: var(--accent-pressed);
+    }
+    ol.walk strong { display: block; }
+    @media (max-width: 860px) {
+      .demo .wrap { grid-template-columns: 1fr; gap: 40px; }
+      .phone { margin: 0 auto; width: min(300px, 78vw); }
+    }
+
     /* Features */
     .features { background: var(--subtle); }
     .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -180,6 +206,7 @@
       </a>
       <nav class="site" aria-label="Page">
         <a href="#video">Watch</a>
+        <a href="#demo">Demo</a>
         <a href="#what" class="hide-sm">What it does</a>
         <a href="#case-study">Case study</a>
       </nav>
@@ -226,6 +253,38 @@
           <div class="video-placeholder" role="img" aria-label="The promo video is coming soon">
             <div class="play" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 16 18"><path d="M1 1.5v15L15 9z" fill="#fff"/></svg></div>
             <h3>The promo video is on its way</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App demo. Record the iPhone screen (Control Center → Screen Recording) while using the app,
+         then put the file at site/video/hallola-demo.mp4 (and a still at site/images/demo-poster.jpg).
+         A portrait recording fills the phone frame. -->
+    <section class="demo" id="demo">
+      <div class="wrap">
+        <div>
+          <div class="section-head">
+            <p class="eyebrow">Demo</p>
+            <h2>Using the app</h2>
+            <p class="muted">A walk through Hallola on an iPhone, from an idea to a costume in progress.</p>
+          </div>
+          <ol class="walk">
+            <li><div><strong>Find the idea</strong><span class="muted">Browse Discover and save what you love.</span></div></li>
+            <li><div><strong>Ask a maker</strong><span class="muted">Request a quote, or design it together in a session.</span></div></li>
+            <li><div><strong>Follow the project</strong><span class="muted">See every piece, who's making it, and when it's ready.</span></div></li>
+          </ol>
+        </div>
+        <div class="phone" id="demo-video">
+          <div class="screen">
+            <video controls playsinline muted preload="metadata" poster="images/demo-poster.jpg" aria-label="Screen recording of the Hallola app">
+              <source src="video/hallola-demo.mp4" type="video/mp4">
+              Your browser can't play this video.
+            </video>
+            <div class="video-placeholder" role="img" aria-label="The app demo is coming soon">
+              <div class="play" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 16 18"><path d="M1 1.5v15L15 9z" fill="#fff"/></svg></div>
+              <h3>The app demo is on its way</h3>
+            </div>
           </div>
         </div>
       </div>
@@ -287,9 +346,9 @@
           <h3>Who it's for</h3>
           <div class="body">
             <div class="people">
-              <div><strong>The Blank-page parent</strong><span class="muted">Their kid asked for a costume no store sells, and they can't picture step one. We built for them first.</span></div>
-              <div><strong>The Frustrated starter</strong><span class="muted">Has tried making costumes before and got stuck partway. Our next audience.</span></div>
-              <div><strong>The Gatekeeper</strong><span class="muted">A professional maker. Every plan the app produces has to be one they'd be willing to quote from.</span></div>
+              <div><strong>The Imaginative parent</strong><span class="muted">Their kid dreamed up a costume no store sells, and they want to make it real. They bring the big ideas; Hallola helps with step one. We built for them first.</span></div>
+              <div><strong>The DIY explorer</strong><span class="muted">They've made a costume or two and are ready to try something bigger, with a little help along the way. Our next audience.</span></div>
+              <div><strong>The Pro maker</strong><span class="muted">A costume maker who loves bringing other people's ideas to life. They design it together with the family, then make it, teach it, or cheer them on.</span></div>
             </div>
           </div>
         </article>
@@ -362,16 +421,16 @@
   </footer>
 
   <script>
-    // Show the "coming soon" panel until the promo video file exists.
-    (function () {
-      var frame = document.getElementById('promo');
+    // Show the "coming soon" panel until each video file exists.
+    ['promo', 'demo-video'].forEach(function (id) {
+      var frame = document.getElementById(id);
       var video = frame.querySelector('video');
       var source = video.querySelector('source');
       function empty() { frame.classList.add('empty'); }
       source.addEventListener('error', empty);
       video.addEventListener('error', empty);
       if (video.networkState === 3) empty(); // NETWORK_NO_SOURCE
-    })();
+    });
   </script>
 </body>
 </html>

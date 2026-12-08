@@ -1,6 +1,6 @@
 # Hallola
 
-A costume studio you talk to: people design a fitted costume with a studio assistant, see what it will take, buy the plan ($12 tech pack), and make it. Expo app for iPhone, Android and web. Team 9: Erika Hallquist and Madison Jakub, ART 646.
+A place to create and collaborate on costumes: people find makers and each other, plan a costume together, then make it themselves, commission it, or swap for what they need. Expo app for iPhone, Android and web. Team 9: Erika Hallquist and Madison Jakub, ART 646.
 
 @AGENTS.md
 
@@ -52,4 +52,4 @@ Figma: *Team 9 · Erika Hallquist · Madison Jakub* (file key `AVlFc7OZKcI0Uunyd
 - Week 6: hi-fi wireframes (mobile and desktop, phases 1–9).
 - Week 8: restructured wireframes and the Carnival style tiles (light and dark).
 
-The V1 target user is the Blank-page parent (Marisol). Build for her first.
+The V1 target user is the Imaginative parent (Marisol). Build for her first.

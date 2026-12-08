@@ -1,6 +1,6 @@
 # Hallola
 
-A costume studio you talk to. Hallola helps people turn a costume idea into a fitted, custom design, then gives them a plan to build it themselves or send it to a maker.
+A place to create and collaborate on costumes. People bring a costume idea, find makers and each other, and plan it together: make it yourself with a tutorial, commission a maker, or design it side by side.
 
 Team 9 · Erika Hallquist and Madison Jakub · ART 646
 
@@ -8,7 +8,7 @@ Team 9 · Erika Hallquist and Madison Jakub · ART 646
 
 > How might we help people turn a costume idea into a fitted custom design, using materials they can find and afford, to build themselves or commission?
 
-We build first for the **Blank-page parent**: someone whose kid asked for a costume no store sells, who can't picture step one. Next is the **Frustrated starter**. Every plan we produce has to pass the **Gatekeeper**, a professional maker who must be willing to quote from our brief.
+We build first for the **Imaginative parent**: someone whose kid dreamed up a costume no store sells, who wants to make it real and needs help with step one. Next is the **DIY explorer**, who has made a costume or two and is ready for something bigger. Then the **Pro maker**, a costume maker who loves bringing other people's ideas to life and plans each costume together with the people who'll wear it.
 
 ## Stack
 
