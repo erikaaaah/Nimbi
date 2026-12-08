@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Wordmark } from '@/components/ds/brand';
-import { BellIcon, EnvelopeIcon, SearchIcon } from '@/components/ds/icons';
+import { BellIcon, EnvelopeIcon, GearIcon, SearchIcon } from '@/components/ds/icons';
 import { TabBar, TopBar, type AppTab } from '@/components/ds/navigation';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, screenMargin, space } from '@/constants/tokens';
@@ -148,7 +148,6 @@ export function HeaderIcons({
   const { c } = useTheme();
   return (
     <>
-      {account ? <BarLink label="Account" href="/account" /> : null}
       {search ? (
         <IconLink label="Search" href={searchHref}>
           <SearchIcon color={c.ink} />
@@ -167,6 +166,11 @@ export function HeaderIcons({
           ) : null}
         </View>
       </IconLink>
+      {account ? (
+        <IconLink label="Account and settings" href="/account">
+          <GearIcon color={c.ink} />
+        </IconLink>
+      ) : null}
     </>
   );
 }

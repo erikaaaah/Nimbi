@@ -1,3 +1,4 @@
+import { Image as PhotoImage } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
 
@@ -80,7 +81,7 @@ export function FeatureCard({
         styles.feature,
         { backgroundColor: state === 'pressed' ? c.subtle : c.surface, borderColor: state === 'hover' ? c.inkMuted : c.border },
       ]}>
-      <Image source={image} resizeMode="cover" style={[styles.featurePhoto, { height: photoHeight }]} accessibilityLabel={imageLabel} />
+      <PhotoImage source={image as never} contentFit="cover" contentPosition="top" style={[styles.featurePhoto, { height: photoHeight }]} accessibilityLabel={imageLabel} />
       <View style={styles.featureText}>
         <Tag kind={tagKind} label={tag} />
         <Txt variant="headingSmall">{title}</Txt>

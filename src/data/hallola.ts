@@ -6,6 +6,9 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 
+import { moreListings, morePosts, owlPost } from './content';
+import { lib } from './library';
+
 /* ----------------------------------------------------------------- People */
 
 export type Person = {
@@ -18,11 +21,13 @@ export type Person = {
 export const people = {
   rosa: { name: 'Rosa Diaz', about: 'Costumes · Berkeley', photo: require('../../assets/people/rosa.png') },
   sam: { name: 'Sam Ortega', about: 'Ortega Props · Oakland · Professional' },
-  dani: { name: 'Dani Sato', about: 'Wigs · San Francisco' },
-  dev: { name: 'Dev Patel', about: 'Props · Oakland' },
-  ana: { name: 'Ana Lopez', about: 'Wings and creatures · Alameda' },
-  marisol: { name: 'Marisol M.', about: 'Oakland' },
-  alex: { name: 'Alex Rivera', about: 'Cosplay · San Jose' },
+  dani: { name: 'Dani Sato', about: 'Wigs · San Francisco', photo: require('../../assets/app/dani-sato.jpg') },
+  dev: { name: 'Dev Patel', about: 'Props · Oakland', photo: require('../../assets/app/dev-patel.jpg') },
+  ana: { name: 'Ana Lopez', about: 'Wings and creatures · Alameda', photo: require('../../assets/app/ana-lopez.jpg') },
+  marisol: { name: 'Marisol M.', about: 'Oakland', photo: require('../../assets/people/marisol.jpg') },
+  alex: { name: 'Alex Rivera', about: 'Cosplay · San Jose', photo: require('../../assets/app/alex-rivera.jpg') },
+  june: { name: 'June Park', about: 'Gowns and tailoring · Sacramento' } as Person,
+  kai: { name: 'Kai Morgan', about: "Kids' and pet costumes · Fremont" } as Person,
 } satisfies Record<string, Person>;
 
 export type PersonId = keyof typeof people;
@@ -42,7 +47,6 @@ export const fitModelById = (id: string) => fitModels.find((f) => f.id === id) ?
 export const photos = {
   /** Discover feed photos (Figma D1, v3). */
   wigWaves: require('../../assets/discover/wig-waves.jpg') as ImageSourcePropType,
-  flowerDress: require('../../assets/discover/flower-dress.jpg') as ImageSourcePropType,
   wolfMask: require('../../assets/discover/wolf-mask.jpg') as ImageSourcePropType,
   bumblebeeCat: require('../../assets/discover/bumblebee-cat.jpg') as ImageSourcePropType,
   /**
@@ -61,9 +65,9 @@ export const photos = {
   fairyWings: require('../../assets/onboarding/butterfly-wings.jpg') as ImageSourcePropType,
   /** Rosa's sketch for Mia's fairy costume, sent with the quote (C4). */
   fairySketch: require('../../assets/projects/fairy-sketch.jpg') as ImageSourcePropType,
-  /** Rosa's progress photo: a wing frame with the printed cotton on (C5). */
+  /** Erika's wing frame with printed cotton. Reserved for her new-project demo: not used on Rosa's screens. */
   wingProgress: require('../../assets/projects/wing-progress.jpg') as ImageSourcePropType,
-  /** Marisol's Vigilante sketch, marked up in MU1. */
+  /** Marisol's Vigilante sketch. Reserved for Madison's demo; MU1 now marks up the fairy sketch. */
   vigilanteSketch: require('../../assets/projects/vigilante-sketch.jpg') as ImageSourcePropType,
   /** Market listings (Figma M1–M3). */
   velvet: require('../../assets/market/velvet.jpg') as ImageSourcePropType,
@@ -75,7 +79,7 @@ export const photos = {
 /** Look boards Marisol has made (LB1). */
 export const lookBoards = [
   { id: 'fairy-wings', title: 'Fairy wings · look board', detail: '2 pieces · references and notes' },
-  { id: 'vigilante', title: 'Vigilante · look board', detail: '5 pieces · 9 pictures and notes' },
+  { id: 'space-cowboy', title: 'Space cowboy · look board', detail: '3 pieces · 6 pictures and notes' },
 ];
 
 /* ------------------------------------------------------------------- Posts */
@@ -105,6 +109,8 @@ export type Post = {
   level: 'Beginner' | 'Intermediate' | 'Advanced';
   /** Hidden from Discover and other public feeds. */
   demoOnly?: boolean;
+  /** Photo credit, shown under the photo (required for CC BY / BY-SA photos). */
+  credit?: string;
 };
 
 const ROSA_DETAIL = 'Costumes · Berkeley · 14 commissions · 4.9 ★ (31)';
@@ -156,12 +162,14 @@ export const posts: Post[] = [
     id: 'glowing-mushroom',
     author: 'rosa',
     meta: 'Costumes · Berkeley · 5h',
-    blurb: 'A layered flower dress in tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
-    image: photos.flowerDress,
-    imageLabel: 'Flower dress',
-    title: 'Flower dress',
+    blurb: 'A meadow fairy dress in layered tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
+    // The old flower/butterfly photo is in Figma's Do not use frame.
+    image: lib.fairyMeadow.image,
+    credit: lib.fairyMeadow.credit,
+    imageLabel: 'Meadow fairy dress',
+    title: 'Meadow fairy dress',
     // Figma D1 v3 caption; the detail shows the caption until its D2 screen is built.
-    description: 'A layered flower dress in tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
+    description: 'A meadow fairy dress in layered tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
     materials: [],
     steps: [],
     tools: [],
@@ -255,6 +263,10 @@ export const posts: Post[] = [
 
 ];
 
+// The photo library (Best photos for app): the owl mask sits second in Discover, the rest follow.
+posts.splice(1, 0, owlPost);
+posts.push(...morePosts);
+
 export const postById = (id: string) => posts.find((p) => p.id === id) ?? posts.find((p) => !p.demoOnly)!;
 export const postDetail = (p: Post) => (p.author === 'rosa' ? ROSA_DETAIL : `${people[p.author].about} · 4.8 ★`);
 
@@ -301,6 +313,8 @@ export type Listing = {
   about?: string;
   sellerDetail?: string;
   swapNote?: string;
+  /** Photo credit, shown under the photo (required for CC BY / BY-SA photos). */
+  credit?: string;
 };
 
 export const listings: Listing[] = [
@@ -394,7 +408,8 @@ export const listings: Listing[] = [
     meta: 'Dani Sato · SF · free to a good home',
     fact: 'Pickup this week',
     label: 'Sewing box',
-    // Photo: Figma 5655:13057 (Annie Spratt, CC0). Add assets/market/sewing-box.jpg, then set image here.
+    image: lib.sewingBox.image,
+    credit: lib.sewingBox.credit,
     section: 'swaps',
     facts: [
       { label: 'Inside', value: 'Ribbons, lace, zippers, spools and buckles' },
@@ -415,7 +430,8 @@ export const listings: Listing[] = [
     meta: 'Dev Patel · Oakland · free, clearing the studio',
     fact: 'Pickup this week',
     label: 'Paint',
-    // Photo: Figma 5655:13012 (Cindy Shebley, CC BY 2.0: needs credit wherever it shows). Add assets/market/paint-jars.jpg, then set image here.
+    image: lib.paintJars.image,
+    credit: lib.paintJars.credit,
     section: 'swaps',
     facts: [
       { label: 'Inside', value: 'Glass jars of pigment and a cup of brushes' },
@@ -456,6 +472,8 @@ export const listings: Listing[] = [
     section: 'collections',
   },
 ];
+
+listings.push(...moreListings);
 
 export const listingById = (id: string) => listings.find((l) => l.id === id) ?? listings[0];
 
@@ -554,7 +572,7 @@ export const SHOP_CATEGORIES: { name: string; types: string[] }[] = [
   },
   {
     name: 'Tools & equipment',
-    types: ['Sewing machines', 'Heat guns', 'Cutting tools', 'Rotary tools', 'Dress forms', '3D printers'],
+    types: ['Sewing machines', 'Heat guns', 'Glue guns', 'Cutting tools', 'Rotary tools', 'Dress forms', '3D printers'],
   },
   {
     name: 'Costume pieces',

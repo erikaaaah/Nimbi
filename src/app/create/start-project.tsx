@@ -13,6 +13,7 @@ import { Texture } from '@/components/ds/art';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
+import { saveProject } from '@/lib/my-projects';
 
 type How = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
 const HOW: { how: How; title: string; body: string; detail: string }[] = [
@@ -136,7 +137,10 @@ export default function StartProjectScreen() {
       <FieldLabel>Who can see it</FieldLabel>
       <ChipChoice options={['Only me', 'Makers I send it to', 'Everyone']} value={visibility} onChange={setVisibility} />
 
-      <Button label="Create project" block disabled={!name.trim()} onPress={() => router.replace('/projects')} />
+      <Button label="Create project" block disabled={!name.trim()} onPress={async () => {
+          await saveProject({ name: name.trim(), who, notes: notes.trim(), pieces, visibility });
+          router.replace('/projects');
+        }} />
       </SeamPanel>
 
       <Sheet visible={whoOpen} onClose={() => setWhoOpen(false)} title="Who wears it">

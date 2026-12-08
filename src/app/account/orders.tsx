@@ -8,7 +8,7 @@ const ITEMS: { title: string; kind: 'Commission' | 'Order' | 'Swap'; status: str
   { title: 'Fairy wings for Mia', kind: 'Commission', status: 'Delivered · confirm it arrived', label: 'Wings', href: '/projects/delivered' },
   { title: '1960s velvet, 3 yd', kind: 'Order', status: 'Arriving Fri', label: 'Fabric', href: '/market/order-placed' },
   { title: 'EVA foam offcuts', kind: 'Swap', status: 'Done · reviewed', label: 'Materials', href: '/market/swap/agreed' },
-  { title: 'Vigilante escrima sticks for Marisol', kind: 'Commission', status: 'In progress · ready Nov 21', label: 'Prop', href: '/projects/vigilante' },
+  { title: 'Space cowboy chest plate for Leo', kind: 'Commission', status: 'In progress · ready Nov 21', label: 'Prop', href: '/projects/vigilante' },
 ];
 
 /** AC5 · Purchases and orders. */

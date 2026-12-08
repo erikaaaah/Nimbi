@@ -16,7 +16,11 @@ import { nearYou, photos, posts } from '@/data/hallola';
  * the rest of the feed. Filters live in Search (D3), reached from the top bar.
  */
 export default function DiscoverScreen() {
-  const [lead, ...rest] = posts.filter((p) => !p.demoOnly);
+  // Figma D1: Rosa's petal wings lead, then the owl mask after the tutorial, then everything else.
+  const visible = posts.filter((p) => !p.demoOnly);
+  const lead = visible.find((p) => p.id === 'owl-wings') ?? visible[0];
+  const owl = visible.find((p) => p.id === 'owl-mask');
+  const rest = [...(owl ? [owl] : []), ...visible.filter((p) => p !== lead && p !== owl)];
   const listing = nearYou.find((n) => n.tag !== 'Tutorial');
   const tutorial = nearYou.find((n) => n.tag === 'Tutorial');
   const [working, setWorking] = useState(false);

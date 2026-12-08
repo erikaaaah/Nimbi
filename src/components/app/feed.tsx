@@ -27,7 +27,7 @@ export function PostCard({ post, lead }: { post: Post; lead?: boolean }) {
       <View style={styles.head}>
         <Byline person={post.author} detail={post.meta} size={40} />
       </View>
-      <Thumb image={post.image} label={post.imageLabel} height={lead ? 522 : 220} style={styles.image} />
+      <Thumb image={post.image} label={post.imageLabel} height={lead ? 522 : 220} fit={{ min: 0.8, max: 1.91 }} style={styles.image} />
       <View style={styles.body}>
         <Txt variant="caption">{post.blurb}</Txt>
       </View>

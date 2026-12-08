@@ -12,19 +12,16 @@ import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 
 type Piece = { name: string; status: string; note: string };
 
-/** The Vigilante demo board (Figma F1), shown when the board is opened from Sam's request. */
-const VIGILANTE: Piece[] = [
-  { name: 'Chest armor', status: 'Sam is making it', note: 'Black foam with a blue emblem across the chest. It has to bend when I raise my arms.' },
-  { name: 'Mask', status: 'Still looking', note: 'A simple black mask, matte, that stays put without glue.' },
-  { name: 'Elbow pads', status: "I'm making it", note: 'Black foam with blue accent lines, on elastic straps.' },
-  { name: 'Escrima sticks', status: 'Not decided', note: 'Two lightweight sticks with blue grip tape. They need to be convention-safe.' },
-  { name: 'Clothing', status: 'Already have it', note: 'A fitted black long-sleeve top and stretch pants underneath everything.' },
+/** Mia's fairy wings board (Figma F1), shown when the board is opened from Rosa's request. */
+const FAIRY_WINGS: Piece[] = [
+  { name: 'Wings', status: 'Rosa is making it', note: 'Light green and see-through, like a dragonfly. Elastic straps so Mia can put them on herself.' },
+  { name: 'Clothing', status: 'Already have it', note: 'A green leotard and tights she already has, worn under the wings.' },
 ];
 
 /**
  * F1 · Look board: everything the look needs, piece by piece.
  * From "New project" (fresh=1) it starts blank, with the name, fit model and pieces typed
- * there; anywhere else it shows the Vigilante demo.
+ * there; anywhere else it shows Mia's fairy wings board.
  */
 export default function LookBoardScreen() {
   const { c } = useTheme();
@@ -34,14 +31,14 @@ export default function LookBoardScreen() {
   const found = fresh ? fitModels.find((f) => f.id === params.model) : undefined;
   const model = found ? { name: found.name, detail: fitModelDetail(found) } : undefined;
 
-  const [title, setTitle] = useState(fresh ? (params.name ?? '') : 'Vigilante');
+  const [title, setTitle] = useState(fresh ? (params.name ?? '') : 'Fairy wings');
   const [pieces, setPieces] = useState<Piece[]>(
     fresh
       ? (params.pieces ?? '')
           .split('|')
           .filter(Boolean)
           .map((name) => ({ name, status: 'Not decided', note: '' }))
-      : VIGILANTE,
+      : FAIRY_WINGS,
   );
   const [newPiece, setNewPiece] = useState('');
   // Real photos from the phone, per piece.
@@ -63,7 +60,7 @@ export default function LookBoardScreen() {
     <AppScreen
       title="Look board"
       tab="projects"
-      right={<TextLink label="Share" underline={false} onPress={() => (fresh ? router.push('/market/find-maker') : router.push('/projects/request?maker=sam'))} />}>
+      right={<TextLink label="Share" underline={false} onPress={() => (fresh ? router.push('/market/find-maker') : router.push('/projects/request?maker=rosa'))} />}>
       {fresh ? (
         <Input label="Look name" placeholder="Name your look" value={title} onChangeText={setTitle} />
       ) : (
@@ -76,9 +73,9 @@ export default function LookBoardScreen() {
       </Txt>
       <Panel style={styles.fit}>
         <View style={styles.flex}>
-          <Txt variant="bodyStrong">{fresh ? (model ? `Fit model · ${model.name}` : 'No fit model yet') : 'Fit model · Marisol'}</Txt>
+          <Txt variant="bodyStrong">{fresh ? (model ? `Fit model · ${model.name}` : 'No fit model yet') : 'Fit model · Mia'}</Txt>
           <Txt variant="caption" color="inkMuted">
-            {fresh ? (model ? model.detail : 'Add one so a maker knows the measurements.') : 'Height 165 · Chest 88 · Waist 72 · Hips 96 cm'}
+            {fresh ? (model ? model.detail : 'Add one so a maker knows the measurements.') : 'Child · Height 122 · Chest 62 · Waist 56 cm'}
           </Txt>
         </View>
         <TextLink label={fresh && !model ? 'Choose' : 'Change'} underline={false} href="/fit-models" />
@@ -130,7 +127,7 @@ export default function LookBoardScreen() {
           <Button label="Add" variant="secondary" onPress={addPiece} disabled={!newPiece.trim()} />
         </View>
       ) : (
-        <DashedButton label="+ Add a piece" onPress={() => setPieces([...pieces, { name: `New piece ${pieces.length - VIGILANTE.length + 1}`, status: 'Not decided', note: '' }])} />
+        <DashedButton label="+ Add a piece" onPress={() => setPieces([...pieces, { name: `New piece ${pieces.length - FAIRY_WINGS.length + 1}`, status: 'Not decided', note: '' }])} />
       )}
       <Button label={fresh ? 'Done' : 'Share with a maker'} block onPress={() => (fresh ? router.back() : router.push('/market/find-maker'))} />
     </AppScreen>

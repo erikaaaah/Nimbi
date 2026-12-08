@@ -102,7 +102,7 @@ export const conversations: Conversation[] = [
     with: 'dani',
     context: { kind: 'about', label: 'For sale · 1960s velvet', title: '1960s velvet, 3 yd, emerald', detail: '$45' },
     messages: [
-      { mine: true, text: "Hi! Is the velvet stretchy at all? I'm making a cape for my Vigilante costume." },
+      { mine: true, text: "Hi! Is the velvet stretchy at all? I'm making a cape for my son's space cowboy costume." },
       { mine: false, text: "No stretch, it's a cotton velvet with a heavy drape. Perfect for a cape, and there's enough for a full circle." },
     ],
   },
