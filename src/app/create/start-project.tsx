@@ -59,7 +59,7 @@ export default function StartProjectScreen() {
 
   const { models: fitModels } = useMyFitModels();
   const found = fitModels.find((f) => f.id === who);
-  const model = found ? { name: found.name, detail: fitModelDetail(found) } : undefined;
+  const model = found ? { name: found.name, detail: fitModelDetail(found), photo: found.photo } : undefined;
   const addPiece = () => {
     const n = newPiece.trim();
     if (!n) return;
@@ -89,6 +89,7 @@ export default function StartProjectScreen() {
         value={model?.name}
         detail={model?.detail}
         person={model?.name}
+        photo={model?.photo}
         placeholder="Choose a fit model"
         onPress={() => setWhoOpen(true)}
       />

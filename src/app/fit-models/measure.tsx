@@ -4,9 +4,19 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { type FigureName } from '@/components/ds/artwork';
-import { hasMeasureGuides, MeasureFigure, type MeasureStep } from '@/components/ds/measure-figure';
+import { hasMeasureGuides, MeasureFigure, PET_STEPS, type MeasureStep, type PetStep } from '@/components/ds/measure-figure';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
+
+const PET_HOW: Record<PetStep, string> = {
+  Neck: 'Around the neck where a collar sits. Slip two fingers under the tape so it isn’t tight.',
+  Chest: 'Around the widest part of the ribcage, just behind the front legs.',
+  'Back length': 'Along the back, from the base of the neck (where the collar sits) to the base of the tail.',
+  Belly: 'Around the narrowest part of the belly, just in front of the back legs.',
+  Height: 'From the floor to the top of the head, with them standing. A ruler laid flat on their head helps.',
+  'Front leg': 'From the elbow, where the leg meets the chest, down to the floor.',
+};
+const PET_GUIDE: { name: MeasureStep; how: string }[] = PET_STEPS.map((name) => ({ name, how: PET_HOW[name] }));
 
 const STEPS: { name: MeasureStep; how: string }[] = [
   { name: 'Height', how: 'Stand straight against a wall, no shoes. Mark the top of the head, then measure from the floor to the mark.' },
@@ -18,26 +28,32 @@ const STEPS: { name: MeasureStep; how: string }[] = [
 ];
 
 /**
- * W3 · How to measure. Shows the figure picked on Add a fit model (?figure=), and tapping
- * a step draws where the tape goes on it.
+ * W3 · How to measure. Shows the figure picked on Add a fit model (?figure=), person or pet,
+ * and tapping a step draws where the tape goes on it.
  */
 export default function HowToMeasureScreen() {
   const { c } = useTheme();
   const params = useLocalSearchParams<{ figure?: string }>();
   const figure = (params.figure && hasMeasureGuides(params.figure as FigureName) ? params.figure : 'athletic') as FigureName;
   const [step, setStep] = useState<MeasureStep | null>(null);
+  const pet = figure === 'dog' || figure === 'cat' || figure === 'rabbit';
+  const steps = pet ? PET_GUIDE : STEPS;
   return (
     <AppScreen title="How to measure" tab="profile">
       <Txt variant="heading" accessibilityRole="header">
         How to measure
       </Txt>
-      <Txt color="inkMuted">{"Use a soft tape measure over light clothing. It's easier with a helper."}</Txt>
+      <Txt color="inkMuted">
+        {pet
+          ? 'Use a soft tape measure while they stand. It’s easier with a helper and a few treats.'
+          : "Use a soft tape measure over light clothing. It's easier with a helper."}
+      </Txt>
       {/* The figure stays in view: numbered choices sit right under it, and the chosen step's how-to below. */}
       <View style={styles.figure}>
         <MeasureFigure figure={figure} step={step} />
       </View>
       <View style={styles.choices}>
-        {STEPS.map((s, i) => {
+        {steps.map((s, i) => {
           const on = step === s.name;
           return (
             <Pressable
@@ -62,7 +78,7 @@ export default function HowToMeasureScreen() {
       {step ? (
         <View style={[styles.how, { backgroundColor: c.surface, borderColor: c.selected }]}>
           <Txt variant="bodyStrong">{step}</Txt>
-          <Txt>{STEPS.find((s) => s.name === step)?.how}</Txt>
+          <Txt>{steps.find((s) => s.name === step)?.how}</Txt>
         </View>
       ) : (
         <Txt variant="caption" color="inkMuted" style={styles.center}>

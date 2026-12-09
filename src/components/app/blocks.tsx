@@ -37,7 +37,7 @@ export function notYet(what: string) {
 /* ----------------------------------------------------------------- Avatar */
 
 /** A person's photo, or their initials on a soft disc. */
-export function Avatar({ person, name, size = 44 }: { person?: PersonId; name?: string; size?: number }) {
+export function Avatar({ person, name, size = 44, uri }: { person?: PersonId; name?: string; size?: number; /** A photo from the phone, such as a fit model's. */ uri?: string }) {
   const { c } = useTheme();
   const p: Person | undefined = person ? people[person] : undefined;
   const label = p?.name ?? name ?? '';
@@ -51,10 +51,10 @@ export function Avatar({ person, name, size = 44 }: { person?: PersonId; name?: 
   const box = { width: size, height: size, borderRadius: size / 2 };
   const Logo = person ? STUDIO_LOGOS[person] : undefined;
   if (Logo) return <Logo size={size} />;
-  if (p?.photo) {
+  if (p?.photo || uri) {
     return (
       <View style={[box, styles.avatarPhoto, { backgroundColor: c.surface, borderColor: c.border }]}>
-        <Image source={p.photo} style={styles.fill} accessibilityLabel={label} resizeMode="cover" />
+        <Image source={uri ? { uri } : p?.photo} style={styles.fill} accessibilityLabel={label} resizeMode="cover" />
       </View>
     );
   }
@@ -493,6 +493,7 @@ export function SelectField({
   value,
   detail,
   person,
+  photo,
   onPress,
   placeholder,
   arrow = true,
@@ -500,6 +501,8 @@ export function SelectField({
   value?: string;
   detail?: string;
   person?: PersonId | string;
+  /** A photo from the phone to show instead of initials. */
+  photo?: string;
   onPress: () => void;
   placeholder?: string;
   /** The ▾. Off for fields that open something other than a list, like a calendar. */
@@ -512,7 +515,7 @@ export function SelectField({
       accessibilityLabel={value ? `${value}${detail ? `, ${detail}` : ''}. Change` : placeholder}
       onPress={onPress}
       style={[styles.select, { backgroundColor: c.surface, borderColor: c.border }]}>
-      {person ? <Avatar name={person in people ? undefined : person} person={person in people ? (person as PersonId) : undefined} size={36} /> : null}
+      {person ? <Avatar name={person in people ? undefined : person} person={person in people ? (person as PersonId) : undefined} uri={photo} size={36} /> : null}
       <View style={styles.flex}>
         <Txt variant={detail ? 'bodyStrong' : 'body'} color={value ? 'ink' : 'inkMuted'}>
           {value ?? placeholder}

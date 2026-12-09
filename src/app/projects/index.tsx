@@ -86,7 +86,7 @@ export default function ProjectsScreen() {
         onChange={setGroup}
       />
 
-      <FitModelsCard names={fit.models.map((m) => m.name)} />
+      <FitModelsCard names={fit.models.map((m) => m.name)} photos={fit.models.map((m) => m.photo)} />
 
       {items.map((p) => (
         <ProjectCard key={p.title + p.status + p.detail} {...p} />
@@ -111,7 +111,7 @@ export default function ProjectsScreen() {
 /** Mia; Mia and Leo; Marisol, Mia, Leo and Lola. */
 const listNames = (n: string[]) => (n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`);
 
-function FitModelsCard({ names }: { names: string[] }) {
+function FitModelsCard({ names, photos }: { names: string[]; photos: (string | undefined)[] }) {
   const { c } = useTheme();
   const { state, handlers } = useInteraction();
   return (
@@ -130,7 +130,7 @@ function FitModelsCard({ names }: { names: string[] }) {
           <View style={styles.people}>
             {names.map((name, i) => (
               <View key={name + i} style={i < names.length - 1 && styles.overlap}>
-                <Avatar name={name} size={30} />
+                <Avatar name={name} uri={photos[i]} size={30} />
               </View>
             ))}
           </View>

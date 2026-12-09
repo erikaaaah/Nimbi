@@ -21,6 +21,8 @@ export type MyFitModel = {
   unit: string;
   values: Record<string, string>;
   size?: string;
+  /** A photo of them, from this phone's camera or library. Stays on this phone. */
+  photo?: string;
   updatedAt: string;
 };
 
