@@ -553,7 +553,11 @@ export function DashedButton({ label, onPress }: { label: string; onPress: () =>
  */
 export function photoRatio(image?: ImageSourcePropType) {
   if (!image) return undefined;
-  const src = Image.resolveAssetSource(image as never);
+  // Native knows each bundled photo's size; on web there's no resolveAssetSource, but the
+  // bundled photo itself usually carries its width and height.
+  const src = (typeof Image.resolveAssetSource === 'function' ? Image.resolveAssetSource(image as never) : image) as
+    | { width?: number; height?: number }
+    | undefined;
   return src?.width && src?.height ? src.width / src.height : undefined;
 }
 

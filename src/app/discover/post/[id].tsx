@@ -1,20 +1,26 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Byline, Panel, Thumb } from '@/components/app/blocks';
-import { Button, Tag } from '@/components/ds/controls';
-import { Txt } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
-import { people, postById, postDetail } from '@/data/hallola';
+import { Avatar, Byline, Panel, Thumb } from '@/components/app/blocks';
+import { Comments } from '@/components/app/comments';
+import { Button, Tag, type TagKind } from '@/components/ds/controls';
+import { Txt, useTheme } from '@/components/ds/theme';
+import { borderWidth, radius, space } from '@/constants/tokens';
+import { people, postById, postDetail, type PersonId } from '@/data/hallola';
+import { detailsFor, type PostDetails, type PostPiece } from '@/data/post-details';
 
-/** D2 · Post detail (also D2b, D2m, D2o): the piece, what it's made of, how, and how to get one. */
+/**
+ * D2 · Post detail (also D2b, D2m, D2o): the costume, who it was made for and with, each piece with
+ * its time, materials and tools, and whether it's for sale as a set or piece by piece.
+ */
 export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const post = postById(id);
   const [saved, setSaved] = useState(false);
   const maker = people[post.author].name.split(' ')[0];
+  const details = detailsFor(post.id);
 
   return (
     <AppScreen title="Post" tab="discover">
@@ -31,7 +37,12 @@ export default function PostScreen() {
       ) : null}
 
       <View style={styles.head}>
-        {post.kind ? <Tag kind="forSale" label={post.kind} /> : null}
+        {post.kind || details ? (
+          <View style={styles.tags}>
+            {post.kind ? <Tag kind="forSale" label={post.kind} /> : null}
+            {details ? tagsFor(details).map((t) => <Tag key={t.label} kind={t.kind} label={t.label} />) : null}
+          </View>
+        ) : null}
         <Txt variant="headingSmall" accessibilityRole="header">
           {post.title}
         </Txt>
@@ -43,17 +54,35 @@ export default function PostScreen() {
       ) : null}
       <Txt>{post.description}</Txt>
 
-      <List title="Materials" items={post.materials} />
-      <List title="How it's made" items={post.steps} numbered />
-      <List title="Tools" items={post.tools} />
-      {post.time ? (
-        <View style={styles.section}>
-          <Txt variant="bodyStrong" accessibilityRole="header">
-            Time
-          </Txt>
-          <Txt>{post.time}</Txt>
-        </View>
-      ) : null}
+      {details ? (
+        <>
+          <About details={details} maker={maker} level={post.level} />
+          {details.sale ? <Sale details={details} maker={maker} author={post.author} /> : null}
+          <View style={styles.section}>
+            <Txt variant="bodyStrong" accessibilityRole="header">
+              {details.pieces.length === 1 ? 'The piece' : `Pieces · ${details.pieces.length}`}
+            </Txt>
+            {details.pieces.map((p) => (
+              <Piece key={p.name} piece={p} priced={details.sale?.as === 'pieces'} />
+            ))}
+          </View>
+          <List title="How it's made" items={post.steps} numbered />
+        </>
+      ) : (
+        <>
+          <List title="Materials" items={post.materials} />
+          <List title="How it's made" items={post.steps} numbered />
+          <List title="Tools" items={post.tools} />
+          {post.time ? (
+            <View style={styles.section}>
+              <Txt variant="bodyStrong" accessibilityRole="header">
+                Time
+              </Txt>
+              <Txt>{post.time}</Txt>
+            </View>
+          ) : null}
+        </>
+      )}
 
       <Button
         label="Commission something like this"
@@ -77,10 +106,132 @@ export default function PostScreen() {
           onPress={() => setSaved(!saved)}
         />
       </View>
-      <Txt variant="caption" color="inkMuted" style={styles.center}>
-        {`${post.comments} comments`}
-      </Txt>
+      <Comments postId={post.id} author={post.author} />
     </AppScreen>
+  );
+}
+
+/** The tags under the photo: who it was made for, a collaboration, for sale. */
+function tagsFor(d: PostDetails): { kind: TagKind; label: string }[] {
+  const tags: { kind: TagKind; label: string }[] = [
+    d.madeFor === 'client'
+      ? { kind: 'commission', label: 'Commission' }
+      : d.madeFor === 'family'
+        ? { kind: 'project', label: 'For family' }
+        : { kind: 'project', label: 'Collection' },
+  ];
+  if (d.with?.length) tags.push({ kind: 'forSale', label: 'Collaboration' });
+  if (d.sale) tags.push({ kind: 'done', label: 'For sale' });
+  return tags;
+}
+
+/** Made for, made with, time and level, as label and value rows. */
+function About({ details: d, maker, level }: { details: PostDetails; maker: string; level: string }) {
+  const madeFor =
+    d.madeFor === 'client'
+      ? `A client${d.forWho ? `: ${d.forWho}` : ''}`
+      : d.madeFor === 'family'
+        ? `Family${d.forWho ? `: ${d.forWho}` : ''}`
+        : `${maker}'s own collection${d.forWho ? `, with ${d.forWho}` : ''}`;
+  return (
+    <Panel>
+      <Fact label="Made for" value={madeFor} />
+      {d.with?.length ? (
+        <View style={styles.fact}>
+          <Txt variant="caption" color="inkMuted" style={styles.factLabel}>
+            Made with
+          </Txt>
+          <View style={styles.people}>
+            {d.with.map((id) => (
+              <Collaborator key={id} id={id} />
+            ))}
+          </View>
+        </View>
+      ) : null}
+      <Fact label="Time" value={d.time} />
+      <Fact label="Level" value={level} />
+    </Panel>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.fact}>
+      <Txt variant="caption" color="inkMuted" style={styles.factLabel}>
+        {label}
+      </Txt>
+      <Txt style={styles.flex}>{value}</Txt>
+    </View>
+  );
+}
+
+function Collaborator({ id }: { id: PersonId }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`${people[id].name}, open profile`}
+      onPress={() => router.push({ pathname: '/profile/maker/[id]', params: { id } })}
+      style={styles.person}>
+      <Avatar person={id} size={28} />
+      <Txt variant="bodyStrong">{people[id].name}</Txt>
+    </Pressable>
+  );
+}
+
+/** For sale as one set, or piece by piece, and where to buy it. */
+function Sale({ details: d, maker, author }: { details: PostDetails; maker: string; author: PersonId }) {
+  const sale = d.sale!;
+  const total = d.pieces.reduce((sum, p) => sum + (p.price ?? 0), 0);
+  return (
+    <Panel tone="note">
+      <Txt variant="bodyStrong" accessibilityRole="header">
+        {sale.as === 'set' ? `For sale as a set · $${sale.price}` : 'For sale piece by piece'}
+      </Txt>
+      <Txt variant="caption">
+        {sale.as === 'set'
+          ? d.pieces.length > 1
+            ? `${d.pieces.length === 2 ? 'Both pieces' : `All ${d.pieces.length} pieces`} together. ${maker} isn't selling them separately.`
+            : `${maker} is selling this one.`
+          : `Buy only the pieces you need. Each price is below${total ? `, or $${total} for everything` : ''}.`}
+      </Txt>
+      {d.listing ? (
+        <Button label="See it in the Market" small block onPress={() => router.push({ pathname: '/market/listing/[id]', params: { id: d.listing! } })} />
+      ) : (
+        <Button label={`Ask ${maker} about buying`} small block onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}` } })} />
+      )}
+    </Panel>
+  );
+}
+
+/** One piece of the costume: who made it, how long, materials and tools, and its price if sold alone. */
+function Piece({ piece: p, priced }: { piece: PostPiece; priced: boolean }) {
+  const { c } = useTheme();
+  const meta = [p.by ? `by ${people[p.by].name}` : null, p.time].filter(Boolean).join(' · ');
+  return (
+    <View style={[styles.piece, { borderColor: c.border, backgroundColor: c.surface }]}>
+      <View style={styles.pieceHead}>
+        <Txt variant="bodyStrong" style={styles.flex}>
+          {p.name}
+        </Txt>
+        {priced && p.price ? <Txt variant="bodyStrong">{`$${p.price}`}</Txt> : null}
+      </View>
+      {meta ? (
+        <Txt variant="caption" color="inkMuted">
+          {meta}
+        </Txt>
+      ) : null}
+      <PieceLine label="Materials" items={p.materials} />
+      {p.tools?.length ? <PieceLine label="Tools" items={p.tools} /> : null}
+    </View>
+  );
+}
+
+function PieceLine({ label, items }: { label: string; items: string[] }) {
+  return (
+    <Txt variant="caption">
+      <Txt variant="caption" style={styles.strong}>{`${label}: `}</Txt>
+      {items.join(' · ')}
+    </Txt>
   );
 }
 
@@ -101,7 +252,14 @@ function List({ title, items, numbered }: { title: string; items: string[]; numb
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { gap: space[8], alignItems: 'flex-start' },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  fact: { flexDirection: 'row', gap: space[12], alignItems: 'flex-start' },
+  factLabel: { width: 72, paddingTop: 2 },
+  people: { flex: 1, gap: space[8] },
+  person: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  piece: { borderWidth: borderWidth.default, borderRadius: radius.medium, padding: space[12], gap: space[4] },
+  pieceHead: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  strong: { fontWeight: '600' },
   section: { gap: space[4] },
   row: { flexDirection: 'row', gap: space[12] },
-  center: { textAlign: 'center' },
 });
