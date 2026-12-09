@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Avatar, Bubble, ChoiceCard, notYet, Panel, Receipt, TextLink, Thumb } from '@/components/app/blocks';
+import { Avatar, Bubble, ChoiceCard, Panel, Receipt, TextLink, Thumb } from '@/components/app/blocks';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
@@ -96,8 +96,8 @@ export default function ConversationScreen() {
           <Tag kind="forSale" label={convo.context.label} />
           <Txt variant="headingSmall">{convo.context.title}</Txt>
           <Receipt boxed={false} rows={convo.context.rows} />
-          {/* The quote screen is written for Mia's fairy wings; Domino's stand-in has none yet. */}
-          <Button label={convo.context.action} block onPress={() => (convo.id === 'domino' ? notYet('Writing a quote for Domino') : router.push('/requests/quote'))} />
+          {/* Domino's stand-in gets its own quote form (K4 with Domino's details). */}
+          <Button label={convo.context.action} block onPress={() => router.push(convo.id === 'domino' ? { pathname: '/requests/quote', params: { for: 'domino' } } : '/requests/quote')} />
         </Panel>
       ) : convo?.context?.kind === 'about' ? (
         <Panel>
@@ -163,7 +163,7 @@ export default function ConversationScreen() {
       <Sheet visible={menu} onClose={() => setMenu(false)}>
         <ChoiceCard title="View profile" onPress={() => { setMenu(false); router.push({ pathname: '/profile/maker/[id]', params: { id: who } }); }} />
         {convo?.context?.kind === 'request' ? (
-          <ChoiceCard title="Write a quote" onPress={() => { setMenu(false); router.push('/requests/quote'); }} />
+          <ChoiceCard title="Write a quote" onPress={() => { setMenu(false); router.push(id === 'domino' ? { pathname: '/requests/quote', params: { for: 'domino' } } : '/requests/quote'); }} />
         ) : null}
         <ChoiceCard title="Mute notifications" onPress={() => setMenu(false)} />
         <ChoiceCard title="Report or block" onPress={() => { setMenu(false); router.push('/help/report'); }} />

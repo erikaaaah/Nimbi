@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image, Linking, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Avatar, FieldLabel, notYet, Quote, TextLink } from '@/components/app/blocks';
+import { Avatar, FieldLabel, Quote, TextLink } from '@/components/app/blocks';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
@@ -64,7 +64,7 @@ export default function VigilanteRequestScreen() {
           </View>
         ))}
       </View>
-      <Button label="Write a quote" block onPress={() => notYet('Writing a quote for Domino')} />
+      <Button label="Write a quote" block onPress={() => router.push({ pathname: '/requests/quote', params: { for: 'domino' } })} />
       <Button label="Ask a question" variant="secondary" block small onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: 'domino' } })} />
     </AppScreen>
   );
