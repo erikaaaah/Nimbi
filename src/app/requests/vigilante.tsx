@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Linking, StyleSheet, View } from 'react-native';
 
@@ -64,7 +65,7 @@ export default function VigilanteRequestScreen() {
         ))}
       </View>
       <Button label="Write a quote" block onPress={() => notYet('Writing a quote for Domino')} />
-      <Button label="Ask a question" variant="secondary" block small onPress={() => notYet('Messaging Domino')} />
+      <Button label="Ask a question" variant="secondary" block small onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: 'domino' } })} />
     </AppScreen>
   );
 }
