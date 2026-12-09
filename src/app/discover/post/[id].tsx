@@ -91,11 +91,10 @@ export default function PostScreen() {
       />
       <View style={styles.row}>
         <Button
-          label="Ask how"
+          label={`Message ${maker}`}
           variant="secondary"
           block
           style={styles.flex}
-          accessibilityLabel={`Ask ${maker} how it's made`}
           onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${post.author}` } })}
         />
         <Button
