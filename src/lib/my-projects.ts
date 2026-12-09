@@ -49,6 +49,30 @@ export async function saveProject(p: Omit<MyProject, 'id' | 'createdAt'>) {
   return project;
 }
 
+/**
+ * The fit model picked on a new project's look board before the project is created, handed
+ * back to the New project form so it shows there too.
+ */
+const draftListeners = new Set<(id: string) => void>();
+export function pickDraftWho(id: string) {
+  draftListeners.forEach((l) => l(id));
+}
+export function onDraftWho(listener: (id: string) => void) {
+  draftListeners.add(listener);
+  return () => {
+    draftListeners.delete(listener);
+  };
+}
+
+/** Changes one of your projects (for now, who wears it, chosen on its look board). */
+export async function updateProject(id: string, patch: Partial<Pick<MyProject, 'who'>>) {
+  const userId = await currentUserId();
+  const next = (await load(userId)).map((p) => (p.id === id ? { ...p, ...patch } : p));
+  if (userId) await AsyncStorage.setItem(keyFor(userId), JSON.stringify(next));
+  else signedOut = next;
+  listeners.forEach((l) => l());
+}
+
 /** Your projects, newest first. `ready` is false until they've loaded. */
 export function useMyProjects(): { ready: boolean; projects: MyProject[] } {
   const [state, setState] = useState<{ ready: boolean; projects: MyProject[] }>({ ready: false, projects: [] });

@@ -5,11 +5,13 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { DashedButton, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
+import { FitModelPicker } from '@/components/app/fit-model-picker';
 import { SavedPosts } from '@/components/app/saved-posts';
 import { Button, Input, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
+import { pickDraftWho, updateProject } from '@/lib/my-projects';
 import { useSaves } from '@/lib/saves';
 
 type Piece = { name: string; status: string; note: string };
@@ -30,8 +32,16 @@ export default function LookBoardScreen() {
   const params = useLocalSearchParams<{ fresh?: string; name?: string; model?: string; pieces?: string; project?: string }>();
   const fresh = params.fresh === '1';
   const { models: fitModels } = useMyFitModels();
-  const found = fresh ? fitModels.find((f) => f.id === params.model) : undefined;
+  // Who wears it: chosen on New project, or here with Choose / Change (it stays on this board).
+  const [modelId, setModelId] = useState<string | undefined>(fresh ? params.model || undefined : undefined);
+  const [picking, setPicking] = useState(false);
+  const found = modelId ? fitModels.find((f) => f.id === modelId) : undefined;
   const model = found ? { name: found.name, detail: fitModelDetail(found) } : undefined;
+  const pick = (id: string) => {
+    setModelId(id);
+    if (params.project) updateProject(params.project, { who: id });
+    else if (fresh) pickDraftWho(id);
+  };
 
   const [title, setTitle] = useState(fresh ? (params.name ?? '') : 'Fairy wings');
   const [pieces, setPieces] = useState<Piece[]>(
@@ -78,12 +88,12 @@ export default function LookBoardScreen() {
       </Txt>
       <Panel style={styles.fit}>
         <View style={styles.flex}>
-          <Txt variant="bodyStrong">{fresh ? (model ? `Fit model · ${model.name}` : 'No fit model yet') : 'Fit model · Mia'}</Txt>
+          <Txt variant="bodyStrong">{model ? `Fit model · ${model.name}` : fresh ? 'No fit model yet' : 'Fit model · Mia'}</Txt>
           <Txt variant="caption" color="inkMuted">
-            {fresh ? (model ? model.detail : 'Add one so a maker knows the measurements.') : 'Child · Height 122 · Chest 62 · Waist 56 cm'}
+            {model ? model.detail : fresh ? 'Add one so a maker knows the measurements.' : 'Child · Height 122 · Chest 62 · Waist 56 cm'}
           </Txt>
         </View>
-        <TextLink label={fresh && !model ? 'Choose' : 'Change'} underline={false} href="/fit-models" />
+        <TextLink label={fresh && !model ? 'Choose' : 'Change'} underline={false} onPress={() => setPicking(true)} />
       </Panel>
 
       {fromDiscover.length ? (
@@ -142,6 +152,7 @@ export default function LookBoardScreen() {
         <DashedButton label="+ Add a piece" onPress={() => setPieces([...pieces, { name: `New piece ${pieces.length - FAIRY_WINGS.length + 1}`, status: 'Not decided', note: '' }])} />
       )}
       <Button label={fresh ? 'Done' : 'Share with a maker'} block onPress={() => (fresh ? router.back() : router.push('/market/find-maker'))} />
+      <FitModelPicker visible={picking} onClose={() => setPicking(false)} onPick={pick} />
     </AppScreen>
   );
 }
