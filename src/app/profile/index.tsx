@@ -5,7 +5,8 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Line, Path } from 'react-native-svg';
 
 import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
-import { Avatar, Banner, ListRow, TextLink, Thumb } from '@/components/app/blocks';
+import { Avatar, Banner, FieldLabel, ListRow, TextLink, Thumb } from '@/components/app/blocks';
+import { SavedPosts } from '@/components/app/saved-posts';
 import { ProfilePhoto } from '@/components/app/profile-photo';
 import { Sheet } from '@/components/app/sheet';
 import { Texture } from '@/components/ds/art';
@@ -16,6 +17,7 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { getLastPost } from '@/lib/last-post';
 import { type MyProfile, type Socials, socialUrl, useMyProfile } from '@/lib/my-profile';
+import { useSaves } from '@/lib/saves';
 
 // The tabs that matter most get the big row; the rest sit in a quiet line under it.
 const SAM_TABS = ['Work', 'Projects · 2', 'Collection', 'Shop · 4'];
@@ -172,7 +174,9 @@ export default function ProfileScreen() {
                 <TextLink key={t} label={t} underline={false} tone="inkMuted" onPress={() => openTab(t)} />
               ))}
             </View>
-            {work.length ? (
+            {!demo && tab === 'Collection' ? (
+              <MyCollection made={last} />
+            ) : work.length ? (
               <View style={styles.grid}>
                 {work.map((w, i) => (
                   <View key={i} style={[styles.cell, { transform: [{ rotate: TILT[i % TILT.length] }] }]}>
@@ -223,6 +227,47 @@ export default function ProfileScreen() {
   );
 }
 
+/**
+ * Your Collection, on four shelves. Made and Bought fill in from what you do in the app; Want to
+ * learn and Love are what you saved from posts, and only you see them.
+ */
+function MyCollection({ made }: { made: ReturnType<typeof getLastPost> }) {
+  const { saves } = useSaves();
+  const shelf = (place: 'love' | 'learn') => saves.filter((s) => s.place === place).map((s) => s.postId);
+  return (
+    <View style={styles.shelves}>
+      <View style={styles.shelf}>
+        <FieldLabel>Made</FieldLabel>
+        {made ? (
+          <View style={styles.grid}>
+            <View style={styles.cell}>
+              <Thumb label={made.title} image={made.photo ? { uri: made.photo } : undefined} height={120} />
+            </View>
+          </View>
+        ) : (
+          <Txt variant="caption" color="inkMuted">
+            What you share shows here.
+          </Txt>
+        )}
+      </View>
+      <View style={styles.shelf}>
+        <FieldLabel>Bought</FieldLabel>
+        <Txt variant="caption" color="inkMuted">
+          What you buy in the Market and commissions you receive show here.
+        </Txt>
+      </View>
+      <View style={styles.shelf}>
+        <FieldLabel>{`Want to learn · only you see this`}</FieldLabel>
+        <SavedPosts postIds={shelf('learn')} empty="Tap Save on a post and choose Want to learn." />
+      </View>
+      <View style={styles.shelf}>
+        <FieldLabel>{`Love · only you see this`}</FieldLabel>
+        <SavedPosts postIds={shelf('love')} empty="Tap Save on a post and choose Love." />
+      </View>
+    </View>
+  );
+}
+
 /** Pinned swatches sit a little off-straight, like photos on a workroom wall. */
 const TILT = ['-1.2deg', '0.8deg', '-0.4deg', '1.1deg', '-0.9deg', '0.5deg'];
 
@@ -248,6 +293,8 @@ function Scribble({ color }: { color: string }) {
 }
 
 const styles = StyleSheet.create({
+  shelves: { gap: space[24] },
+  shelf: { gap: space[8] },
   flex: { flex: 1 },
   swatch: { padding: space[16], gap: space[12] },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[16] },

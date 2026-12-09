@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { DashedButton, Panel, TextLink } from '@/components/app/blocks';
+import { DashedButton, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
+import { SavedPosts } from '@/components/app/saved-posts';
 import { Button, Input, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
+import { useSaves } from '@/lib/saves';
 
 type Piece = { name: string; status: string; note: string };
 
@@ -25,7 +27,7 @@ const FAIRY_WINGS: Piece[] = [
  */
 export default function LookBoardScreen() {
   const { c } = useTheme();
-  const params = useLocalSearchParams<{ fresh?: string; name?: string; model?: string; pieces?: string }>();
+  const params = useLocalSearchParams<{ fresh?: string; name?: string; model?: string; pieces?: string; project?: string }>();
   const fresh = params.fresh === '1';
   const { models: fitModels } = useMyFitModels();
   const found = fresh ? fitModels.find((f) => f.id === params.model) : undefined;
@@ -41,6 +43,9 @@ export default function LookBoardScreen() {
       : FAIRY_WINGS,
   );
   const [newPiece, setNewPiece] = useState('');
+  // Posts saved to this project from Discover (Save → A project).
+  const projectId = fresh ? params.project : 'fairy-wings';
+  const fromDiscover = useSaves().saves.filter((s) => s.place === 'project' && !!projectId && s.projectId === projectId);
   // Real photos from the phone, per piece.
   const [pics, setPics] = useState<Record<string, string[]>>({});
 
@@ -80,6 +85,13 @@ export default function LookBoardScreen() {
         </View>
         <TextLink label={fresh && !model ? 'Choose' : 'Change'} underline={false} href="/fit-models" />
       </Panel>
+
+      {fromDiscover.length ? (
+        <View style={styles.saved}>
+          <FieldLabel>{`Saved from Discover · ${fromDiscover.length}`}</FieldLabel>
+          <SavedPosts postIds={fromDiscover.map((s) => s.postId)} empty="" />
+        </View>
+      ) : null}
 
       {pieces.length === 0 ? (
         <Txt variant="caption" color="inkMuted">
@@ -142,4 +154,5 @@ const styles = StyleSheet.create({
   photo: { width: 72, height: 72, borderRadius: radius.medium },
   add: { width: 72, height: 72, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  saved: { gap: space[8] },
 });
