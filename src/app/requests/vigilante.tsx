@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, Linking, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Avatar, FieldLabel, notYet, TextLink } from '@/components/app/blocks';
+import { Avatar, FieldLabel, notYet, Quote, TextLink } from '@/components/app/blocks';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
@@ -49,6 +49,7 @@ export default function VigilanteRequestScreen() {
         </View>
       </View>
       <Tag kind="forSale" label="Vigilante cosplay" />
+      <Quote text="Hi, love your work. I am working on a vigilante cosplay but need custom armor pieces, mask, and his iconic escrima sticks. I already have the undershirt and cargo pants. Think this can be done by Halloween?" />
       <View style={styles.head}>
         <FieldLabel>{`Moodboard · ${PINS.length} pins`}</FieldLabel>
         <TextLink label="Open in Pinterest" underline={false} onPress={() => Linking.openURL(BOARD)} />
