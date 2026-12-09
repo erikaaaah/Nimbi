@@ -257,8 +257,8 @@ function MyCollection({ made }: { made: ReturnType<typeof getLastPost> }) {
         </Txt>
       </View>
       <View style={styles.shelf}>
-        <FieldLabel>{`Want to learn · only you see this`}</FieldLabel>
-        <SavedPosts postIds={shelf('learn')} empty="Tap Save on a post and choose Want to learn." />
+        <FieldLabel>{`Learn · only you see this`}</FieldLabel>
+        <SavedPosts postIds={shelf('learn')} empty="Tap Save on a post and choose Learn." />
       </View>
       <View style={styles.shelf}>
         <FieldLabel>{`Love · only you see this`}</FieldLabel>
