@@ -28,6 +28,7 @@ import { radius, space } from '@/constants/tokens';
 import { lookBoards, people, type PersonId } from '@/data/hallola';
 import { useMyFitModels } from '@/lib/my-fit-models';
 import { SOCIAL_APPS } from '@/lib/my-profile';
+import { markUp } from '@/lib/markup';
 
 /** What the maker should know about who'll wear it (Figma C1). Pick any. */
 const GOOD_TO_KNOW = ['Sensitive to scratchy fabrics', 'Material allergies', 'Wears glasses', 'Moves a lot', 'Wears it over warm layers'];
@@ -157,7 +158,16 @@ export default function RequestQuoteScreen() {
         </Txt>
       ) : null}
       {picker.ui}
-      {extra.length ? <TextLink label="✎ Mark up a photo" underline={false} href="/projects/markup" /> : null}
+      {extra.length ? (
+        <TextLink
+          label="✎ Mark up a photo"
+          underline={false}
+          onPress={() => {
+            markUp('Request', extra);
+            router.push('/projects/markup');
+          }}
+        />
+      ) : null}
 
       <FieldLabel quiet>Look board</FieldLabel>
       {attached ? (
