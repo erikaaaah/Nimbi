@@ -58,7 +58,13 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "expo-video"
+      "expo-video",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Hallola uses the microphone so you can record voice notes about a costume."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

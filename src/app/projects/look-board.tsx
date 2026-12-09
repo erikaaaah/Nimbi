@@ -1,16 +1,18 @@
-import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { DashedButton, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
 import { FitModelPicker } from '@/components/app/fit-model-picker';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { SavedPosts } from '@/components/app/saved-posts';
+import { VoiceNotes, type VoiceNote } from '@/components/app/voice-notes';
 import { Button, Input, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
+import { markUp, useMarked } from '@/lib/markup';
 import { pickDraftWho, updateProject } from '@/lib/my-projects';
 import { useSaves } from '@/lib/saves';
 
@@ -59,9 +61,18 @@ export default function LookBoardScreen() {
   // Real photos from the phone, per piece.
   const [pics, setPics] = useState<Record<string, string[]>>({});
 
-  const addPhotos = async (piece: string) => {
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: 10, quality: 0.7 });
-    if (!r.canceled) setPics({ ...pics, [piece]: [...(pics[piece] ?? []), ...r.assets.map((a) => a.uri)] });
+  // Voice notes, per piece, for when talking is easier than typing.
+  const [voices, setVoices] = useState<Record<string, VoiceNote[]>>({});
+  // Add → Take a photo or Choose from your photos, for the piece whose Add was tapped.
+  const adding = useRef('');
+  const picker = usePhotoPicker({
+    title: 'Add pictures',
+    multiple: true,
+    onPicked: (uris) => setPics((all) => ({ ...all, [adding.current]: [...(all[adding.current] ?? []), ...uris] })),
+  });
+  const addPhotos = (piece: string) => {
+    adding.current = piece;
+    picker.open();
   };
   const addPiece = () => {
     const n = newPiece.trim();
@@ -123,7 +134,16 @@ export default function LookBoardScreen() {
           </View>
           <View style={styles.pics}>
             {(pics[p.name] ?? []).map((uri, i) => (
-              <Image key={uri} source={{ uri }} style={styles.photo} accessibilityLabel={`${p.name}, picture ${i + 1}`} />
+              <PiecePhoto
+                key={uri}
+                uri={uri}
+                name={`${p.name}, picture ${i + 1}`}
+                onOpen={() => {
+                  markUp(p.name, pics[p.name] ?? [], i);
+                  router.push('/projects/markup');
+                }}
+                onDelete={() => setPics((all) => ({ ...all, [p.name]: (all[p.name] ?? []).filter((u) => u !== uri) }))}
+              />
             ))}
             <Pressable
               accessibilityRole="button"
@@ -141,7 +161,16 @@ export default function LookBoardScreen() {
           ) : p.note ? (
             <Txt>{p.note}</Txt>
           ) : null}
-          <TextLink label="✎ Sketch and mark up" underline={false} href="/projects/markup" />
+          <VoiceNotes label={p.name} notes={voices[p.name] ?? []} onChange={(n) => setVoices((all) => ({ ...all, [p.name]: n }))} />
+          <TextLink
+            label="✎ Sketch and mark up"
+            underline={false}
+            onPress={() => {
+              // Your pictures for this piece (a blank page if none); Mia's demo board keeps its sketch.
+              if (fresh || pics[p.name]?.length) markUp(p.name, pics[p.name] ?? []);
+              router.push('/projects/markup');
+            }}
+          />
         </Panel>
       ))}
 
@@ -156,8 +185,39 @@ export default function LookBoardScreen() {
         <DashedButton label="+ Add a piece" onPress={() => setPieces([...pieces, { name: `New piece ${pieces.length - FAIRY_WINGS.length + 1}`, status: 'Not decided', note: '' }])} />
       )}
       <Button label={fresh ? 'Done' : 'Share with a maker'} block onPress={() => (fresh ? router.back() : router.push('/market/find-maker'))} />
+      {picker.ui}
       <FitModelPicker visible={picking} onClose={() => setPicking(false)} onPick={pick} />
     </AppScreen>
+  );
+}
+
+/** A picture on a piece: tap to mark it up, ✕ to delete it. A ✎ shows once it has marks. */
+function PiecePhoto({ uri, name, onOpen, onDelete }: { uri: string; name: string; onOpen: () => void; onDelete: () => void }) {
+  const { c } = useTheme();
+  const marked = useMarked(uri);
+  return (
+    <View>
+      <Pressable accessibilityRole="button" accessibilityLabel={name} accessibilityHint="Opens it to sketch and mark up" onPress={onOpen}>
+        <Image source={{ uri }} style={styles.photo} />
+        {marked ? (
+          <View style={[styles.marked, { backgroundColor: c.accent }]}>
+            <Txt variant="caption" style={{ color: c.onAccent }}>
+              ✎
+            </Txt>
+          </View>
+        ) : null}
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Delete ${name}`}
+        onPress={onDelete}
+        hitSlop={8}
+        style={[styles.delete, { backgroundColor: c.ink }]}>
+        <Txt variant="caption" style={{ color: c.onInk }}>
+          ✕
+        </Txt>
+      </Pressable>
+    </View>
   );
 }
 
@@ -167,6 +227,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   pics: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   photo: { width: 72, height: 72, borderRadius: radius.medium },
+  delete: { position: 'absolute', top: -6, right: -6, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  marked: { position: 'absolute', bottom: 4, left: 4, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   add: { width: 72, height: 72, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   saved: { gap: space[8] },
