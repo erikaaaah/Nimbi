@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, Byline, Panel, Thumb } from '@/components/app/blocks';
+import { Comments } from '@/components/app/comments';
 import { Button, Tag, type TagKind } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
@@ -105,9 +106,7 @@ export default function PostScreen() {
           onPress={() => setSaved(!saved)}
         />
       </View>
-      <Txt variant="caption" color="inkMuted" style={styles.center}>
-        {`${post.comments} comments`}
-      </Txt>
+      <Comments postId={post.id} author={post.author} />
     </AppScreen>
   );
 }
@@ -263,5 +262,4 @@ const styles = StyleSheet.create({
   strong: { fontWeight: '600' },
   section: { gap: space[4] },
   row: { flexDirection: 'row', gap: space[12] },
-  center: { textAlign: 'center' },
 });
