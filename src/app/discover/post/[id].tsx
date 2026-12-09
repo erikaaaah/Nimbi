@@ -60,7 +60,7 @@ export default function PostScreen() {
       {details ? (
         <>
           <About details={details} maker={maker} level={post.level} />
-          {details.sale ? <Sale details={details} maker={maker} author={post.author} /> : null}
+          {details.sale ? <Sale details={details} maker={maker} author={post.author} postId={post.id} /> : null}
           <View style={styles.section}>
             <Txt variant="bodyStrong" accessibilityRole="header">
               {details.pieces.length === 1 ? 'The piece' : `Pieces · ${details.pieces.length}`}
@@ -98,7 +98,7 @@ export default function PostScreen() {
           variant="secondary"
           block
           style={styles.flex}
-          onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${post.author}` } })}
+          onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${post.author}`, post: post.id } })}
         />
         <Button
           label={mySaves.length ? 'Saved ✓' : 'Save'}
@@ -188,7 +188,7 @@ function Collaborator({ id }: { id: PersonId }) {
 }
 
 /** For sale as one set, or piece by piece, and where to buy it. */
-function Sale({ details: d, maker, author }: { details: PostDetails; maker: string; author: PersonId }) {
+function Sale({ details: d, maker, author, postId }: { details: PostDetails; maker: string; author: PersonId; postId: string }) {
   const sale = d.sale!;
   const total = d.pieces.reduce((sum, p) => sum + (p.price ?? 0), 0);
   return (
@@ -206,7 +206,7 @@ function Sale({ details: d, maker, author }: { details: PostDetails; maker: stri
       {d.listing ? (
         <Button label="See it in the Market" small block onPress={() => router.push({ pathname: '/market/listing/[id]', params: { id: d.listing! } })} />
       ) : (
-        <Button label={`Ask ${maker} about buying`} small block onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}` } })} />
+        <Button label={`Ask ${maker} about buying`} small block onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}`, post: postId } })} />
       )}
     </Panel>
   );
