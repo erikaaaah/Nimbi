@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 /**
- * Posts you've saved: to your collection (Love, Want to learn) or to a project's look board.
+ * Posts you've saved: to your collection (Love, Learn) or to a project's look board.
  * Stored in Supabase (table `saves`, see supabase/migrations/20261210000000_saves.sql) and
  * private to you. Logged out, saves live until the app closes.
  *
@@ -13,7 +13,7 @@ import { supabase } from '@/lib/supabase';
 export type SavePlace = 'love' | 'learn' | 'project';
 export type Save = { id: string; postId: string; place: SavePlace; projectId?: string; projectName?: string };
 
-export const SHELF_NAME: Record<Exclude<SavePlace, 'project'>, string> = { love: 'Love', learn: 'Want to learn' };
+export const SHELF_NAME: Record<Exclude<SavePlace, 'project'>, string> = { love: 'Love', learn: 'Learn' };
 
 type Row = { id: string; post_id: string; place: SavePlace; project_id: string | null; project_name: string | null };
 type State = { ready: boolean; signedIn: boolean; notSetUp: boolean; problem?: string; saves: Save[] };

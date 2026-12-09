@@ -25,7 +25,7 @@ export function savedPlaces(saves: Save[]) {
   return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-/** Save to…: your collection (Love, Want to learn) or a project's look board. Any number at once. */
+/** Save to…: your collection (Love, Learn) or a project's look board. Any number at once. */
 export function SaveSheet({ postId, visible, onClose }: { postId: string; visible: boolean; onClose: () => void }) {
   const saves = useSaves();
   const projects = useSaveProjects(saves.signedIn);
@@ -55,7 +55,7 @@ export function SaveSheet({ postId, visible, onClose }: { postId: string; visibl
 
       <FieldLabel>Your collection</FieldLabel>
       <Choice label="Love" hint="Inspiration you want to keep" on={has('love')} onPress={() => toggle('love')} />
-      <Choice label="Want to learn" hint="Something to make yourself someday" on={has('learn')} onPress={() => toggle('learn')} />
+      <Choice label="Learn" hint="Something to make yourself someday" on={has('learn')} onPress={() => toggle('learn')} />
 
       <FieldLabel>A project</FieldLabel>
       {projects.map((p) => (
