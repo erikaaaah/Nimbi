@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Avatar, Byline, Panel, Thumb } from '@/components/app/blocks';
+import { Avatar, Byline, Panel } from '@/components/app/blocks';
 import { Comments } from '@/components/app/comments';
+import { ZoomablePhoto } from '@/components/app/photo-viewer';
 import { SaveSheet, savedPlaces } from '@/components/app/save-sheet';
 import { Button, Tag, type TagKind } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
@@ -32,7 +33,7 @@ export default function PostScreen() {
         detail={postDetail(post)}
         onPress={() => router.push({ pathname: '/profile/maker/[id]', params: { id: post.author } })}
       />
-      <Thumb image={post.image} label={post.imageLabel} height={post.image ? 440 : 300} fit={{ min: 0.66, max: 2 }} />
+      <ZoomablePhoto image={post.image} label={post.imageLabel} height={post.image ? 440 : 300} fit={{ min: 0.66, max: 2 }} />
       {post.credit ? (
         <Txt variant="caption" color="inkMuted">
           {post.credit}

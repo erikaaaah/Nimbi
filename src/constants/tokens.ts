@@ -231,6 +231,9 @@ export const shadow = {
   /** Photo scrim, top (color/shade-0) to bottom (color/shade-60), so white labels read on any photo. */
   scrimTop: '#00000000',
   scrimBottom: '#00000099',
+  /** Behind a photo opened full screen, in both modes, with white controls on it. */
+  photoBackdrop: '#000000',
+  onPhoto: '#FFFFFF',
 } as const;
 
 /** Smallest tap target on any control. */
