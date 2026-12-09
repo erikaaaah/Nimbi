@@ -21,6 +21,8 @@ export function authMessage(error: AuthError | Error): string {
       return 'That email and password don’t match.';
     case 'email_not_confirmed':
       return 'Confirm your email first. We’ve sent you a new code.';
+    case 'same_password':
+      return 'Pick a password you haven’t used here before.';
     case 'email_address_invalid':
       return 'Enter an email like name@example.com';
   }
