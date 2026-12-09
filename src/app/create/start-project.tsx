@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ChipChoice, ChoiceCard, FieldLabel, SelectField, TextLink } from '@/components/app/blocks';
+import { ChipChoice, ChoiceCard, FieldLabel, Panel, SelectField, TextLink, Thumb } from '@/components/app/blocks';
 import { FitModelPicker } from '@/components/app/fit-model-picker';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
@@ -14,7 +14,9 @@ import { Texture } from '@/components/ds/art';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
+import { posts } from '@/data/hallola';
 import { onDraftWho, saveProject } from '@/lib/my-projects';
+import { addSave } from '@/lib/saves';
 
 type How = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
 const HOW: { how: How; title: string; body: string; detail: string }[] = [
@@ -34,6 +36,9 @@ const pieceQuestion = (name?: string) => {
 /** P6 · Start a project, and P6b · How will you get it? (one piece at a time). */
 export default function StartProjectScreen() {
   const { c } = useTheme();
+  // Started from a post (Save → + New project, or holding a saved post): it comes along as inspiration.
+  const { inspiration } = useLocalSearchParams<{ inspiration?: string }>();
+  const [inspo, setInspo] = useState(posts.find((p) => p.id === inspiration));
   const [name, setName] = useState('');
   const [who, setWho] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
@@ -82,6 +87,21 @@ export default function StartProjectScreen() {
         {/* The screen's one pin, level along the empty box's top edge, as on Share work. */}
         <SewingPin size={72} angle={0} style={styles.pin} />
       </Pressable>
+      {inspo ? (
+        <Panel style={styles.inspo}>
+          <Thumb image={inspo.image} label={inspo.imageLabel} size={56} />
+          <View style={styles.flex}>
+            <Txt variant="caption" color="inkMuted">
+              Inspiration
+            </Txt>
+            <Txt variant="bodyStrong">{inspo.title}</Txt>
+            <Txt variant="caption" color="inkMuted">
+              Goes on the look board
+            </Txt>
+          </View>
+          <TextLink label="Remove" underline={false} tone="inkMuted" onPress={() => setInspo(undefined)} />
+        </Panel>
+      ) : null}
       <Input label="Name" value={name} onChangeText={setName} />
 
       <FieldLabel>Who wears it</FieldLabel>
@@ -142,7 +162,8 @@ export default function StartProjectScreen() {
       <ChipChoice options={['Only me', 'Makers I send it to', 'Everyone']} value={visibility} onChange={setVisibility} />
 
       <Button label="Create project" block disabled={!name.trim()} onPress={async () => {
-          await saveProject({ name: name.trim(), who, notes: notes.trim(), pieces, visibility });
+          const project = await saveProject({ name: name.trim(), who, notes: notes.trim(), pieces, visibility });
+          if (inspo) await addSave(inspo.id, 'project', { id: project.id, name: project.name });
           router.replace('/projects');
         }} />
       </SeamPanel>
@@ -202,6 +223,7 @@ const styles = StyleSheet.create({
   howList: { gap: space[8] },
   pieceActions: { flexDirection: 'row', justifyContent: 'center', gap: space[24] },
   flex: { flex: 1 },
+  inspo: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   pin: { position: 'absolute', top: -2, right: space[12] },
   photos: { height: 160, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   intro: { flexDirection: 'row', alignItems: 'center', gap: space[12] },

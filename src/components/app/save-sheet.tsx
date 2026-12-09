@@ -37,7 +37,8 @@ export function SaveSheet({ postId, visible, onClose }: { postId: string; visibl
 
   const newProject = () => {
     onClose();
-    router.push('/create/start-project');
+    // The new project starts with this post on its look board.
+    router.push({ pathname: '/create/start-project', params: { inspiration: postId } });
   };
 
   return (
