@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
-import Svg, { Line, Path } from 'react-native-svg';
+import { useId, useState, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Svg, { ClipPath, Defs, G, Image as SvgImage, Line, Path, Rect } from 'react-native-svg';
 
-import { Texture } from '@/components/ds/art';
+import { textureLook } from '@/components/ds/art';
 import { useTheme } from '@/components/ds/theme';
 import { screenMargin, space } from '@/constants/tokens';
 
@@ -49,45 +49,52 @@ function stitchesFor(width: number) {
 }
 
 /**
- * The hand-stitched seam (Figma: Stitch, Type=Seam): two fabrics sewn together on a slightly
- * wobbly line with uneven cross stitches. Full bleed, edge to edge; the stitches run off the
- * screen. Above the line it shows the screen's own fabric (pale linen, which reads as the plain
- * background), below it the panel's oatmeal linen. Use only at big section breaks, at the top of
- * a <SeamPanel>. Fields and cards sit on the fabric like pieces of paper.
+ * The hand-stitched seam (Figma: Stitch, Type=Seam) and the panel below it: two fabrics sewn
+ * together on a slightly wobbly line with uneven cross stitches. Full bleed, edge to edge; the
+ * stitches run off the screen. Above the line the screen's own fabric shows through untouched;
+ * below it, the panel's oatmeal Linen (Night weave in Dark) is cut along the very same line, so
+ * the two fabrics meet on the stitches with no straight edge anywhere. Use only at big section
+ * breaks. Fields and cards sit on the fabric like pieces of paper.
  */
-export function Seam() {
-  const { c } = useTheme();
-  const [width, setWidth] = useState(0);
-  const points = [];
-  for (let x = -4; x <= width + 4; x += 4) points.push(`${x} ${wobble(x).toFixed(2)}`);
+const SEAM_HEIGHT = 22;
+
+export function SeamPanel({ children }: { children: ReactNode }) {
+  const { c, scheme } = useTheme();
+  const look = textureLook('linen', scheme);
+  const tint = SEAM_TINT.bottom[scheme];
+  const clipId = `seam${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const w = size?.width ?? 0;
+  const h = size?.height ?? 0;
+  const points: string[] = [];
+  for (let x = -4; x <= w + 4; x += 4) points.push(`${x} ${wobble(x).toFixed(2)}`);
   return (
     <View
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={{ height: 22 }}>
-      {width ? (
-        <Svg width={width} height={22}>
-          {/* Above the line is the screen's own fabric: a filled shape whose lower edge is exactly the
-              stitch line, so the two fabrics meet on it with no straight edge anywhere. */}
-          <Path d={`M-4 0 L${width + 4} 0 L${[...points].reverse().join(' L')} Z`} fill={c.background} />
+      style={{ marginHorizontal: -screenMargin, marginBottom: -space[32] }}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (!size || size.width !== width || size.height !== height) setSize({ width, height });
+      }}>
+      {size ? (
+        <Svg width={w} height={h} style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no">
+          <Defs>
+            {/* The panel's fabric, cut along the stitch line. */}
+            <ClipPath id={clipId}>
+              <Path d={`M${points.join(' L')} L${w + 4} ${h} L-4 ${h} Z`} />
+            </ClipPath>
+          </Defs>
+          <G clipPath={`url(#${clipId})`}>
+            <SvgImage href={look.source} x={0} y={0} width={w} height={h} preserveAspectRatio="xMidYMid slice" />
+            <Rect x={0} y={0} width={w} height={h} fill={c.background} opacity={tint} />
+          </G>
           <Path d={`M${points.join(' L')}`} fill="none" stroke={c.inkDisabled} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-          {stitchesFor(width).map((t, i) => (
+          {stitchesFor(w).map((t, i) => (
             <Line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={c.inkDisabled} strokeWidth={t.w - 0.2} strokeLinecap="round" />
           ))}
         </Svg>
       ) : null}
-    </View>
-  );
-}
-
-/** The lower fabric: a full-bleed oatmeal Linen panel (Night weave in Dark) that starts with the seam and runs to the end of the screen. */
-export function SeamPanel({ children }: { children: ReactNode }) {
-  const { scheme } = useTheme();
-  return (
-    <Texture name="linen" flat tint={SEAM_TINT.bottom[scheme]} style={{ marginHorizontal: -screenMargin, marginBottom: -space[32] }}>
-      <Seam />
+      <View style={{ height: SEAM_HEIGHT }} />
       <View style={{ paddingHorizontal: screenMargin, paddingTop: space[16], paddingBottom: space[32] + space[16], gap: space[16] }}>{children}</View>
-    </Texture>
+    </View>
   );
 }
