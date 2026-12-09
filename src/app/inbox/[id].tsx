@@ -9,7 +9,7 @@ import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
 import { conversationById, type Message } from '@/data/conversations';
-import { people, type PersonId } from '@/data/hallola';
+import { people, posts, type PersonId } from '@/data/hallola';
 
 const REPLY: Partial<Record<PersonId, string>> = {
   rosa: 'Rosa usually replies in about 3 hours',
@@ -20,10 +20,11 @@ const REPLY: Partial<Record<PersonId, string>> = {
 
 /**
  * I2 · Conversation and its variants. `new-<person>` opens a fresh conversation (I2n, I2t),
+ * with the post it's about attached when opened from one (`post`),
  * which turns into I2s once sent. `offer-<person>` shows an offer you just made.
  */
 export default function ConversationScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, post: postId } = useLocalSearchParams<{ id: string; post?: string }>();
   const { c } = useTheme();
   const fresh = id.startsWith('new-') || id.startsWith('offer-');
   const who = (fresh ? id.split('-')[1] : conversationById(id)?.with ?? 'rosa') as PersonId;
@@ -34,10 +35,10 @@ export default function ConversationScreen() {
   const [messages, setMessages] = useState<Message[]>(
     convo?.messages ?? (id.startsWith('offer-') ? [{ mine: true, text: 'Offer sent: $38. Would you do $38 if I pick up Saturday?' }] : []),
   );
-  const [draft, setDraft] = useState(
-    id === 'new-rosa' ? 'Hi Rosa! Do you take commissions for something like this? My son Leo wants to be a glowing mushroom this year.' : '',
-  );
-  const [attached, setAttached] = useState(id === 'new-rosa');
+  // The post you tapped Message on, attached so the maker knows what you mean. The box starts empty.
+  const post = fresh ? posts.find((p) => p.id === postId) : undefined;
+  const [draft, setDraft] = useState('');
+  const [attached, setAttached] = useState(!!post);
   const [menu, setMenu] = useState(false);
   const sentFresh = fresh && messages.some((m) => m.mine);
 
@@ -107,22 +108,22 @@ export default function ConversationScreen() {
         </Panel>
       ) : null}
 
-      {attached ? (
+      {attached && post ? (
         <Panel>
           <Txt variant="label" color="inkMuted">
             Attached
           </Txt>
           <View style={styles.attach}>
-            <Thumb label="Costume" size={64} />
+            <Thumb label={post.imageLabel} image={post.image} size={64} />
             <View style={styles.flex}>
-              <Txt variant="bodyStrong">Glowing mushroom</Txt>
-              <Txt variant="caption" color="inkMuted">
-                Felt cap lit with warm LEDs, cream tunic with a gathered collar · about 18 hours to make
+              <Txt variant="bodyStrong">{post.title}</Txt>
+              <Txt variant="caption" color="inkMuted" numberOfLines={3}>
+                {post.blurb}
               </Txt>
             </View>
           </View>
           <View style={styles.links}>
-            <TextLink label="View post" underline={false} onPress={() => router.push({ pathname: '/discover/post/[id]', params: { id: 'glowing-mushroom' } })} />
+            <TextLink label="View post" underline={false} onPress={() => router.push({ pathname: '/discover/post/[id]', params: { id: post.id } })} />
             <TextLink label="Remove" underline={false} tone="inkMuted" onPress={() => setAttached(false)} />
           </View>
         </Panel>
