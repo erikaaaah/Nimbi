@@ -7,22 +7,31 @@ import { ChipChoice } from '@/components/app/blocks';
 import { Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
+import { useMyProfile } from '@/lib/my-profile';
 
-const REQUESTS = [
-  { title: 'Fairy wings · for Mia', status: 'New', group: 'New · 1', detail: 'Marisol M. · needed Fri, Oct 31 · budget $150–$250', open: true },
-  { title: 'Fox ears and tail', status: 'Question sent', group: 'Waiting on them · 2', detail: 'Nico S. · needed Nov 14 · plan only' },
-  { title: 'Dragon hoodie', status: 'Quote sent', group: 'Waiting on them · 2', detail: 'Theo R. · needed Nov 30' },
-  { title: 'Pumpkin costume plan for Meatball', status: 'New', group: 'New · 1', detail: 'Jordan Lee · plan only · needed Oct 25' },
+type Request = { title: string; status: string; group: 'New' | 'Waiting on them'; detail: string; open?: boolean };
+
+const REQUESTS: Request[] = [
+  { title: 'Fairy wings · for Mia', status: 'New', group: 'New', detail: 'Marisol M. · needed Fri, Oct 31 · budget $150–$250', open: true },
+  { title: 'Fox ears and tail', status: 'Question sent', group: 'Waiting on them', detail: 'Nico S. · needed Nov 14 · plan only' },
+  { title: 'Dragon hoodie', status: 'Quote sent', group: 'Waiting on them', detail: 'Theo R. · needed Nov 30' },
+  { title: 'Pumpkin costume plan for Meatball', status: 'New', group: 'New', detail: 'Jordan Lee · plan only · needed Oct 25' },
 ];
+
+/** Placeholder request shown only to signed-in accounts, until requests are stored per account. "Domino" is a stand-in name. */
+const DOMINO_REQUEST: Request = { title: 'Vigilante cosplay', status: 'New', group: 'New', detail: 'Domino · new request' };
 
 /** K1 · Requests (Rosa's view): who's asked you to make something, and where each one is. */
 export default function RequestsScreen() {
   const { c } = useTheme();
+  const { signedIn } = useMyProfile();
   const [group, setGroup] = useState<string | null>(null);
+  const list = signedIn ? [DOMINO_REQUEST, ...REQUESTS] : REQUESTS;
+  const label = (g: Request['group']) => `${g} · ${list.filter((r) => r.group === g).length}`;
   return (
     <AppScreen title="Requests" tab="projects">
       <Tag kind="commission" label="Rosa's view" />
-      <ChipChoice options={['New · 1', 'Waiting on them · 2', 'Active · 3']} value={group} onChange={(g) => setGroup(group === g ? null : g)} />
+      <ChipChoice options={[label('New'), label('Waiting on them'), 'Active · 3']} value={group} onChange={(g) => setGroup(group === g ? null : g)} />
       {group?.startsWith('Active') ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/requests/active')} style={[styles.card, { borderColor: c.border, backgroundColor: c.surface }]}>
           <Txt variant="headingSmall">Fairy wings</Txt>
@@ -32,7 +41,7 @@ export default function RequestsScreen() {
           </Txt>
         </Pressable>
       ) : (
-        REQUESTS.filter((r) => !group || r.group === group).map((r) => (
+        list.filter((r) => !group || label(r.group) === group).map((r) => (
           <Pressable
             key={r.title}
             accessibilityRole="button"
