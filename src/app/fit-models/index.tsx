@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { DashedButton } from '@/components/app/blocks';
+import { Avatar, DashedButton } from '@/components/app/blocks';
 import { FitModel } from '@/components/ds/art';
 import { ChevronRight } from '@/components/ds/icons';
 import { Txt, useTheme } from '@/components/ds/theme';
@@ -33,7 +33,7 @@ export default function FitModelsScreen() {
           onPress={() => router.push({ pathname: '/fit-models/add', params: { id: m.id } })}
           style={[styles.row, { backgroundColor: c.surface, borderColor: c.border }]}>
           <View style={styles.figure}>
-            <FitModel figure={m.figure} height={56} label={m.name} />
+            {m.photo ? <Avatar name={m.name} uri={m.photo} size={56} /> : <FitModel figure={m.figure} height={56} label={m.name} />}
           </View>
           <View style={styles.flex}>
             <Txt variant="bodyStrong">{m.name}</Txt>

@@ -4,8 +4,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, ChipChoice, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { FitModel } from '@/components/ds/art';
 import { figureArt, type FigureName } from '@/components/ds/artwork';
+import { PET_STEPS } from '@/components/ds/measure-figure';
 import { Button, Input } from '@/components/ds/controls';
 import { FocusRing, Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
@@ -15,11 +17,12 @@ const CHILD: FigureName[] = ['child', 'baby'];
 const ADULT: FigureName[] = ['petite', 'slim', 'athletic', 'hourglass', 'pear', 'apple', 'plus-size', 'tall-and-broad'];
 const PET: FigureName[] = ['dog', 'cat', 'rabbit'];
 const PERSON_MEASURES = ['Height', 'Chest', 'Waist', 'Hips', 'Inseam', 'Shoulders'];
-const PET_MEASURES = ['Back length', 'Neck', 'Chest', 'Hips', 'Inseam', 'Shoulders'];
+const PET_MEASURES: string[] = PET_STEPS;
 const label = (f: FigureName) => f.replace(/-/g, ' ').replace(/^./, (x) => x.toUpperCase());
 
 /**
- * W2 · Add a fit model: child (W2), adult (W2a), or pet (W2p). Pick a figure, never a photo.
+ * W2 · Add a fit model: child (W2), adult (W2a), or pet (W2p). The figure carries the shape for
+ * measurements; a photo is optional, just so you can tell them apart, and stays on this phone.
  * With ?id= it edits that fit model. Saving keeps it on this phone (see my-fit-models).
  */
 export default function AddFitModelScreen() {
@@ -34,6 +37,9 @@ export default function AddFitModelScreen() {
   const [unit, setUnit] = useState('in');
   const [values, setValues] = useState<Record<string, string>>({});
   const [size, setSize] = useState('');
+  const [photo, setPhoto] = useState<string | undefined>();
+  const { c } = useTheme();
+  const picker = usePhotoPicker({ title: 'Fit model photo', onPicked: (uris) => setPhoto(uris[0]) });
 
   // Editing: fill the form once the saved fit model has loaded (during render, so it's one pass).
   const [filled, setFilled] = useState(false);
@@ -47,6 +53,7 @@ export default function AddFitModelScreen() {
     setUnit(existing.unit);
     setValues(existing.values);
     setSize(existing.size ?? '');
+    setPhoto(existing.photo);
   }
 
   const save = async () => {
@@ -61,6 +68,7 @@ export default function AddFitModelScreen() {
         unit,
         values,
         size: size.trim(),
+        photo,
         updatedAt: new Date().toISOString(),
       });
     }
@@ -84,8 +92,26 @@ export default function AddFitModelScreen() {
   return (
     <AppScreen title={existing ? `Edit ${existing.name}` : 'Add a fit model'} tab="profile">
       <ChipChoice options={['Person', 'Pet']} value={who} onChange={pickWho} />
-      <Avatar name={name || '?'} size={56} />
-      <Input label="Name or nickname" value={name} onChangeText={setName} placeholder={pet ? 'Lola' : 'Mia'} />
+      {/* Tap the circle to take a photo of them or choose one from your library. */}
+      <View style={styles.photoRow}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={photo ? `Photo of ${name || 'this fit model'}. Change photo` : 'Add a photo'}
+          onPress={picker.open}>
+          <Avatar name={name || '?'} uri={photo} size={72} />
+          <View style={[styles.photoBadge, { backgroundColor: c.surface, borderColor: c.border }]}>
+            <Txt variant="caption" style={styles.badgeText}>
+              {photo ? '✎' : '+'}
+            </Txt>
+          </View>
+        </Pressable>
+        <View style={styles.photoLinks}>
+          <TextLink label={photo ? 'Change photo' : 'Add a photo'} underline={false} onPress={picker.open} />
+          {photo ? <TextLink label="Remove photo" underline={false} tone="inkMuted" onPress={() => setPhoto(undefined)} /> : null}
+        </View>
+      </View>
+      {picker.ui}
+      <Input label="Name or nickname" value={name} onChangeText={setName} />
 
       <FieldLabel>Figure</FieldLabel>
       {pet ? null : (
@@ -122,13 +148,7 @@ export default function AddFitModelScreen() {
           </Txt>
           <ChipChoice options={['in', 'cm']} value={unit} onChange={setUnit} />
         </View>
-        {pet ? (
-          <Txt variant="caption" color="inkMuted">
-            {"Measure while they're standing, from the base of the neck."}
-          </Txt>
-        ) : (
-          <TextLink label="Not sure how? How to measure ›" underline={false} href={{ pathname: '/fit-models/measure', params: { figure } }} />
-        )}
+        <TextLink label="How to measure ›" underline={false} href={{ pathname: '/fit-models/measure', params: { figure } }} />
         <View style={styles.grid}>
           {measures.map((m) => (
             <View key={m} style={styles.cell}>
@@ -186,6 +206,10 @@ const TILE_GAP = space[8];
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: space[16] },
+  photoLinks: { gap: space[8] },
+  photoBadge: { position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, borderWidth: borderWidth.default, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { fontWeight: '600' },
   figures: { flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP },
   // Until the row is measured.
   tileSlot: { width: '31.5%' },
