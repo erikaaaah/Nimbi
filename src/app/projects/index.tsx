@@ -47,7 +47,7 @@ function toCard(p: MyProject, whoName?: string): Project & { group: Group } {
     status: n ? `${n} piece${n === 1 ? '' : 's'}` : 'Just started',
     tone: 'forSale',
     detail: `${whoName ? `For ${whoName} · ` : ''}${pieces}`,
-    href: { pathname: '/projects/look-board', params: { fresh: '1', name: p.name, model: p.who ?? '', pieces: p.pieces.map((x) => x.name).join('|') } },
+    href: { pathname: '/projects/look-board', params: { fresh: '1', project: p.id, name: p.name, model: p.who ?? '', pieces: p.pieces.map((x) => x.name).join('|') } },
     group: commissioned ? 'commissioning' : 'making',
   };
 }

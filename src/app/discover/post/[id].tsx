@@ -5,11 +5,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, Byline, Panel, Thumb } from '@/components/app/blocks';
 import { Comments } from '@/components/app/comments';
+import { SaveSheet, savedPlaces } from '@/components/app/save-sheet';
 import { Button, Tag, type TagKind } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { people, postById, postDetail, type PersonId } from '@/data/hallola';
 import { detailsFor, type PostDetails, type PostPiece } from '@/data/post-details';
+import { useSaves } from '@/lib/saves';
 
 /**
  * D2 · Post detail (also D2b, D2m, D2o): the costume, who it was made for and with, each piece with
@@ -18,7 +20,8 @@ import { detailsFor, type PostDetails, type PostPiece } from '@/data/post-detail
 export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const post = postById(id);
-  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const mySaves = useSaves().saves.filter((s) => s.postId === post.id);
   const maker = people[post.author].name.split(' ')[0];
   const details = detailsFor(post.id);
 
@@ -98,13 +101,20 @@ export default function PostScreen() {
           onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${post.author}` } })}
         />
         <Button
-          label={saved ? 'Saved' : 'Save'}
+          label={mySaves.length ? 'Saved ✓' : 'Save'}
           variant="secondary"
           block
           style={styles.flex}
-          onPress={() => setSaved(!saved)}
+          accessibilityLabel={mySaves.length ? `Saved to ${savedPlaces(mySaves)}. Change where it's saved` : 'Save to your collection or a project'}
+          onPress={() => setSaving(true)}
         />
       </View>
+      {mySaves.length ? (
+        <Txt variant="caption" color="inkMuted" style={styles.savedTo}>
+          {`Saved to ${savedPlaces(mySaves)}`}
+        </Txt>
+      ) : null}
+      <SaveSheet postId={post.id} visible={saving} onClose={() => setSaving(false)} />
       <Comments postId={post.id} author={post.author} />
     </AppScreen>
   );
@@ -249,6 +259,7 @@ function List({ title, items, numbered }: { title: string; items: string[]; numb
 }
 
 const styles = StyleSheet.create({
+  savedTo: { textAlign: 'center', marginTop: -space[8] },
   flex: { flex: 1 },
   head: { gap: space[8], alignItems: 'flex-start' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
