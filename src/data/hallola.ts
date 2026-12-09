@@ -28,6 +28,8 @@ export const people = {
   alex: { name: 'Alex Rivera', about: 'Cosplay · San Jose', photo: require('../../assets/app/alex-rivera.jpg') },
   june: { name: 'June Park', about: 'Gowns and tailoring · Sacramento' } as Person,
   kai: { name: 'Kai Morgan', about: "Kids' and pet costumes · Fremont" } as Person,
+  /** Stand-in buyer for signed-in accounts (the vigilante commission). No photo: shows initials. */
+  domino: { name: 'Domino', about: 'Cosplay' } as Person,
 } satisfies Record<string, Person>;
 
 export type PersonId = keyof typeof people;

@@ -7,8 +7,9 @@ import { Avatar, ChipChoice, Done } from '@/components/app/blocks';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, space } from '@/constants/tokens';
-import { inbox } from '@/data/conversations';
+import { conversationById, inbox } from '@/data/conversations';
 import { people } from '@/data/hallola';
+import { useMyProfile } from '@/lib/my-profile';
 
 const DEALS = ['Swap', 'Commission', 'Order'];
 
@@ -17,8 +18,14 @@ export default function InboxScreen() {
   const { c } = useTheme();
   const [show, setShow] = useState('All');
   const [read, setRead] = useState<string[]>([]);
-  const items = inbox.filter(
-    (m) => show === 'All' || (show === 'Deals' && DEALS.includes(m.tag ?? '')) || (show === 'Unread' && !read.includes(m.id) && ['dev', 'marisol'].includes(m.id)),
+  // Signed in, Domino's commission (a stand-in) takes the place of Marisol's from the Figma demo.
+  const { signedIn } = useMyProfile();
+  const list = signedIn ? inbox.map((m) => (m.id === 'marisol' ? conversationById('domino') ?? m : m)) : inbox;
+  const items = list.filter(
+    (m) =>
+      show === 'All' ||
+      (show === 'Deals' && DEALS.includes(m.tag ?? '')) ||
+      (show === 'Unread' && !read.includes(m.id) && ['dev', 'marisol', 'domino'].includes(m.id)),
   );
 
   return (

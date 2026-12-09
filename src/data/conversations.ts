@@ -58,6 +58,32 @@ export const conversations: Conversation[] = [
     ],
   },
   {
+    // Stand-in for signed-in accounts: takes Marisol's place in the inbox (see Inbox).
+    id: 'domino',
+    with: 'domino',
+    tag: 'Commission',
+    preview: 'Request: Vigilante armor pieces / Mask / Escrima sticks',
+    when: 'Now',
+    context: {
+      kind: 'request',
+      label: 'Commission request',
+      title: 'Vigilante armor pieces / Mask / Escrima sticks',
+      rows: [
+        { label: 'Wearer', value: 'Domino' },
+        { label: 'Needed by', value: 'Fri, Oct 30' },
+        { label: 'Age', value: '23' },
+        { label: 'Budget', value: '$75–$150' },
+      ],
+      action: 'Write a quote',
+    },
+    messages: [
+      {
+        mine: false,
+        text: 'Hi, love your work. I am working on a vigilante cosplay but need custom armor pieces, mask, and his iconic escrima sticks. I already have the undershirt and cargo pants. Think this can be done by Halloween?',
+      },
+    ],
+  },
+  {
     id: 'dani',
     with: 'dani',
     tag: 'Order',
