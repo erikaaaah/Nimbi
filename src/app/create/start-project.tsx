@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { ChipChoice, ChoiceCard, FieldLabel, SelectField, TextLink } from '@/components/app/blocks';
+import { FitModelPicker } from '@/components/app/fit-model-picker';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
 import { Notion } from '@/components/ds/notions';
@@ -13,7 +14,7 @@ import { Texture } from '@/components/ds/art';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
-import { saveProject } from '@/lib/my-projects';
+import { onDraftWho, saveProject } from '@/lib/my-projects';
 
 type How = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
 const HOW: { how: How; title: string; body: string; detail: string }[] = [
@@ -52,6 +53,8 @@ export default function StartProjectScreen() {
     setChoosing(null);
   };
   const [whoOpen, setWhoOpen] = useState(false);
+  // A fit model chosen on this project's look board shows here too.
+  useEffect(() => onDraftWho(setWho), []);
   const [visibility, setVisibility] = useState<string | null>(null);
 
   const { models: fitModels } = useMyFitModels();
@@ -143,25 +146,7 @@ export default function StartProjectScreen() {
         }} />
       </SeamPanel>
 
-      <Sheet visible={whoOpen} onClose={() => setWhoOpen(false)} title="Who wears it">
-        {fitModels.length === 0 ? (
-          <Txt variant="caption" color="inkMuted">
-            No fit models yet. Add one, or leave it open for now.
-          </Txt>
-        ) : null}
-        {fitModels.map((f) => (
-          <ChoiceCard
-            key={f.id}
-            title={f.name}
-            body={fitModelDetail(f)}
-            onPress={() => {
-              setWho(f.id);
-              setWhoOpen(false);
-            }}
-          />
-        ))}
-        <TextLink label="+ Add a fit model" underline={false} onPress={() => { setWhoOpen(false); router.push('/fit-models/add'); }} />
-      </Sheet>
+      <FitModelPicker visible={whoOpen} onClose={() => setWhoOpen(false)} onPick={setWho} />
 
       <Sheet
         visible={choosing !== null}
