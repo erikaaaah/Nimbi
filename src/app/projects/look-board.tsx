@@ -99,7 +99,11 @@ export default function LookBoardScreen() {
       {fromDiscover.length ? (
         <View style={styles.saved}>
           <FieldLabel>{`Saved from Discover · ${fromDiscover.length}`}</FieldLabel>
-          <SavedPosts postIds={fromDiscover.map((s) => s.postId)} empty="" />
+          <SavedPosts
+            postIds={fromDiscover.map((s) => s.postId)}
+            empty=""
+            from={projectId ? { place: 'project', projectId, name: title.trim() || 'this look board' } : undefined}
+          />
         </View>
       ) : null}
 

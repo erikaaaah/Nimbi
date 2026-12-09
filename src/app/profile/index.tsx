@@ -258,11 +258,11 @@ function MyCollection({ made }: { made: ReturnType<typeof getLastPost> }) {
       </View>
       <View style={styles.shelf}>
         <FieldLabel>{`Learn · only you see this`}</FieldLabel>
-        <SavedPosts postIds={shelf('learn')} empty="Tap Save on a post and choose Learn." />
+        <SavedPosts postIds={shelf('learn')} empty="Tap Save on a post and choose Learn." from={{ place: 'learn', name: 'Learn' }} />
       </View>
       <View style={styles.shelf}>
         <FieldLabel>{`Love · only you see this`}</FieldLabel>
-        <SavedPosts postIds={shelf('love')} empty="Tap Save on a post and choose Love." />
+        <SavedPosts postIds={shelf('love')} empty="Tap Save on a post and choose Love." from={{ place: 'love', name: 'Love' }} />
       </View>
     </View>
   );
