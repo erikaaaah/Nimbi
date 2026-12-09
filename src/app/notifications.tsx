@@ -12,7 +12,7 @@ import { useMyProfile } from '@/lib/my-profile';
 type Item = { who?: PersonId; name?: string; text: string; when: string; group: 'Projects' | 'Market'; href: Href };
 
 /** Placeholder shown only to signed-in accounts, until notifications are stored per account. "Domino" is a stand-in name. */
-const DOMINO: Item = { name: 'Domino', text: 'Domino asked you to make a Vigilante cosplay', when: 'Now', group: 'Projects', href: '/requests' };
+const DOMINO: Item = { name: 'Domino', text: 'Domino asked you to make a Vigilante cosplay', when: 'Now', group: 'Projects', href: '/requests/vigilante' };
 
 const ITEMS: Item[] = [
   { who: 'rosa', text: 'Rosa Diaz asked a question about the fairy wings', when: '2m', group: 'Projects', href: '/projects/fairy-wings' },
