@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, Bubble, ChoiceCard, Panel, Receipt, TextLink, Thumb } from '@/components/app/blocks';
@@ -10,6 +10,7 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
 import { conversationById, type Message } from '@/data/conversations';
 import { people, posts, type PersonId } from '@/data/hallola';
+import { useSentQuote } from '@/lib/sent-quotes';
 
 const REPLY: Partial<Record<PersonId, string>> = {
   rosa: 'Rosa usually replies in about 3 hours',
@@ -40,6 +41,7 @@ export default function ConversationScreen() {
   const [draft, setDraft] = useState('');
   const [attached, setAttached] = useState(!!post);
   const [menu, setMenu] = useState(false);
+  const quote = useSentQuote(id);
   const sentFresh = fresh && messages.some((m) => m.mine);
 
   const send = () => {
@@ -97,7 +99,7 @@ export default function ConversationScreen() {
           <Txt variant="headingSmall">{convo.context.title}</Txt>
           <Receipt boxed={false} rows={convo.context.rows} />
           {/* Domino's stand-in gets its own quote form (K4 with Domino's details). */}
-          <Button label={convo.context.action} block onPress={() => router.push(convo.id === 'domino' ? { pathname: '/requests/quote', params: { for: 'domino' } } : '/requests/quote')} />
+          <Button label={quote ? 'Update quote' : convo.context.action} block onPress={() => router.push(convo.id === 'domino' ? { pathname: '/requests/quote', params: { for: 'domino' } } : '/requests/quote')} />
         </Panel>
       ) : convo?.context?.kind === 'about' ? (
         <Panel>
@@ -149,6 +151,39 @@ export default function ConversationScreen() {
         <Bubble key={i} mine={m.mine} text={m.text} />
       ))}
 
+      {/* The quote you sent from K4, as the last thing in the thread. */}
+      {quote ? (
+        <>
+          <View style={styles.quote}>
+            <Panel>
+              <Tag kind="commission" label="Quote sent" />
+              <Receipt
+                boxed={false}
+                rows={[
+                  { label: 'Total', value: quote.total, strong: true },
+                  ...(quote.deposit ? [{ label: 'Deposit', value: quote.deposit }] : []),
+                  ...(quote.ready ? [{ label: 'Ready by', value: quote.ready }] : []),
+                  ...(quote.fit ? [{ label: 'Fit', value: quote.fit }] : []),
+                ]}
+              />
+              {quote.note ? <Txt>{quote.note}</Txt> : null}
+              {quote.sketches.length ? (
+                <View style={styles.sketches}>
+                  {quote.sketches.map((uri, i) => (
+                    <View key={uri} style={[styles.sketch, { borderColor: c.border, backgroundColor: c.subtle }]}>
+                      <Image source={{ uri }} style={styles.fill} resizeMode="cover" accessibilityLabel={`Sketch ${i + 1}`} />
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </Panel>
+          </View>
+          <Txt variant="caption" color="inkMuted" style={styles.sent}>
+            {`Quote sent · ${first} can accept it or ask for changes.`}
+          </Txt>
+        </>
+      ) : null}
+
       {sentFresh ? (
         <Txt variant="caption" color="inkMuted">
           {`Sent · ${REPLY[who] ?? `${first} usually replies within a day`}. We'll let you know.`}
@@ -179,4 +214,9 @@ const styles = StyleSheet.create({
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   attach: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   links: { flexDirection: 'row', gap: space[16] },
+  quote: { alignSelf: 'flex-end', width: '85%' },
+  sent: { alignSelf: 'flex-end' },
+  sketches: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  sketch: { width: 72, height: 72, borderRadius: radius.medium, borderWidth: borderWidth.default, overflow: 'hidden' },
+  fill: { width: '100%', height: '100%' },
 });

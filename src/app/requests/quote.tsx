@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ChipChoice, DashedButton, FieldLabel, notYet, Panel, Receipt, TextLink } from '@/components/app/blocks';
+import { ChipChoice, DashedButton, FieldLabel, Panel, Receipt, TextLink } from '@/components/app/blocks';
 import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Button, Input, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
+import { saveSentQuote } from '@/lib/sent-quotes';
 
 const FEE = 0.08;
 const SKETCH = 96;
@@ -27,7 +28,6 @@ const BUYERS = {
     deposit: '$20',
     ready: 'Wed, Oct 29',
     note: "I'll make the wings. You sew the skirt: two layers of lavender tulle on an elastic waist. Tip sheet coming with the quote.",
-    sent: () => router.replace('/requests/active'),
   },
   // Domino's stand-in commission (signed-in accounts). The maker fills in the numbers.
   domino: {
@@ -40,7 +40,6 @@ const BUYERS = {
     deposit: '',
     ready: 'Fri, Oct 30',
     note: '',
-    sent: () => notYet('Sending a quote to Domino'),
   },
 };
 
@@ -63,6 +62,22 @@ export default function WriteQuoteScreen() {
 
   const total = num(hours) * num(rate) + num(materials) + num(rush);
   const fee = total * FEE;
+
+  // Marisol's quote goes on to K7 (Figma). Domino's is saved on this phone and opens Domino's
+  // conversation, where it shows as sent.
+  const send = async () => {
+    if (forWho !== 'domino') return router.replace('/requests/active');
+    await saveSentQuote('domino', {
+      total: usd(total),
+      deposit: num(deposit) ? usd(num(deposit)) : '',
+      ready,
+      fit,
+      note: note.trim(),
+      sketches,
+      sentAt: new Date().toISOString(),
+    });
+    router.dismissTo({ pathname: '/inbox/[id]', params: { id: 'domino' } });
+  };
 
   return (
     <AppScreen title="Quote" tab="projects">
@@ -112,7 +127,7 @@ export default function WriteQuoteScreen() {
       ) : null}
       <DashedButton label={sketches.length ? '+ Add another sketch' : '+ Add a sketch'} onPress={picker.open} />
       {picker.ui}
-      <Button label="Send quote" block disabled={total <= 0} onPress={b.sent} />
+      <Button label="Send quote" block disabled={total <= 0} onPress={send} />
     </AppScreen>
   );
 }
