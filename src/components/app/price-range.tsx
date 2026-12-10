@@ -113,7 +113,8 @@ const styles = StyleSheet.create({
     height: HANDLE,
     borderRadius: radius.pill,
     borderWidth: borderWidth.strong,
-    cursor: 'grab',
+    // A grab hand on the web; React Native's types only list 'auto' and 'pointer'.
+    cursor: 'grab' as 'pointer',
   },
   ticks: { flexDirection: 'row', justifyContent: 'space-between' },
   tick: { fontFamily: font.text },
