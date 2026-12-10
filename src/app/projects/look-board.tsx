@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { DashedButton, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
+import { Avatar, DashedButton, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
 import { FitModelPicker } from '@/components/app/fit-model-picker';
 import { usePhotoPicker } from '@/components/app/photo-picker';
 import { PieceHowSheet } from '@/components/app/piece-how';
@@ -13,12 +13,13 @@ import { VoiceNotes, type VoiceNote } from '@/components/app/voice-notes';
 import { Button, Input, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
+import { people, type PersonId } from '@/data/hallola';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 import { markUp, useMarked } from '@/lib/markup';
 import { getDraftBoard, keepFile, pickDraftWho, setDraftBoard, updateProject, useMyProjects, type MyProject, type ProjectPiece, type ProjectPieceHow } from '@/lib/my-projects';
 import { useSaves } from '@/lib/saves';
 
-type Piece = { name: string; status: string; note: string };
+type Piece = { name: string; status: string; note: string; with?: string[] };
 
 /** Mia's fairy wings board (Figma F1), shown when the board is opened from Rosa's request. */
 const FAIRY_WINGS: Piece[] = [
@@ -36,7 +37,7 @@ const HOW_LABEL: Record<ProjectPieceHow, string> = {
   'Not decided': 'Not decided',
 };
 const HOW_LABEL_TO_HOW: Record<string, ProjectPieceHow> = Object.fromEntries(Object.entries(HOW_LABEL).map(([how, label]) => [label, how as ProjectPieceHow]));
-const toBoard = (p: ProjectPiece): Piece => ({ name: p.name, status: HOW_LABEL[p.how] ?? 'Not decided', note: p.note ?? '' });
+const toBoard = (p: ProjectPiece): Piece => ({ name: p.name, status: HOW_LABEL[p.how] ?? 'Not decided', note: p.note ?? '', with: p.with });
 function byPiece<K extends 'photos' | 'voices'>(pieces: ProjectPiece[] | undefined, key: K) {
   const out: Record<string, NonNullable<ProjectPiece[K]>> = {};
   pieces?.forEach((p) => {
@@ -114,6 +115,7 @@ function LookBoard({ saved }: { saved?: MyProject }) {
       note: p.note || undefined,
       photos: pics[p.name]?.length ? pics[p.name] : undefined,
       voices: voices[p.name]?.length ? voices[p.name] : undefined,
+      with: p.with?.length ? p.with : undefined,
     }));
     if (params.project)
       updateProject(params.project, { name: title.trim() || saved?.name || 'Untitled look', pieces: out }).then(
@@ -208,6 +210,17 @@ function LookBoard({ saved }: { saved?: MyProject }) {
               <Tag kind="forSale" label={p.status} />
             )}
           </View>
+          {p.with?.length ? (
+            // Makers you invited from a chat (⋯ → Invite to collaborate).
+            <View style={styles.head}>
+              {p.with.map((w) => (
+                <Avatar key={w} person={w as PersonId} size={28} />
+              ))}
+              <Txt variant="caption" color="inkMuted" style={styles.flex}>
+                {`Making it with ${p.with.map((w) => people[w as PersonId]?.name ?? w).join(' and ')}`}
+              </Txt>
+            </View>
+          ) : null}
           <View style={styles.pics}>
             {(pics[p.name] ?? []).map((uri, i) => (
               <PiecePhoto
