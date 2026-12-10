@@ -3,6 +3,8 @@
  * made for or with, and whether it's for sale (as a set or piece by piece). Placeholder content for
  * the prototype, written to match each post's photo and caption.
  */
+import type { ImageSourcePropType } from 'react-native';
+
 import type { PersonId } from './hallola';
 
 export type PostPiece = {
@@ -14,6 +16,8 @@ export type PostPiece = {
   tools?: string[];
   /** Its own price, when the pieces are sold separately. */
   price?: number;
+  /** A photo of just this piece, shown beside it. */
+  image?: ImageSourcePropType;
 };
 
 export type PostDetails = {
@@ -57,8 +61,11 @@ export const postDetails: Record<string, PostDetails> = {
   'glowing-mushroom': {
     madeFor: 'family', forWho: 'her niece', time: 'About 12 hours',
     pieces: [
-      piece('Dress', '8 hours', ['Layered tulle', 'Cotton lining', 'Invisible zipper'], ['Sewing machine', 'Rotary cutter']),
-      piece('Petal hem', '4 hours', ['Felt petals', 'Fabric glue'], ['Scissors', 'Hot glue gun']),
+      // Each photo is cropped from the post's own picture.
+      { name: 'Wings', materials: ['Iridescent white elastic nylon', 'Elastic straps', 'A heart centerpiece'], image: require('../../assets/app/meadow-fairy-wings.jpg') },
+      { name: 'Flower headband', materials: ['Ribbon', 'Silk flowers'], image: require('../../assets/app/meadow-fairy-headband.jpg') },
+      { name: 'Tiered maxi dress', materials: ['Lightweight muslin in soft blush pink', 'Layered, flowy bohemian tiers'], image: require('../../assets/app/meadow-fairy-dress.jpg') },
+      { name: 'Flip-flops', materials: [], image: require('../../assets/app/meadow-fairy-flip-flops.jpg') },
     ],
   },
   'fox-mask': {

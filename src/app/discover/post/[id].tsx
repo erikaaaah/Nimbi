@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
@@ -219,19 +220,29 @@ function Piece({ piece: p, priced }: { piece: PostPiece; priced: boolean }) {
   const meta = [p.by ? `by ${people[p.by].name}` : null, p.time].filter(Boolean).join(' · ');
   return (
     <View style={[styles.piece, { borderColor: c.border, backgroundColor: c.surface }]}>
-      <View style={styles.pieceHead}>
-        <Txt variant="bodyStrong" style={styles.flex}>
-          {p.name}
-        </Txt>
-        {priced && p.price ? <Txt variant="bodyStrong">{`$${p.price}`}</Txt> : null}
-      </View>
-      {meta ? (
-        <Txt variant="caption" color="inkMuted">
-          {meta}
-        </Txt>
+      {p.image ? (
+        <Image
+          source={p.image as never}
+          style={[styles.pieceImage, { borderColor: c.border }]}
+          contentFit="cover"
+          accessibilityLabel={`Photo of the ${p.name.toLowerCase()}`}
+        />
       ) : null}
-      <PieceLine label="Materials" items={p.materials} />
-      {p.tools?.length ? <PieceLine label="Tools" items={p.tools} /> : null}
+      <View style={styles.pieceBody}>
+        <View style={styles.pieceHead}>
+          <Txt variant="bodyStrong" style={styles.flex}>
+            {p.name}
+          </Txt>
+          {priced && p.price ? <Txt variant="bodyStrong">{`$${p.price}`}</Txt> : null}
+        </View>
+        {meta ? (
+          <Txt variant="caption" color="inkMuted">
+            {meta}
+          </Txt>
+        ) : null}
+        {p.materials.length ? <PieceLine label="Materials" items={p.materials} /> : null}
+        {p.tools?.length ? <PieceLine label="Tools" items={p.tools} /> : null}
+      </View>
     </View>
   );
 }
@@ -268,7 +279,9 @@ const styles = StyleSheet.create({
   factLabel: { width: 72, paddingTop: 2 },
   people: { flex: 1, gap: space[8] },
   person: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  piece: { borderWidth: borderWidth.default, borderRadius: radius.medium, padding: space[12], gap: space[4] },
+  piece: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: borderWidth.default, borderRadius: radius.medium, padding: space[12], gap: space[12] },
+  pieceImage: { width: 72, height: 72, borderRadius: radius.small, borderWidth: borderWidth.default },
+  pieceBody: { flex: 1, gap: space[4] },
   pieceHead: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   strong: { fontWeight: '600' },
   section: { gap: space[4] },
