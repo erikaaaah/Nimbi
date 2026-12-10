@@ -1,19 +1,17 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { OnboardingStep, OptionList } from '@/components/app/onboarding';
-
-const GOALS = [
-  { title: 'Get a costume made', body: 'Find a maker and commission it' },
-  { title: 'Make it myself, with help', body: "Plans, tips and makers who'll guide you" },
-  { title: 'Sell or take commissions', body: "Open a shop when you're ready" },
-  { title: 'Swap materials', body: 'Trade leftovers with other makers' },
-];
+import { GOALS, OnboardingStep, OptionList } from '@/components/app/onboarding';
+import { saveProfile } from '@/lib/my-profile';
 
 /** O4 · What would you like to do? Pick any. */
 export default function GoalsScreen() {
   const [picked, setPicked] = useState<string[]>([]);
-  const next = () => router.push('/onboarding/level');
+  // Saved to your account: Discover's For you leans toward what you want to do.
+  const next = () => {
+    if (picked.length) void saveProfile({ goals: picked });
+    router.push('/onboarding/level');
+  };
   return (
     <OnboardingStep
       step="2 of 7"

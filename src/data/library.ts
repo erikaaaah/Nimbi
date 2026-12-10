@@ -81,6 +81,14 @@ export const lib = {
   catLionMane: { image: require('../../assets/app/cat-in-lion-mane.jpg'), credit: 'Photo: Yuezhi Huang · CC BY-SA 4.0' },
   bumblebeeCat: { image: require('../../assets/app/bumblebee-cat-costume.jpg'), credit: 'Photo: Petful · CC BY 2.0' },
   bigWings: { image: require('../../assets/app/big-wings-anime-expo-2011.jpg'), credit: 'Photo: The Conmunity · CC BY 2.0' },
+  // Heroes and villains (Figma "Week 8 Build Clean Up", Frame 1): Unsplash photos Erika picked.
+  spiderHoodie: { image: require('../../assets/app/spider-hero-hoodie.jpg'), credit: unsplash('ksama') },
+  mercenarySuit: { image: require('../../assets/app/mercenary-suit-crowd.jpg'), credit: unsplash('Johnathan Mickel') },
+  heroBand: { image: require('../../assets/app/hero-band-on-stage.jpg'), credit: unsplash('Khanh Nguyen') },
+  vampireQueen: { image: require('../../assets/app/vampire-queen-cosplay.jpg'), credit: unsplash('Hùng Nguyễn') },
+  turquoiseHero: { image: require('../../assets/app/homemade-turquoise-hero.jpg'), credit: unsplash('Michelle Cassar') },
+  chainedVillain: { image: require('../../assets/app/chained-villain.jpg'), credit: unsplash('Anton Kotlovskii') },
+  toyDriveHeroes: { image: require('../../assets/app/heroes-at-a-toy-drive.jpg'), credit: unsplash('Navy Medicine') },
 } satisfies Record<string, LibraryPhoto>;
 
 export type LibraryKey = keyof typeof lib;

@@ -10,17 +10,25 @@ import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useInteraction, useTheme } from '@/components/ds/theme';
 import { borderWidth, font, radius, space } from '@/constants/tokens';
 import { nearYou, photos, posts } from '@/data/hallola';
+import { hasPicks, rankForYou, tutorialFirst } from '@/lib/for-you';
+import { useMyProfile } from '@/lib/my-profile';
 
 /**
  * D1 · Discover (Figma v3): "For you", the lead post, what's new near you, a tutorial, then
  * the rest of the feed. Filters live in Search (D3), reached from the top bar.
  */
 export default function DiscoverScreen() {
-  // Figma D1: Rosa's petal wings lead, then the owl mask after the tutorial, then everything else.
+  const { signedIn, profile } = useMyProfile();
   const visible = posts.filter((p) => !p.demoOnly);
-  const lead = visible.find((p) => p.id === 'owl-wings') ?? visible[0];
+  // Signed in with styles, goals or skills picked: your own For you. Otherwise Figma D1's order:
+  // Rosa's petal wings lead, then the owl mask after the tutorial, then everything else.
+  const personal = signedIn === true && hasPicks(profile);
+  const ranked = personal ? rankForYou(visible, profile) : null;
+  const figmaLead = visible.find((p) => p.id === 'owl-wings') ?? visible[0];
   const owl = visible.find((p) => p.id === 'owl-mask');
-  const rest = [...(owl ? [owl] : []), ...visible.filter((p) => p !== lead && p !== owl)];
+  const lead = ranked ? ranked[0] : figmaLead;
+  const rest = ranked ? ranked.slice(1) : [...(owl ? [owl] : []), ...visible.filter((p) => p !== figmaLead && p !== owl)];
+  const tutorialUp = personal && tutorialFirst(profile);
   const listing = nearYou.find((n) => n.tag !== 'Tutorial');
   const tutorial = nearYou.find((n) => n.tag === 'Tutorial');
   const [working, setWorking] = useState(false);
@@ -42,9 +50,11 @@ export default function DiscoverScreen() {
 
       <PostCard post={lead} lead />
 
+      {tutorialUp && tutorial ? <TutorialCard title={tutorial.title} meta={tutorial.meta} /> : null}
+
       {listing ? <NewNearYou listing={listing} /> : null}
 
-      {tutorial ? <TutorialCard title={tutorial.title} meta={tutorial.meta} /> : null}
+      {!tutorialUp && tutorial ? <TutorialCard title={tutorial.title} meta={tutorial.meta} /> : null}
 
       {rest.map((p) => (
         <PostCard key={p.id} post={p} />
