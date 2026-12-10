@@ -72,7 +72,7 @@ export const conversations: Conversation[] = [
         { label: 'Wearer', value: 'Domino' },
         { label: 'Needed by', value: 'Fri, Oct 30' },
         { label: 'Age', value: '23' },
-        { label: 'Budget', value: '$75–$150' },
+        { label: 'Budget', value: '$150–$250' },
       ],
       action: 'Write a quote',
     },

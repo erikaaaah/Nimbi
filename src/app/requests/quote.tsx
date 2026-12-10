@@ -33,7 +33,7 @@ const BUYERS = {
   domino: {
     name: 'Domino',
     view: null,
-    context: 'Domino asked for: Vigilante armor pieces / Mask / Escrima sticks. Needed by Fri, Oct 30 · budget $75–$150.',
+    context: 'Domino asked for: Vigilante armor pieces / Mask / Escrima sticks. Needed by Fri, Oct 30 · budget $150–$250.',
     hours: '',
     rate: '',
     materials: '',
