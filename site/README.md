@@ -16,9 +16,14 @@ Put the file at `site/video/hallola-promo.mp4` and a still frame at `site/images
 
 To use YouTube or Vimeo instead, replace the `<video>` in `index.html` with the embed `<iframe>` the site gives you.
 
-## Add the app demo
+## The app demos
 
-Record the iPhone screen while using the app (Control Center → Screen Recording), trim it, and put it at `site/video/hallola-demo.mp4`, with a still frame at `site/images/demo-poster.jpg`. A portrait recording fills the phone frame. Until it's there, the page shows "The app demo is on its way".
+Two iPhone screen recordings play in phone frames, side by side:
+
+- Erika's demo, a collaborative project: `site/video/hallola-demo.mp4`, still at `site/images/demo-poster.jpg`.
+- Madison's demo, commissioning a costume: `site/video/hallola-demo-commission.mp4`, still at `site/images/demo-commission-poster.jpg`.
+
+To replace one, record the iPhone screen (Control Center → Screen Recording), trim it, and export it as H.264 MP4 at about 592 px wide. Keep the same file name, or bump the `?v=` on its `src` so browsers fetch the new one.
 
 Keep each video small (export at 1080p, ideally under 50 MB) so the page loads quickly.
 
