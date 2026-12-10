@@ -711,7 +711,20 @@ export function Byline({
 /* ------------------------------------------------------------- Messages */
 
 /** One chat message. Theirs on surface, yours on ink. */
-export function Bubble({ mine, text, from }: { mine?: boolean; text: string; from?: string }) {
+/** A chat bubble. `image` adds a picture above the text; `imageLabel` says what it shows, for screen readers. */
+export function Bubble({
+  mine,
+  text,
+  from,
+  image,
+  imageLabel,
+}: {
+  mine?: boolean;
+  text: string;
+  from?: string;
+  image?: ImageSourcePropType;
+  imageLabel?: string;
+}) {
   const { c } = useTheme();
   return (
     <View
@@ -726,7 +739,10 @@ export function Bubble({ mine, text, from }: { mine?: boolean; text: string; fro
           {from}
         </Txt>
       ) : null}
-      <Txt style={{ color: mine ? c.onInk : c.ink }}>{text}</Txt>
+      {image ? (
+        <PhotoImage source={image as never} style={styles.bubbleImage} contentFit="cover" accessibilityLabel={imageLabel} accessible={!!imageLabel} />
+      ) : null}
+      {text ? <Txt style={{ color: mine ? c.onInk : c.ink }}>{text}</Txt> : null}
     </View>
   );
 }
@@ -942,6 +958,7 @@ const styles = StyleSheet.create({
   listingText: { gap: space[4], alignItems: 'flex-start' },
   byline: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   bubble: { maxWidth: '85%', borderRadius: radius.large, paddingHorizontal: space[12], paddingVertical: space[8], gap: 2 },
+  bubbleImage: { width: 220, maxWidth: '100%', aspectRatio: 0.9, borderRadius: radius.medium, marginVertical: space[4] },
   steps: { gap: space[8] },
   step: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 24 },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
