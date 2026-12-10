@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
@@ -13,7 +13,7 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 import { markUp, useMarked } from '@/lib/markup';
-import { pickDraftWho, updateProject } from '@/lib/my-projects';
+import { getDraftBoard, keepFile, pickDraftWho, setDraftBoard, updateProject, useMyProjects, type MyProject, type ProjectPiece, type ProjectPieceHow } from '@/lib/my-projects';
 import { useSaves } from '@/lib/saves';
 
 type Piece = { name: string; status: string; note: string };
@@ -24,18 +24,45 @@ const FAIRY_WINGS: Piece[] = [
   { name: 'Clothing', status: 'Already have it', note: 'A green leotard and tights she already has, worn under the wings.' },
 ];
 
+/** How you'll get a piece (chosen on New project), as the board's tag says it. */
+const HOW_LABEL: Record<ProjectPieceHow, string> = {
+  Commission: 'Commissioning it',
+  Me: 'Making it myself',
+  Buy: 'Buying it',
+  Swap: 'Swapping for it',
+  'Not decided': 'Not decided',
+};
+const HOW_LABEL_TO_HOW: Record<string, ProjectPieceHow> = Object.fromEntries(Object.entries(HOW_LABEL).map(([how, label]) => [label, how as ProjectPieceHow]));
+const toBoard = (p: ProjectPiece): Piece => ({ name: p.name, status: HOW_LABEL[p.how] ?? 'Not decided', note: p.note ?? '' });
+function byPiece<K extends 'photos' | 'voices'>(pieces: ProjectPiece[] | undefined, key: K) {
+  const out: Record<string, NonNullable<ProjectPiece[K]>> = {};
+  pieces?.forEach((p) => {
+    const v = p[key];
+    if (v?.length) out[p.name] = v as NonNullable<ProjectPiece[K]>;
+  });
+  return out;
+}
+
 /**
  * F1 · Look board: everything the look needs, piece by piece.
  * From "New project" (fresh=1) it starts blank, with the name, fit model and pieces typed
  * there; anywhere else it shows Mia's fairy wings board.
  */
 export default function LookBoardScreen() {
+  // One of your projects (from Projects): wait for what's saved on it, then open the board on it.
+  const { project } = useLocalSearchParams<{ project?: string }>();
+  const { ready, projects } = useMyProjects();
+  if (project && !ready) return <AppScreen title="Look board" tab="projects">{null}</AppScreen>;
+  return <LookBoard saved={project ? projects.find((p) => p.id === project) : undefined} />;
+}
+
+function LookBoard({ saved }: { saved?: MyProject }) {
   const { c } = useTheme();
   const params = useLocalSearchParams<{ fresh?: string; name?: string; model?: string; pieces?: string; project?: string }>();
   const fresh = params.fresh === '1';
   const { models: fitModels } = useMyFitModels();
   // Who wears it: chosen on New project, or here with Choose / Change (it stays on this board).
-  const [modelId, setModelId] = useState<string | undefined>(fresh ? params.model || undefined : undefined);
+  const [modelId, setModelId] = useState<string | undefined>(fresh ? saved?.who || params.model || undefined : undefined);
   const [picking, setPicking] = useState(false);
   const found = modelId ? fitModels.find((f) => f.id === modelId) : undefined;
   const model = found ? { name: found.name, detail: fitModelDetail(found) } : undefined;
@@ -45,30 +72,49 @@ export default function LookBoardScreen() {
     else if (fresh) pickDraftWho(id);
   };
 
-  const [title, setTitle] = useState(fresh ? (params.name ?? '') : 'Fairy wings');
+  // A board opened from New project starts from that form's draft (pieces, notes, pictures).
+  const draft = saved ?? (fresh && !params.project ? getDraftBoard() : null);
+  const [title, setTitle] = useState(fresh ? (draft?.name ?? params.name ?? '') : 'Fairy wings');
   const [pieces, setPieces] = useState<Piece[]>(
-    fresh
-      ? (params.pieces ?? '')
-          .split('|')
-          .filter(Boolean)
-          .map((name) => ({ name, status: 'Not decided', note: '' }))
-      : FAIRY_WINGS,
+    draft
+      ? draft.pieces.map(toBoard)
+      : fresh
+        ? (params.pieces ?? '')
+            .split('|')
+            .filter(Boolean)
+            .map((name) => ({ name, status: 'Not decided', note: '' }))
+        : FAIRY_WINGS,
   );
   const [newPiece, setNewPiece] = useState('');
   // Posts saved to this project from Discover (Save → A project).
   const projectId = fresh ? params.project : 'fairy-wings';
   const fromDiscover = useSaves().saves.filter((s) => s.place === 'project' && !!projectId && s.projectId === projectId);
   // Real photos from the phone, per piece.
-  const [pics, setPics] = useState<Record<string, string[]>>({});
+  const [pics, setPics] = useState<Record<string, string[]>>(() => byPiece(draft?.pieces, 'photos'));
 
   // Voice notes, per piece, for when talking is easier than typing.
-  const [voices, setVoices] = useState<Record<string, VoiceNote[]>>({});
+  const [voices, setVoices] = useState<Record<string, VoiceNote[]>>(() => byPiece(draft?.pieces, 'voices'));
+
+  // Every change is saved: to your project, or back to the New project form.
+  useEffect(() => {
+    if (!fresh) return;
+    const out: ProjectPiece[] = pieces.map((p) => ({
+      name: p.name,
+      how: (HOW_LABEL_TO_HOW[p.status] ?? 'Not decided') as ProjectPieceHow,
+      note: p.note || undefined,
+      photos: pics[p.name]?.length ? pics[p.name] : undefined,
+      voices: voices[p.name]?.length ? voices[p.name] : undefined,
+    }));
+    if (params.project) updateProject(params.project, { name: title.trim() || saved?.name || 'Untitled look', pieces: out });
+    else setDraftBoard({ name: title, pieces: out });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- save when what's on the board changes
+  }, [fresh, pieces, pics, voices, title, params.project]);
   // Add → Take a photo or Choose from your photos, for the piece whose Add was tapped.
   const adding = useRef('');
   const picker = usePhotoPicker({
     title: 'Add pictures',
     multiple: true,
-    onPicked: (uris) => setPics((all) => ({ ...all, [adding.current]: [...(all[adding.current] ?? []), ...uris] })),
+    onPicked: (uris) => setPics((all) => ({ ...all, [adding.current]: [...(all[adding.current] ?? []), ...uris.map(keepFile)] })),
   });
   const addPhotos = (piece: string) => {
     adding.current = piece;
@@ -161,7 +207,7 @@ export default function LookBoardScreen() {
           ) : p.note ? (
             <Txt>{p.note}</Txt>
           ) : null}
-          <VoiceNotes label={p.name} notes={voices[p.name] ?? []} onChange={(n) => setVoices((all) => ({ ...all, [p.name]: n }))} />
+          <VoiceNotes label={p.name} notes={voices[p.name] ?? []} onChange={(n) => setVoices((all) => ({ ...all, [p.name]: n.map((v) => ({ ...v, uri: keepFile(v.uri) })) }))} />
           <TextLink
             label="✎ Sketch and mark up"
             underline={false}

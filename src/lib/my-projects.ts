@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Directory, File, Paths } from 'expo-file-system';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
 
@@ -9,13 +11,23 @@ import { supabase } from '@/lib/supabase';
  * Logged out, they live until the app closes.
  */
 export type ProjectPieceHow = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
+/** A piece of the look, with what's been added to it on the look board. */
+export type ProjectPiece = {
+  name: string;
+  how: ProjectPieceHow;
+  note?: string;
+  /** Pictures, as files kept on this phone. */
+  photos?: string[];
+  /** Voice notes, as files kept on this phone. */
+  voices?: { uri: string; seconds: number }[];
+};
 export type MyProject = {
   id: string;
   name: string;
   /** Fit model id, or null when it's left open. */
   who: string | null;
   notes: string;
-  pieces: { name: string; how: ProjectPieceHow }[];
+  pieces: ProjectPiece[];
   visibility: string | null;
   createdAt: string;
 };
@@ -64,8 +76,47 @@ export function onDraftWho(listener: (id: string) => void) {
   };
 }
 
-/** Changes one of your projects (for now, who wears it, chosen on its look board). */
-export async function updateProject(id: string, patch: Partial<Pick<MyProject, 'who'>>) {
+/**
+ * A look board opened from New project, before the project exists: its name and pieces (with
+ * notes, pictures and voice notes) go back to the New project form, so Create project keeps them.
+ */
+let draftBoard: { name: string; pieces: ProjectPiece[] } | null = null;
+const boardListeners = new Set<(b: { name: string; pieces: ProjectPiece[] }) => void>();
+export function setDraftBoard(board: { name: string; pieces: ProjectPiece[] } | null, tell = true) {
+  draftBoard = board;
+  if (board && tell) boardListeners.forEach((l) => l(board));
+}
+export function getDraftBoard() {
+  return draftBoard;
+}
+export function onDraftBoard(listener: (b: { name: string; pieces: ProjectPiece[] }) => void) {
+  boardListeners.add(listener);
+  return () => {
+    boardListeners.delete(listener);
+  };
+}
+
+/**
+ * Copies a picture or recording the phone gave us (often in a cache it may clear) into the app's
+ * own folder, so it's still there next time. On the web, or if copying fails, keeps the address.
+ */
+export function keepFile(uri: string): string {
+  if (Platform.OS === 'web' || !uri.startsWith('file:')) return uri;
+  try {
+    const dir = new Directory(Paths.document, 'project-media');
+    dir.create({ intermediates: true, idempotent: true });
+    if (uri.startsWith(dir.uri)) return uri;
+    const from = new File(uri);
+    const to = new File(dir, `${Date.now()}-${Math.round(Math.random() * 1e6)}-${from.name}`);
+    from.copy(to);
+    return to.uri;
+  } catch {
+    return uri;
+  }
+}
+
+/** Changes one of your projects: who wears it, its name, or its pieces (from its look board). */
+export async function updateProject(id: string, patch: Partial<Pick<MyProject, 'who' | 'name' | 'pieces'>>) {
   const userId = await currentUserId();
   const next = (await load(userId)).map((p) => (p.id === id ? { ...p, ...patch } : p));
   if (userId) await AsyncStorage.setItem(keyFor(userId), JSON.stringify(next));
