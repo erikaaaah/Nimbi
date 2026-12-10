@@ -20,6 +20,8 @@ export type ProjectPiece = {
   photos?: string[];
   /** Voice notes, as files kept on this phone. */
   voices?: { uri: string; seconds: number }[];
+  /** Makers you invited to make it with you (person ids). */
+  with?: string[];
 };
 export type MyProject = {
   id: string;

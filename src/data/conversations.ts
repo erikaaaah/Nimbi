@@ -20,7 +20,19 @@ export type ChatPhoto = { image: ImageSourcePropType; label: string };
  * A chat bubble, or a quote card when `quote` is set (its `text` is then unused). `images` is a set of pictures sent
  * together. `review` is a review card (its `text` is then unused). Like a text thread, a picture goes in its own message with empty `text`, and shows without a bubble.
  */
-export type Message = { mine: boolean; text: string; quote?: QuoteCard; review?: ReviewCard; image?: ImageSourcePropType; imageLabel?: string; images?: ChatPhoto[]; checkout?: string };
+export type Message = {
+  mine: boolean;
+  text: string;
+  quote?: QuoteCard;
+  review?: ReviewCard;
+  image?: ImageSourcePropType;
+  imageLabel?: string;
+  images?: ChatPhoto[];
+  checkout?: string;
+  meet?: MeetInvite;
+};
+/** An invite to meet that the other person sends: what for, when and where, and your answer. */
+export type MeetInvite = { about: string; when: string; where: string; answer?: 'yes' | 'another time' };
 
 /**
  * A price agreed in a chat, with a checkout link the maker sends (`Message.checkout` is its id).
@@ -52,6 +64,11 @@ export const scripted: Record<string, Omit<Message, 'mine'>[][]> = {
       },
     ],
     [{ text: 'Np, let me know how it works out 😊🧚' }],
+    // You've built the wire frame and ask for help with the next part.
+    [
+      { text: "Sure, let's meet next week and I'll show you how to shape and sew the fabric" },
+      { text: '', meet: { about: 'Shaping and sewing the wing fabric', when: 'Tuesday, December 15 · 4:00 PM', where: 'Video call' } },
+    ],
   ],
   'ana:Silicone ears:buy': [
     [{ text: "I know they're kinda pricy, but they took me forever to make! They stay on really well and are comfy. I could do $50" }],

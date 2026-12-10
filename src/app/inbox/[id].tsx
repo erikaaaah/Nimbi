@@ -4,15 +4,20 @@ import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Avatar, Bubble, ChoiceCard, Panel, Receipt, TextLink, Thumb } from '@/components/app/blocks';
+import { Avatar, Bubble, ChoiceCard, FieldLabel, ListRow, Panel, Receipt, TextLink, Thumb } from '@/components/app/blocks';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
-import { conversationById, deals, scripted, type Message, type QuoteCard, type ReviewCard } from '@/data/conversations';
+import { conversationById, deals, scripted, type MeetInvite, type Message, type QuoteCard, type ReviewCard } from '@/data/conversations';
 import { money, people, posts, type PersonId } from '@/data/hallola';
 import { deleteChat, deleteMessage, useChatEdits } from '@/lib/chat-edits';
+import { updateProject, useMyProjects, type MyProject } from '@/lib/my-projects';
 import { useSentQuote } from '@/lib/sent-quotes';
+
+type Kept = { messages: (Message & { origin?: number })[]; step: number };
+/** A new chat you started, kept until the app closes, so you can leave (to add a photo, say) and pick up where you were. */
+const kept = new Map<string, Kept>();
 
 const REPLY: Partial<Record<PersonId, string>> = {
   rosa: 'Rosa usually replies in about 3 hours',
@@ -36,10 +41,17 @@ export default function ConversationScreen() {
   const first = name.split(' ')[0];
 
   // Each message keeps its place in the conversation as written (`origin`), so a deleted one stays deleted.
+  const keepKey = `${id}:${piece ?? ''}:${ask}`;
   const [all, setMessages] = useState<(Message & { origin?: number })[]>(
-    convo?.messages.map((m, origin) => ({ ...m, origin })) ??
+    () =>
+      (fresh ? kept.get(keepKey)?.messages : undefined) ??
+      convo?.messages.map((m, origin) => ({ ...m, origin })) ??
       (id.startsWith('offer-') ? [{ mine: true, text: 'Offer sent: $38. Would you do $38 if I pick up Saturday?' }] : []),
   );
+  const step = useRef(kept.get(keepKey)?.step ?? 0);
+  useEffect(() => {
+    if (fresh) kept.set(keepKey, { messages: all, step: step.current });
+  }, [fresh, keepKey, all]);
   const edits = useChatEdits();
   const gone = edits.messages[id] ?? [];
   const messages = all.filter((m) => m.origin === undefined || !gone.includes(m.origin));
@@ -55,7 +67,8 @@ export default function ConversationScreen() {
   };
   const removeChat = async () => {
     setDeletingChat(false);
-    if (!fresh) await deleteChat(id);
+    if (fresh) kept.delete(keepKey);
+    else await deleteChat(id);
     if (router.canGoBack()) router.back();
     else router.replace('/inbox');
   };
@@ -64,6 +77,36 @@ export default function ConversationScreen() {
   const [draft, setDraft] = useState('');
   const [attached, setAttached] = useState(!!post);
   const [menu, setMenu] = useState(false);
+
+  // ⋯ → Invite to collaborate: pick one of your projects, then the piece, and they're on it.
+  const { projects } = useMyProjects();
+  const [inviting, setInviting] = useState(false);
+  const [inviteTo, setInviteTo] = useState<MyProject | null>(null);
+  const [invited, setInvited] = useState<{ project: MyProject; piece: string } | null>(null);
+  const closeInvite = () => {
+    setInviting(false);
+    setInviteTo(null);
+    setInvited(null);
+  };
+  const invite = async (p: MyProject, index: number) => {
+    const pieces = p.pieces.map((x, i) => (i === index ? { ...x, how: 'Collaborate' as const, with: [...(x.with ?? []).filter((w) => w !== who), who] } : x));
+    await updateProject(p.id, { pieces });
+    const name = p.pieces[index].name;
+    setInvited({ project: { ...p, pieces }, piece: name });
+    setMessages((list) => [...list, { mine: true, text: `I invited you to collaborate on the ${name.toLowerCase()} in my project, ${p.name}.` }]);
+    timers.current.push(setTimeout(() => setTyping(true), 700));
+    timers.current.push(
+      setTimeout(() => {
+        setTyping(false);
+        setMessages((list) => [...list, { mine: false, text: "Yay, I'd love to! I just joined 🧚" }]);
+      }, 2600),
+    );
+  };
+  // Your answer to an invite to meet.
+  const answerMeet = (m: Message, answer: NonNullable<MeetInvite['answer']>) => {
+    setMessages((list) => list.map((x) => (x === m && x.meet ? { ...x, meet: { ...x.meet, answer } } : x)));
+    if (answer === 'another time') setDraft('Could we do another time? ');
+  };
   const sentQuote = useSentQuote(id);
   // A quote already in the thread stays where it was sent, as history. One sent from this phone
   // (K4) comes after it, unless it's the same quote.
@@ -75,7 +118,6 @@ export default function ConversationScreen() {
 
   // Asking about a piece with a demo script: they write back a moment after each message you send.
   const script = piece ? scripted[`${who}:${piece}:${ask}`] : undefined;
-  const step = useRef(0);
   const [typing, setTyping] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -206,6 +248,8 @@ export default function ConversationScreen() {
       {messages.map((m, i) =>
         m.review ? (
           <ReviewBubble key={i} review={m.review} mine={m.mine} from={first} />
+        ) : m.meet ? (
+          <MeetBubble key={i} meet={m.meet} from={first} onAnswer={(a) => answerMeet(m, a)} />
         ) : m.checkout && deals[m.checkout] ? (
           <CheckoutBubble key={i} deal={m.checkout} />
         ) : m.quote ? (
@@ -248,6 +292,14 @@ export default function ConversationScreen() {
         {convo?.context?.kind === 'request' ? (
           <ChoiceCard title="Write a quote" onPress={() => { setMenu(false); router.push(id === 'domino' ? { pathname: '/requests/quote', params: { for: 'domino' } } : '/requests/quote'); }} />
         ) : null}
+        <ChoiceCard
+          title={`Invite ${first} to collaborate`}
+          body="Add them to a piece of one of your projects"
+          onPress={() => {
+            setMenu(false);
+            setInviting(true);
+          }}
+        />
         <ChoiceCard title="Mute notifications" onPress={() => setMenu(false)} />
         <ChoiceCard
           title="Delete chat"
@@ -258,6 +310,48 @@ export default function ConversationScreen() {
           }}
         />
         <ChoiceCard title="Report or block" onPress={() => { setMenu(false); router.push('/help/report'); }} />
+      </Sheet>
+
+      <Sheet
+        visible={inviting}
+        onClose={closeInvite}
+        center
+        title={invited ? `${first} is on your ${invited.piece.toLowerCase()}` : inviteTo ? `Which piece of ${inviteTo.name}?` : `Invite ${first} to collaborate`}
+        note={invited ? `It's marked as making it together, with ${first} on it.` : inviteTo ? undefined : 'Choose the project, then the piece you want to make together.'}>
+        {invited ? (
+          <>
+            <Button
+              label="Open the project"
+              block
+              onPress={() => {
+                const p = invited.project;
+                closeInvite();
+                router.push({ pathname: '/projects/look-board', params: { fresh: '1', project: p.id, name: p.name, model: p.who ?? '', pieces: p.pieces.map((x) => x.name).join('|') } });
+              }}
+            />
+            <TextLink center label="Back to the chat" onPress={closeInvite} />
+          </>
+        ) : inviteTo ? (
+          <>
+            <FieldLabel>Pieces</FieldLabel>
+            {inviteTo.pieces.map((x, i) => (
+              <ListRow key={`${x.name}${i}`} label={x.name} value={x.with?.includes(who) ? `${first} is on it` : undefined} onPress={() => invite(inviteTo, i)} />
+            ))}
+            <TextLink center label="Back" onPress={() => setInviteTo(null)} />
+          </>
+        ) : projects.length ? (
+          <>
+            <FieldLabel>Your projects</FieldLabel>
+            {projects.map((p) => (
+              <ListRow key={p.id} label={p.name} value={`${p.pieces.length} ${p.pieces.length === 1 ? 'piece' : 'pieces'}`} onPress={() => setInviteTo(p)} />
+            ))}
+          </>
+        ) : (
+          <>
+            <Txt color="inkMuted">{"You don't have a project yet. Start one, then invite them to a piece."}</Txt>
+            <Button label="Start a project" block onPress={() => { closeInvite(); router.push('/create/start-project'); }} />
+          </>
+        )}
       </Sheet>
 
       <Sheet visible={holding !== null} onClose={() => setHolding(null)} center title="Delete this message?" note={`It comes out of this chat on your phone. ${first} may still have a copy.`}>
@@ -315,6 +409,36 @@ function QuoteBubble({ quote, sketches = [], caption }: { quote: QuoteCard; sket
         </Txt>
       ) : null}
     </>
+  );
+}
+
+/** An invite to meet: what for, when and where. Accept, or ask for another time. */
+function MeetBubble({ meet, from, onAnswer }: { meet: MeetInvite; from: string; onAnswer: (a: NonNullable<MeetInvite['answer']>) => void }) {
+  return (
+    <View style={styles.review}>
+      <Panel>
+        <Tag kind="commission" label="Invite to meet" />
+        <Txt variant="bodyStrong">{meet.about}</Txt>
+        <Receipt
+          boxed={false}
+          rows={[
+            { label: 'When', value: meet.when },
+            { label: 'Where', value: meet.where },
+            { label: 'With', value: from },
+          ]}
+        />
+        {meet.answer === 'yes' ? (
+          <Txt variant="bodyStrong" accessibilityLiveRegion="polite">{`✓ You're meeting ${from} ${meet.when.split(' · ')[0]} at ${meet.when.split(' · ')[1] ?? ''}`}</Txt>
+        ) : meet.answer === 'another time' ? (
+          <Txt color="inkMuted">{`You asked ${from} for another time.`}</Txt>
+        ) : (
+          <>
+            <Button label="Accept" block onPress={() => onAnswer('yes')} />
+            <TextLink center label="Suggest another time" onPress={() => onAnswer('another time')} />
+          </>
+        )}
+      </Panel>
+    </View>
   );
 }
 
