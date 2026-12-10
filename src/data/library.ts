@@ -1,6 +1,6 @@
 /**
  * The photo library: the "Best photos for app" Erika picked in Figma (page "Week 8 Build Clean Up"),
- * exported to assets/app. Every photo is a real photograph from Unsplash or Wikimedia Commons.
+ * exported to assets/app. Every photo is a real photograph from Unsplash, Wikimedia Commons or Adobe Stock.
  * Credits travel with the photo: CC BY and CC BY-SA photos must show theirs wherever they appear.
  */
 import type { ImageSourcePropType } from 'react-native';
@@ -46,6 +46,11 @@ export const lib = {
   hatterMakeup: { image: require('../../assets/app/hatter-makeup-and-costume.jpg'), credit: unsplash() },
   elfHeadpiece: { image: require('../../assets/app/elf-ears-and-ornate-headpiece.jpg'), credit: unsplash() },
   elfSunlight: { image: require('../../assets/app/elf-in-sunlight.jpg'), credit: unsplash() },
+  // Elf ears (Figma "Week 8 Build Clean Up", added Dec 10).
+  elfEarsFitted: { image: require('../../assets/app/elf-ears-being-fitted.jpg'), credit: 'Photo: Adobe Stock' },
+  elfHatBulldog: { image: require('../../assets/app/elf-hat-bulldog.jpg'), credit: unsplash('Karsten Winegeart') },
+  elfLeafCirclet: { image: require('../../assets/app/elf-with-leaf-circlet.jpg'), credit: unsplash('Vitaliy Shevchenko') },
+  elfTallGrass: { image: require('../../assets/app/elf-in-tall-grass.jpg'), credit: unsplash('Alireza Heidarpour') },
   foamBevel: { image: require('../../assets/app/foam-edge-bevel-detail.jpg'), credit: unsplash() },
   medieval: { image: require('../../assets/app/medieval-costumes.jpg'), credit: unsplash() },
   militaryUniform: { image: require('../../assets/app/military-uniform-and-tall-hat.jpg'), credit: unsplash() },
