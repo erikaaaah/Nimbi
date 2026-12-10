@@ -35,7 +35,7 @@ const SWAPS: Project[] = [
 ];
 
 
-const HOW_LABEL: Record<string, string> = { Commission: 'commission', Me: 'you make', Buy: 'buy', Swap: 'swap', 'Not decided': 'not decided' };
+const HOW_LABEL: Record<string, string> = { Commission: 'commission', Me: 'you make', Buy: 'buy', Swap: 'swap', Collaborate: 'together', 'Not decided': 'not decided' };
 
 /** One of your own projects as a card: commissioned pieces put it under Commissioning, else Making. */
 function toCard(p: MyProject, whoName?: string): Project & { group: Group } {

@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
  * and tutorials. A new account starts with none, so the Projects tab is a blank slate.
  * Logged out, they live until the app closes.
  */
-export type ProjectPieceHow = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
+export type ProjectPieceHow = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Collaborate' | 'Not decided';
 /** A piece of the look, with what's been added to it on the look board. */
 export type ProjectPiece = {
   name: string;

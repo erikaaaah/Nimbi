@@ -31,6 +31,7 @@ const HOW_LABEL: Record<ProjectPieceHow, string> = {
   Me: 'Making it myself',
   Buy: 'Buying it',
   Swap: 'Swapping for it',
+  Collaborate: 'Making it together',
   'Not decided': 'Not decided',
 };
 const HOW_LABEL_TO_HOW: Record<string, ProjectPieceHow> = Object.fromEntries(Object.entries(HOW_LABEL).map(([how, label]) => [label, how as ProjectPieceHow]));

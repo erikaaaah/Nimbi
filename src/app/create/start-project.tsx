@@ -17,12 +17,12 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 import { posts } from '@/data/hallola';
-import { keepFile, onDraftBoard, onDraftWho, saveProject, setDraftBoard, type ProjectPiece } from '@/lib/my-projects';
+import { keepFile, onDraftBoard, onDraftWho, saveProject, setDraftBoard, type ProjectPiece, type ProjectPieceHow } from '@/lib/my-projects';
 import { addSave } from '@/lib/saves';
 
-type How = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
+type How = ProjectPieceHow;
 const HOW = PIECE_HOW;
-const TONE: Record<How, TagKind> = { Commission: 'project', Me: 'new', Buy: 'forSale', Swap: 'forSale', 'Not decided': 'forSale' };
+const TONE: Record<How, TagKind> = { Commission: 'project', Me: 'new', Buy: 'forSale', Swap: 'forSale', Collaborate: 'project', 'Not decided': 'forSale' };
 
 /** P6 · Start a project, and P6b · How will you get it? (one piece at a time). */
 export default function StartProjectScreen() {
