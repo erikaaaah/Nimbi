@@ -15,8 +15,10 @@ import { SEAM_TINT, SeamPanel } from '@/components/app/stitch';
 import { Texture } from '@/components/ds/art';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
+import { assetUri } from '@/lib/asset-uri';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
-import { posts } from '@/data/hallola';
+import { boughtNote, deals } from '@/data/conversations';
+import { money, people, posts } from '@/data/hallola';
 import { keepFile, onDraftBoard, onDraftWho, saveProject, setDraftBoard, type ProjectPiece, type ProjectPieceHow } from '@/lib/my-projects';
 import { addSave } from '@/lib/saves';
 
@@ -28,12 +30,18 @@ const TONE: Record<How, TagKind> = { Commission: 'project', Me: 'new', Buy: 'for
 export default function StartProjectScreen() {
   const { c } = useTheme();
   // Started from a post (Save → + New project, or holding a saved post): it comes along as inspiration.
-  const { inspiration } = useLocalSearchParams<{ inspiration?: string }>();
+  // Or from Order placed (Add to a project): what you bought comes along as a piece you're buying.
+  const { inspiration, bought } = useLocalSearchParams<{ inspiration?: string; bought?: string }>();
   const [inspo, setInspo] = useState(posts.find((p) => p.id === inspiration));
   const [name, setName] = useState('');
   const [who, setWho] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
-  const [pieces, setPieces] = useState<ProjectPiece[]>([]);
+  const [pieces, setPieces] = useState<ProjectPiece[]>(() => {
+    const d = bought ? deals[bought] : undefined;
+    if (!d) return [];
+    const photo = assetUri(d.image);
+    return [{ name: d.title, how: 'Buy', note: boughtNote(d, people[d.seller].name.split(' ')[0], money), photos: photo ? [photo] : undefined }];
+  });
   const [newPiece, setNewPiece] = useState('');
   const [choosing, setChoosing] = useState<number | null>(null);
   // The name a piece had when its sheet opened, so clearing the field by accident doesn't lose it.

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -9,8 +9,8 @@ import { Sheet } from '@/components/app/sheet';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
-import { conversationById, type Message, type QuoteCard, type ReviewCard } from '@/data/conversations';
-import { people, posts, type PersonId } from '@/data/hallola';
+import { conversationById, deals, scripted, type Message, type QuoteCard, type ReviewCard } from '@/data/conversations';
+import { money, people, posts, type PersonId } from '@/data/hallola';
 import { useSentQuote } from '@/lib/sent-quotes';
 
 const REPLY: Partial<Record<PersonId, string>> = {
@@ -26,7 +26,7 @@ const REPLY: Partial<Record<PersonId, string>> = {
  * which turns into I2s once sent. `offer-<person>` shows an offer you just made.
  */
 export default function ConversationScreen() {
-  const { id, post: postId } = useLocalSearchParams<{ id: string; post?: string }>();
+  const { id, post: postId, piece, price } = useLocalSearchParams<{ id: string; post?: string; piece?: string; price?: string }>();
   const { c } = useTheme();
   const fresh = id.startsWith('new-') || id.startsWith('offer-');
   const who = (fresh ? id.split('-')[1] : conversationById(id)?.with ?? 'rosa') as PersonId;
@@ -51,15 +51,36 @@ export default function ConversationScreen() {
   const quoted = !!quote || lastQuote >= 0;
   const sentFresh = fresh && messages.some((m) => m.mine);
 
+  // Asking about a piece with a demo script: they write back a moment after each message you send.
+  const script = piece ? scripted[`${who}:${piece}`] : undefined;
+  const step = useRef(0);
+  const [typing, setTyping] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
   const send = () => {
     const t = draft.trim();
     if (!t) return;
-    setMessages([...messages, { mine: true, text: t }]);
+    setMessages((all) => [...all, { mine: true, text: t }]);
     setDraft('');
+    const replies = script?.[step.current];
+    if (!replies) return;
+    step.current += 1;
+    timers.current.push(setTimeout(() => setTyping(true), 700));
+    replies.forEach((r, n) =>
+      timers.current.push(
+        setTimeout(() => {
+          setMessages((all) => [...all, { ...r, mine: false }]);
+          setTyping(n < replies.length - 1);
+        }, 2600 + n * 1400),
+      ),
+    );
   };
+  const theyReplied = messages.length > 0 && !messages[messages.length - 1].mine;
 
   return (
     <AppScreen
+      stickToEnd
       title={name}
       titleNode={
         <>
@@ -127,9 +148,15 @@ export default function ConversationScreen() {
             <Thumb label={post.imageLabel} image={post.image} size={64} />
             <View style={styles.flex}>
               <Txt variant="bodyStrong">{post.title}</Txt>
-              <Txt variant="caption" color="inkMuted" numberOfLines={3}>
-                {post.blurb}
-              </Txt>
+              {piece ? (
+                <Txt variant="caption" color="inkMuted">
+                  {price ? `${piece} · $${price}` : piece}
+                </Txt>
+              ) : (
+                <Txt variant="caption" color="inkMuted" numberOfLines={3}>
+                  {post.blurb}
+                </Txt>
+              )}
             </View>
           </View>
           <View style={styles.links}>
@@ -157,6 +184,8 @@ export default function ConversationScreen() {
       {messages.map((m, i) =>
         m.review ? (
           <ReviewBubble key={i} review={m.review} mine={m.mine} from={first} />
+        ) : m.checkout && deals[m.checkout] ? (
+          <CheckoutBubble key={i} deal={m.checkout} />
         ) : m.quote ? (
           <QuoteBubble key={i} quote={m.quote} caption={!quote && i === lastQuote && i === messages.length - 1 ? first : undefined} />
         ) : (
@@ -167,7 +196,13 @@ export default function ConversationScreen() {
       {/* The quote you sent from K4, as the last thing in the thread. */}
       {quote ? <QuoteBubble quote={quote} sketches={quote.sketches} caption={first} /> : null}
 
-      {sentFresh ? (
+      {typing ? (
+        <Txt variant="caption" color="inkMuted" accessibilityLiveRegion="polite">
+          {`${first} is typing…`}
+        </Txt>
+      ) : null}
+
+      {sentFresh && !typing && !theyReplied ? (
         <Txt variant="caption" color="inkMuted">
           {`Sent · ${REPLY[who] ?? `${first} usually replies within a day`}. We'll let you know.`}
         </Txt>
@@ -230,6 +265,28 @@ function QuoteBubble({ quote, sketches = [], caption }: { quote: QuoteCard; sket
   );
 }
 
+/** A checkout link the maker sends once you agree a price: the piece, the price, and Check out. */
+function CheckoutBubble({ deal: dealId }: { deal: string }) {
+  const deal = deals[dealId];
+  return (
+    <View style={styles.review}>
+      <Panel>
+        <Tag kind="done" label="Checkout link" />
+        <View style={styles.attach}>
+          <Image source={deal.image} style={styles.dealPhoto} resizeMode="cover" accessibilityLabel={deal.title} />
+          <View style={styles.flex}>
+            <Txt variant="bodyStrong">{deal.title}</Txt>
+            <Txt variant="caption" color="inkMuted">
+              {`${money(deal.price)} · ${deal.ships}`}
+            </Txt>
+          </View>
+        </View>
+        <Button label={`Check out · ${money(deal.price)}`} block onPress={() => router.push({ pathname: '/market/checkout', params: { deal: deal.id } })} />
+      </Panel>
+    </View>
+  );
+}
+
 const STAR = 'M19.02 0l5.64 12.23 13.38 1.59-9.89 9.15 2.63 13.21-11.76-6.58-11.75 6.58 2.62-13.21L0 13.82l13.38-1.59L19.02 0Z';
 
 /** A review from the other person (R1), as a card in the thread: stars, what went well, and their note. */
@@ -270,4 +327,5 @@ const styles = StyleSheet.create({
   sketches: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   sketch: { width: 72, height: 72, borderRadius: radius.medium, borderWidth: borderWidth.default, overflow: 'hidden' },
   fill: { width: '100%', height: '100%' },
+  dealPhoto: { width: 64, height: 64, borderRadius: radius.medium },
 });

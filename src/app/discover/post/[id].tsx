@@ -275,7 +275,7 @@ function Piece({ piece: p, priced, maker, author, postId }: { piece: PostPiece; 
               variant="secondary"
               small
               block
-              onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}`, post: postId } })}
+              onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}`, post: postId, piece: p.name, price: String(p.price ?? '') } })}
             />
           ) : null}
         </View>

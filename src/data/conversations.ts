@@ -5,6 +5,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { photos, type PersonId } from './hallola';
+import { lib } from './library';
 
 /** A quote as it shows in a thread (the card the maker sends from K4). */
 export type QuoteCard = { total: string; deposit?: string; ready?: string; fit?: string | null; note?: string };
@@ -19,7 +20,35 @@ export type ChatPhoto = { image: ImageSourcePropType; label: string };
  * A chat bubble, or a quote card when `quote` is set (its `text` is then unused). `images` is a set of pictures sent
  * together. `review` is a review card (its `text` is then unused). Like a text thread, a picture goes in its own message with empty `text`, and shows without a bubble.
  */
-export type Message = { mine: boolean; text: string; quote?: QuoteCard; review?: ReviewCard; image?: ImageSourcePropType; imageLabel?: string; images?: ChatPhoto[] };
+export type Message = { mine: boolean; text: string; quote?: QuoteCard; review?: ReviewCard; image?: ImageSourcePropType; imageLabel?: string; images?: ChatPhoto[]; checkout?: string };
+
+/**
+ * A price agreed in a chat, with a checkout link the maker sends (`Message.checkout` is its id).
+ * Checkout and Order placed read it instead of a Market listing.
+ */
+export type Deal = { id: string; seller: PersonId; title: string; short: string; price: number; image: ImageSourcePropType; ships: string; shipsDay: string; about?: string };
+export const deals: Record<string, Deal> = {
+  'ana-ears': { id: 'ana-ears', seller: 'ana', title: 'Silicone ears', short: 'Silicone elf ears, from the Forest elf', price: 50, image: lib.elfSunlight.image, ships: 'Ships tomorrow',
+    shipsDay: 'Tomorrow',
+    about:
+      'Flexible, reusable prosthetic. Latex-free, water resistant, lightweight and ultra realistic. Handmade to the highest standard, with super fine edges for a professional, seamless finish.',
+  },
+};
+
+/** The note a bought piece gets in a project: what it is, then who it's from and what you paid. */
+export const boughtNote = (d: Deal, sellerFirst: string, money: (n: number) => string) =>
+  [d.about, `Bought from ${sellerFirst} · ${money(d.price)}`].filter(Boolean).join('\n');
+
+/**
+ * Demo replies: asking a maker about a piece plays out a scripted chat. Each of your messages gets
+ * the next set of replies, a moment later, as if they wrote back. Keyed `<person>:<piece>`.
+ */
+export const scripted: Record<string, Omit<Message, 'mine'>[][]> = {
+  'ana:Silicone ears': [
+    [{ text: "I know they're kinda pricy, but they took me forever to make! They stay on really well and are comfy. I could do $50" }],
+    [{ text: 'Great, I can ship them tomorrow!' }, { text: '', checkout: 'ana-ears' }],
+  ],
+};
 
 export type Context =
   | { kind: 'request'; label: string; title: string; rows: { label: string; value: string }[]; action: string }
