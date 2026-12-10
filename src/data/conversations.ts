@@ -12,7 +12,10 @@ export type QuoteCard = { total: string; deposit?: string; ready?: string; fit?:
 /** A picture in a chat bubble, with what it shows for screen readers. */
 export type ChatPhoto = { image: ImageSourcePropType; label: string };
 
-/** A chat bubble, or a quote card when `quote` is set (its `text` is then unused). `images` is a set of pictures sent together. */
+/**
+ * A chat bubble, or a quote card when `quote` is set (its `text` is then unused). `images` is a set of pictures sent
+ * together. Like a text thread, a picture goes in its own message with empty `text`, and shows without a bubble.
+ */
 export type Message = { mine: boolean; text: string; quote?: QuoteCard; image?: ImageSourcePropType; imageLabel?: string; images?: ChatPhoto[] };
 
 export type Context =
@@ -98,32 +101,36 @@ export const conversations: Conversation[] = [
         text: 'I do have spare armor pieces I can adjust to your measurements so it moves with you, a mask, and escrima sticks I could make with a PVC pipe. Which armor pieces do you need?',
       },
       { mine: false, text: 'Just my chest, back, and forearms. Don’t think I want to do knee pads. Lol' },
+      { mine: false, text: 'Here is a rough idea for what I was thinking.' },
       {
         mine: false,
-        text: 'Here is a rough idea for what I was thinking.',
+        text: '',
         image: photos.vigilanteSketch,
         imageLabel: 'Sketch of the vigilante costume: chest and back armor, forearm guards, a mask and escrima sticks',
       },
       { mine: true, text: 'I like this vibe, I will see what I can do.' },
+      { mine: true, text: 'Here is what I was thinking, mainly used inspo from the pictures you provided. Thoughts?' },
       {
         mine: true,
-        text: 'Here is what I was thinking, mainly used inspo from the pictures you provided. Thoughts?',
+        text: '',
         image: photos.dominoConcept,
         imageLabel: 'Concept sheet: the vigilante in black with blue across the chest, the chest and back plates, mask and escrima sticks',
       },
       { mine: false, text: 'Great! I like the placements of the blue.' },
       { mine: false, text: 'Work your magic!' },
+      { mine: true, text: 'Heyyyy! Here is the progress so far for mask, originally was gonna use felt but it felt too uncomfortable. Faux leather version is much better!' },
       {
         mine: true,
-        text: 'Heyyyy! Here is the progress so far for mask, originally was gonna use felt but it felt too uncomfortable. Faux leather version is much better!',
+        text: '',
         image: photos.dominoMaskProgress,
         imageLabel: 'Two black masks in progress: the felt one above, the faux leather one below',
       },
       { mine: false, text: 'Cool cool! Look more sleek with the faux leather.' },
       { mine: false, text: 'YOOOOO NICE' },
+      { mine: true, text: 'Here are all the final pieces, shipping them tmr' },
       {
         mine: true,
-        text: 'Here are all the final pieces, shipping them tmr',
+        text: '',
         images: [
           { image: photos.dominoBackArmor, label: 'Finished back plate, black with a blue top' },
           { image: photos.dominoChestArmor, label: 'Finished chest plate, black with a blue top' },
@@ -132,9 +139,10 @@ export const conversations: Conversation[] = [
           { image: photos.dominoEscrimaSticks, label: 'Escrima sticks, crossed, glowing blue at the ends' },
         ],
       },
+      { mine: false, text: 'Got the costume! Getting so many compliments. Thank you so much mj__rose!' },
       {
         mine: false,
-        text: 'Got the costume! Getting so many compliments. Thank you so much mj__rose!',
+        text: '',
         images: [
           { image: photos.dominoWearing1, label: 'Domino in the full costume, holding the escrima sticks' },
           { image: photos.dominoWearing2, label: 'Domino in the mask, an escrima stick glowing over the shoulder' },

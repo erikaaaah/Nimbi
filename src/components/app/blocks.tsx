@@ -713,7 +713,8 @@ export function Byline({
 /** One chat message. Theirs on surface, yours on ink. */
 /**
  * A chat bubble. `image` adds a picture above the text; `imageLabel` says what it shows, for screen readers.
- * `images` is a set of pictures sent together, shown below the text in a grid of squares.
+ * `images` is a set of pictures sent together, in a grid of squares. With no text, pictures stand on their own
+ * without a bubble, the way a text thread shows photos.
  */
 export function Bubble({
   mine,
@@ -731,14 +732,32 @@ export function Bubble({
   images?: { image: ImageSourcePropType; label: string }[];
 }) {
   const { c } = useTheme();
+  const side = { alignSelf: mine ? 'flex-end' : 'flex-start' } as const;
+  const grid = images?.length ? (
+    <View style={styles.bubbleGrid}>
+      {images.map((p, i) => (
+        <PhotoImage key={i} source={p.image as never} style={styles.bubbleGridImage} contentFit="cover" accessibilityLabel={p.label} accessible />
+      ))}
+    </View>
+  ) : null;
+  if (!text && !from) {
+    return (
+      <View style={[styles.bubblePhotos, side]}>
+        {image ? (
+          <PhotoImage
+            source={image as never}
+            style={[styles.bubblePhoto, { aspectRatio: photoRatio(image) ?? 0.75 }]}
+            contentFit="cover"
+            accessibilityLabel={imageLabel}
+            accessible={!!imageLabel}
+          />
+        ) : null}
+        {grid}
+      </View>
+    );
+  }
   return (
-    <View
-      style={[
-        styles.bubble,
-        mine
-          ? { backgroundColor: c.ink, alignSelf: 'flex-end' }
-          : { backgroundColor: c.surface, alignSelf: 'flex-start' },
-      ]}>
+    <View style={[styles.bubble, side, { backgroundColor: mine ? c.ink : c.surface }]}>
       {from ? (
         <Txt variant="caption" style={{ fontFamily: font.textSemiBold, color: mine ? c.onInk : c.ink }}>
           {from}
@@ -748,13 +767,7 @@ export function Bubble({
         <PhotoImage source={image as never} style={styles.bubbleImage} contentFit="cover" accessibilityLabel={imageLabel} accessible={!!imageLabel} />
       ) : null}
       {text ? <Txt style={{ color: mine ? c.onInk : c.ink }}>{text}</Txt> : null}
-      {images?.length ? (
-        <View style={styles.bubbleGrid}>
-          {images.map((p, i) => (
-            <PhotoImage key={i} source={p.image as never} style={styles.bubbleGridImage} contentFit="cover" accessibilityLabel={p.label} accessible />
-          ))}
-        </View>
-      ) : null}
+      {grid}
     </View>
   );
 }
@@ -973,6 +986,8 @@ const styles = StyleSheet.create({
   bubbleImage: { width: 220, maxWidth: '100%', aspectRatio: 0.9, borderRadius: radius.medium, marginVertical: space[4] },
   bubbleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[4], width: 224, maxWidth: '100%', marginVertical: space[4] },
   bubbleGridImage: { width: 110, height: 110, borderRadius: radius.medium },
+  bubblePhotos: { maxWidth: '85%', gap: space[4] },
+  bubblePhoto: { width: 240, maxWidth: '100%', borderRadius: radius.large },
   steps: { gap: space[8] },
   step: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 24 },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
