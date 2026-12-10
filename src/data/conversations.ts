@@ -41,10 +41,19 @@ export const boughtNote = (d: Deal, sellerFirst: string, money: (n: number) => s
 
 /**
  * Demo replies: asking a maker about a piece plays out a scripted chat. Each of your messages gets
- * the next set of replies, a moment later, as if they wrote back. Keyed `<person>:<piece>`.
+ * the next set of replies, a moment later, as if they wrote back. Keyed `<person>:<piece>:<buy|how>`.
  */
 export const scripted: Record<string, Omit<Message, 'mine'>[][]> = {
-  'ana:Silicone ears': [
+  // Rosa's meadow fairy wings: you're making your own and ask how hers are built.
+  'rosa:Wings:how': [
+    [
+      {
+        text: 'Yes! I use sturdy wire like 9-gauge or 12-gauge galvanized wire for the main outline so it holds its shape without bending too easily. Lighter wire (like 16- to 20-gauge) works better for inner wing veins and detailing.',
+      },
+    ],
+    [{ text: 'Np, let me know how it works out 😊🧚' }],
+  ],
+  'ana:Silicone ears:buy': [
     [{ text: "I know they're kinda pricy, but they took me forever to make! They stay on really well and are comfy. I could do $50" }],
     [{ text: 'Great, I can ship them tomorrow!' }, { text: '', checkout: 'ana-ears' }],
   ],

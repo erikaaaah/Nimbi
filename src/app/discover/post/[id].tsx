@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { Avatar, Byline, Panel } from '@/components/app/blocks';
+import { Avatar, Byline, Panel, TextLink } from '@/components/app/blocks';
 import { Comments } from '@/components/app/comments';
 import { ZoomablePhoto } from '@/components/app/photo-viewer';
 import { SaveSheet, savedPlaces } from '@/components/app/save-sheet';
@@ -275,7 +275,15 @@ function Piece({ piece: p, priced, maker, author, postId }: { piece: PostPiece; 
               variant="secondary"
               small
               block
-              onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}`, post: postId, piece: p.name, price: String(p.price ?? '') } })}
+              onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}`, post: postId, piece: p.name, price: String(p.price ?? ''), ask: 'buy' } })}
+            />
+          ) : null}
+          {/* Making your own: ask how it was made. Not for pieces they bought. */}
+          {p.how?.length && !p.how[0].startsWith('Bought') ? (
+            <TextLink
+              label={`Ask ${maker} how it was made ›`}
+              underline={false}
+              onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}`, post: postId, piece: p.name, ask: 'how' } })}
             />
           ) : null}
         </View>

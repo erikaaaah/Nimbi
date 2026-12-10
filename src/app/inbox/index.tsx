@@ -9,6 +9,7 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, space } from '@/constants/tokens';
 import { conversationById, inbox } from '@/data/conversations';
 import { people } from '@/data/hallola';
+import { useChatEdits } from '@/lib/chat-edits';
 import { useMyProfile } from '@/lib/my-profile';
 
 const DEALS = ['Swap', 'Commission', 'Order'];
@@ -21,11 +22,13 @@ export default function InboxScreen() {
   // Signed in, Domino's commission (a stand-in) takes the place of Marisol's from the Figma demo.
   const { signedIn } = useMyProfile();
   const list = signedIn ? inbox.map((m) => (m.id === 'marisol' ? conversationById('domino') ?? m : m)) : inbox;
+  const deleted = useChatEdits().chats;
   const items = list.filter(
     (m) =>
-      show === 'All' ||
+      !deleted.includes(m.id) &&
+      (show === 'All' ||
       (show === 'Deals' && DEALS.includes(m.tag ?? '')) ||
-      (show === 'Unread' && !read.includes(m.id) && ['dev', 'marisol', 'domino'].includes(m.id)),
+        (show === 'Unread' && !read.includes(m.id) && ['dev', 'marisol', 'domino'].includes(m.id))),
   );
 
   return (

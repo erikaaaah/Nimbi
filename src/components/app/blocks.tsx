@@ -723,6 +723,7 @@ export function Bubble({
   image,
   imageLabel,
   images,
+  onLongPress,
 }: {
   mine?: boolean;
   text: string;
@@ -730,9 +731,14 @@ export function Bubble({
   image?: ImageSourcePropType;
   imageLabel?: string;
   images?: { image: ImageSourcePropType; label: string }[];
+  /** Press and hold the bubble (your own messages: delete it). */
+  onLongPress?: () => void;
 }) {
   const { c } = useTheme();
   const side = { alignSelf: mine ? 'flex-end' : 'flex-start' } as const;
+  // Held, the bubble is a button that opens its options; otherwise it's plain.
+  const Root = onLongPress ? Pressable : View;
+  const hold = onLongPress ? { onLongPress, delayLongPress: 400, accessibilityRole: 'button' as const, accessibilityHint: 'Press and hold for options, like deleting it' } : {};
   const grid = images?.length ? (
     <View style={styles.bubbleGrid}>
       {images.map((p, i) => (
@@ -742,7 +748,7 @@ export function Bubble({
   ) : null;
   if (!text && !from) {
     return (
-      <View style={[styles.bubblePhotos, side]}>
+      <Root {...hold} style={[styles.bubblePhotos, side]}>
         {image ? (
           <PhotoImage
             source={image as never}
@@ -753,11 +759,11 @@ export function Bubble({
           />
         ) : null}
         {grid}
-      </View>
+      </Root>
     );
   }
   return (
-    <View style={[styles.bubble, side, { backgroundColor: mine ? c.ink : c.surface }]}>
+    <Root {...hold} style={[styles.bubble, side, { backgroundColor: mine ? c.ink : c.surface }]}>
       {from ? (
         <Txt variant="caption" style={{ fontFamily: font.textSemiBold, color: mine ? c.onInk : c.ink }}>
           {from}
@@ -768,7 +774,7 @@ export function Bubble({
       ) : null}
       {text ? <Txt style={{ color: mine ? c.onInk : c.ink }}>{text}</Txt> : null}
       {grid}
-    </View>
+    </Root>
   );
 }
 
