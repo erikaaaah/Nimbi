@@ -2,9 +2,15 @@
  * Conversations from the Figma inbox screens (I1, I2, I2k, I2m, I2r, I2v, I2n, I2s).
  * Each id is what the Inbox and "Message …" buttons link to.
  */
-import type { PersonId } from './hallola';
+import type { ImageSourcePropType } from 'react-native';
 
-export type Message = { mine: boolean; text: string };
+import { photos, type PersonId } from './hallola';
+
+/** A quote as it shows in a thread (the card the maker sends from K4). */
+export type QuoteCard = { total: string; deposit?: string; ready?: string; fit?: string | null; note?: string };
+
+/** A chat bubble, or a quote card when `quote` is set (its `text` is then unused). */
+export type Message = { mine: boolean; text: string; quote?: QuoteCard; image?: ImageSourcePropType; imageLabel?: string };
 
 export type Context =
   | { kind: 'request'; label: string; title: string; rows: { label: string; value: string }[]; action: string }
@@ -81,6 +87,20 @@ export const conversations: Conversation[] = [
         mine: false,
         text: 'Hi, love your work. I am working on a vigilante cosplay but need custom armor pieces, mask, and his iconic escrima sticks. I already have the undershirt and cargo pants. Think this can be done by Halloween?',
       },
+      { mine: true, text: 'Hi Domino, thank you sm! Yes, the 30th works!' },
+      {
+        mine: true,
+        text: 'I do have spare armor pieces I can adjust to your measurements so it moves with you, a mask, and escrima sticks I could make with a PVC pipe. Which armor pieces do you need?',
+      },
+      { mine: false, text: 'Just my chest, back, and forearms. Don’t think I want to do knee pads. Lol' },
+      {
+        mine: false,
+        text: 'Here is a rough idea for what I was thinking.',
+        image: photos.vigilanteSketch,
+        imageLabel: 'Sketch of the vigilante costume: chest and back armor, forearm guards, a mask and escrima sticks',
+      },
+      { mine: true, text: 'Just sent you a quote' },
+      { mine: true, text: '', quote: { total: '$150', ready: 'Fri, Oct 30', fit: 'From measurements' } },
     ],
   },
   {

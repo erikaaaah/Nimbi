@@ -8,7 +8,7 @@ import { Sheet } from '@/components/app/sheet';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
-import { conversationById, type Message } from '@/data/conversations';
+import { conversationById, type Message, type QuoteCard } from '@/data/conversations';
 import { people, posts, type PersonId } from '@/data/hallola';
 import { useSentQuote } from '@/lib/sent-quotes';
 
@@ -41,7 +41,13 @@ export default function ConversationScreen() {
   const [draft, setDraft] = useState('');
   const [attached, setAttached] = useState(!!post);
   const [menu, setMenu] = useState(false);
-  const quote = useSentQuote(id);
+  const sentQuote = useSentQuote(id);
+  // A quote already in the thread stays where it was sent, as history. One sent from this phone
+  // (K4) comes after it, unless it's the same quote.
+  const lastQuote = messages.findLastIndex((m) => m.quote);
+  const past = lastQuote >= 0 ? messages[lastQuote].quote : undefined;
+  const quote = sentQuote && !(past && sameQuote(past, sentQuote)) ? sentQuote : null;
+  const quoted = !!quote || lastQuote >= 0;
   const sentFresh = fresh && messages.some((m) => m.mine);
 
   const send = () => {
@@ -99,7 +105,7 @@ export default function ConversationScreen() {
           <Txt variant="headingSmall">{convo.context.title}</Txt>
           <Receipt boxed={false} rows={convo.context.rows} />
           {/* Domino's stand-in gets its own quote form (K4 with Domino's details). */}
-          <Button label={quote ? 'Update quote' : convo.context.action} block onPress={() => router.push(convo.id === 'domino' ? { pathname: '/requests/quote', params: { for: 'domino' } } : '/requests/quote')} />
+          <Button label={quoted ? 'Update quote' : convo.context.action} block onPress={() => router.push(convo.id === 'domino' ? { pathname: '/requests/quote', params: { for: 'domino' } } : '/requests/quote')} />
         </Panel>
       ) : convo?.context?.kind === 'about' ? (
         <Panel>
@@ -147,42 +153,16 @@ export default function ConversationScreen() {
         </Panel>
       ) : null}
 
-      {messages.map((m, i) => (
-        <Bubble key={i} mine={m.mine} text={m.text} />
-      ))}
+      {messages.map((m, i) =>
+        m.quote ? (
+          <QuoteBubble key={i} quote={m.quote} caption={!quote && i === lastQuote ? first : undefined} />
+        ) : (
+          <Bubble key={i} mine={m.mine} text={m.text} image={m.image} imageLabel={m.imageLabel} />
+        ),
+      )}
 
       {/* The quote you sent from K4, as the last thing in the thread. */}
-      {quote ? (
-        <>
-          <View style={styles.quote}>
-            <Panel>
-              <Tag kind="commission" label="Quote sent" />
-              <Receipt
-                boxed={false}
-                rows={[
-                  { label: 'Total', value: quote.total, strong: true },
-                  ...(quote.deposit ? [{ label: 'Deposit', value: quote.deposit }] : []),
-                  ...(quote.ready ? [{ label: 'Ready by', value: quote.ready }] : []),
-                  ...(quote.fit ? [{ label: 'Fit', value: quote.fit }] : []),
-                ]}
-              />
-              {quote.note ? <Txt>{quote.note}</Txt> : null}
-              {quote.sketches.length ? (
-                <View style={styles.sketches}>
-                  {quote.sketches.map((uri, i) => (
-                    <View key={uri} style={[styles.sketch, { borderColor: c.border, backgroundColor: c.subtle }]}>
-                      <Image source={{ uri }} style={styles.fill} resizeMode="cover" accessibilityLabel={`Sketch ${i + 1}`} />
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-            </Panel>
-          </View>
-          <Txt variant="caption" color="inkMuted" style={styles.sent}>
-            {`Quote sent · ${first} can accept it or ask for changes.`}
-          </Txt>
-        </>
-      ) : null}
+      {quote ? <QuoteBubble quote={quote} sketches={quote.sketches} caption={first} /> : null}
 
       {sentFresh ? (
         <Txt variant="caption" color="inkMuted">
@@ -204,6 +184,46 @@ export default function ConversationScreen() {
         <ChoiceCard title="Report or block" onPress={() => { setMenu(false); router.push('/help/report'); }} />
       </Sheet>
     </AppScreen>
+  );
+}
+
+const sameQuote = (a: QuoteCard, b: QuoteCard) => a.total === b.total && (a.ready ?? '') === (b.ready ?? '') && (a.fit ?? '') === (b.fit ?? '');
+
+/** A quote the maker sent, as a card on the maker's side of the thread. `caption` names the buyer under the latest one. */
+function QuoteBubble({ quote, sketches = [], caption }: { quote: QuoteCard; sketches?: string[]; caption?: string }) {
+  const { c } = useTheme();
+  return (
+    <>
+      <View style={styles.quote}>
+        <Panel>
+          <Tag kind="commission" label="Quote sent" />
+          <Receipt
+            boxed={false}
+            rows={[
+              { label: 'Total', value: quote.total, strong: true },
+              ...(quote.deposit ? [{ label: 'Deposit', value: quote.deposit }] : []),
+              ...(quote.ready ? [{ label: 'Ready by', value: quote.ready }] : []),
+              ...(quote.fit ? [{ label: 'Fit', value: quote.fit }] : []),
+            ]}
+          />
+          {quote.note ? <Txt>{quote.note}</Txt> : null}
+          {sketches.length ? (
+            <View style={styles.sketches}>
+              {sketches.map((uri, i) => (
+                <View key={uri} style={[styles.sketch, { borderColor: c.border, backgroundColor: c.subtle }]}>
+                  <Image source={{ uri }} style={styles.fill} resizeMode="cover" accessibilityLabel={`Sketch ${i + 1}`} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </Panel>
+      </View>
+      {caption ? (
+        <Txt variant="caption" color="inkMuted" style={styles.sent}>
+          {`Quote sent · ${caption} can accept it or ask for changes.`}
+        </Txt>
+      ) : null}
+    </>
   );
 }
 
