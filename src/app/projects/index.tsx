@@ -1,6 +1,6 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen, HeaderIcons } from '@/components/app/app-screen';
 import { Avatar, Segmented, TextLink } from '@/components/app/blocks';
@@ -19,6 +19,8 @@ type Project = {
   tone: Extract<TagKind, 'commission' | 'forSale'>;
   detail: string;
   href: Parameters<typeof router.push>[0];
+  /** A finished photo, shown across the top of the card. */
+  photo?: string;
 };
 
 const COMMISSIONING: Project[] = [
@@ -44,7 +46,8 @@ function toCard(p: MyProject, whoName?: string): Project & { group: Group } {
   const pieces = n ? p.pieces.map((x) => `${x.name} (${HOW_LABEL[x.how]})`).join(', ') : 'No pieces yet';
   return {
     title: p.name,
-    status: n ? `${n} piece${n === 1 ? '' : 's'}` : 'Just started',
+    status: p.finished ? 'Finished' : n ? `${n} piece${n === 1 ? '' : 's'}` : 'Just started',
+    photo: p.finished?.photos[0],
     tone: 'forSale',
     detail: `${whoName ? `For ${whoName} · ` : ''}${pieces}`,
     href: { pathname: '/projects/look-board', params: { fresh: '1', project: p.id, name: p.name, model: p.who ?? '', pieces: p.pieces.map((x) => x.name).join('|') } },
@@ -148,7 +151,7 @@ function FitModelsCard({ names, photos }: { names: string[]; photos: (string | u
   );
 }
 
-function ProjectCard({ title, status, tone, detail, href }: Project) {
+function ProjectCard({ title, status, tone, detail, href, photo }: Project) {
   const { c } = useTheme();
   const { state, handlers } = useInteraction();
   return (
@@ -161,6 +164,7 @@ function ProjectCard({ title, status, tone, detail, href }: Project) {
         styles.card,
         { backgroundColor: state === 'pressed' ? c.subtle : c.background, borderColor: state === 'hover' ? c.inkMuted : c.border },
       ]}>
+      {photo ? <Image source={{ uri: photo }} style={styles.finished} resizeMode="cover" accessibilityLabel={`${title}, finished`} /> : null}
       <View style={styles.top}>
         <Txt variant="bodyStrong" style={styles.flex}>
           {title}
@@ -176,6 +180,7 @@ function ProjectCard({ title, status, tone, detail, href }: Project) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  finished: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.medium },
   center: { alignItems: 'center' },
   empty: { textAlign: 'center', paddingVertical: space[16] },
   medium: { fontFamily: font.textMedium },

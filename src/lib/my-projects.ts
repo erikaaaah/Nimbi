@@ -30,6 +30,8 @@ export type MyProject = {
   who: string | null;
   notes: string;
   pieces: ProjectPiece[];
+  /** Once it's done: photos of the finished look (files kept on this phone), and when. */
+  finished?: { photos: string[]; at: string };
   visibility: string | null;
   createdAt: string;
 };
@@ -139,7 +141,7 @@ export function keepFile(uri: string): string {
 }
 
 /** Changes one of your projects: who wears it, its name, or its pieces (from its look board). */
-export function updateProject(id: string, patch: Partial<Pick<MyProject, 'who' | 'name' | 'pieces'>>) {
+export function updateProject(id: string, patch: Partial<Pick<MyProject, 'who' | 'name' | 'pieces' | 'finished'>>) {
   return inTurn(async () => {
     const userId = await currentUserId();
     await write(userId, (await load(userId)).map((p) => (p.id === id ? { ...p, ...patch } : p)));

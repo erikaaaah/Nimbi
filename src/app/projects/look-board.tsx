@@ -141,6 +141,15 @@ function LookBoard({ saved }: { saved?: MyProject }) {
     multiple: true,
     onPicked: (uris) => setPics((all) => ({ ...all, [adding.current]: [...(all[adding.current] ?? []), ...uris.map(keepFile)] })),
   });
+  // Finished photos: once the look is done, photos of it go at the top of the board.
+  const finished = saved?.finished;
+  const setFinished = (photos: string[]) =>
+    params.project && updateProject(params.project, { finished: photos.length ? { photos, at: finished?.at ?? new Date().toISOString() } : undefined });
+  const finishedPicker = usePhotoPicker({
+    title: 'Add a finished photo',
+    multiple: true,
+    onPicked: (uris) => setFinished([...(finished?.photos ?? []), ...uris.map(keepFile)]),
+  });
   const addPhotos = (piece: string) => {
     adding.current = piece;
     picker.open();
@@ -174,9 +183,36 @@ function LookBoard({ saved }: { saved?: MyProject }) {
           {title}
         </Txt>
       )}
-      <Txt color="inkMuted">
-        Everything the look needs, piece by piece. Send it with a request so a maker sees exactly what you mean.
-      </Txt>
+      {finished ? (
+        <Panel>
+          <View style={styles.head}>
+            <Txt variant="headingSmall" style={styles.flex}>
+              The finished look
+            </Txt>
+            <Tag kind="done" label={`Finished · ${new Date(finished.at).toLocaleDateString([], { month: 'short', day: 'numeric' })}`} />
+          </View>
+          {finished.photos.map((uri, i) => (
+            <View key={uri}>
+              <Image source={{ uri }} style={styles.finishedPhoto} resizeMode="cover" accessibilityLabel={`Finished photo ${i + 1}`} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Delete finished photo ${i + 1}`}
+                onPress={() => setFinished(finished.photos.filter((u) => u !== uri))}
+                hitSlop={8}
+                style={[styles.delete, styles.finishedDelete, { backgroundColor: c.ink }]}>
+                <Txt variant="caption" style={{ color: c.onInk }}>
+                  ✕
+                </Txt>
+              </Pressable>
+            </View>
+          ))}
+          <TextLink label="+ Add another photo" underline={false} onPress={finishedPicker.open} />
+        </Panel>
+      ) : (
+        <Txt color="inkMuted">
+          Everything the look needs, piece by piece. Send it with a request so a maker sees exactly what you mean.
+        </Txt>
+      )}
       <Panel style={styles.fit}>
         <View style={styles.flex}>
           <Txt variant="bodyStrong">{model ? `Fit model · ${model.name}` : fresh ? 'No fit model yet' : 'Fit model · Mia'}</Txt>
@@ -290,11 +326,19 @@ function LookBoard({ saved }: { saved?: MyProject }) {
           {saving === 'failed' ? "Couldn't save that. Check you're still signed in, then try again." : 'Saved to your project'}
         </Txt>
       ) : null}
+      {params.project && saved && !finished ? (
+        <Panel tone="note">
+          <Txt variant="bodyStrong">Finished it?</Txt>
+          <Txt variant="caption">Add a photo of the finished look. It goes at the top of this board, and on the project in Projects.</Txt>
+          <Button label="Add a finished photo" variant="secondary" small block onPress={finishedPicker.open} />
+        </Panel>
+      ) : null}
       <Button label={fresh ? 'Done' : 'Share with a maker'} block onPress={() => (fresh ? router.back() : router.push('/market/find-maker'))} />
       {params.project && saved ? (
         <TextLink center label="Delete project" tone="alert" underline={false} onPress={() => setDeleting(true)} />
       ) : null}
       {picker.ui}
+      {finishedPicker.ui}
       <FitModelPicker visible={picking} onClose={() => setPicking(false)} onPick={pick} />
       <PieceHowSheet
         piece={choosing}
@@ -360,6 +404,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   pics: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   photo: { width: 72, height: 72, borderRadius: radius.medium },
+  finishedDelete: { top: space[8], right: space[8] },
+  finishedPhoto: { width: '100%', aspectRatio: 4 / 5, borderRadius: radius.medium },
   delete: { position: 'absolute', top: -6, right: -6, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   marked: { position: 'absolute', bottom: 4, left: 4, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   add: { width: 72, height: 72, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
