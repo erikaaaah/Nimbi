@@ -68,7 +68,7 @@ export default function PostScreen() {
               {details.pieces.length === 1 ? 'The piece' : `Pieces · ${details.pieces.length}`}
             </Txt>
             {details.pieces.map((p) => (
-              <Piece key={p.name} piece={p} priced={details.sale?.as === 'pieces'} />
+              <Piece key={p.name} piece={p} priced={details.sale?.as === 'pieces'} maker={maker} author={post.author} postId={post.id} />
             ))}
           </View>
           <List title="How it's made" items={post.steps} numbered />
@@ -214,35 +214,72 @@ function Sale({ details: d, maker, author, postId }: { details: PostDetails; mak
   );
 }
 
-/** One piece of the costume: who made it, how long, materials and tools, and its price if sold alone. */
-function Piece({ piece: p, priced }: { piece: PostPiece; priced: boolean }) {
+/**
+ * One piece of the costume: its photo, name and price. Tap it to open how it was made (who, how
+ * long, materials, tools, the steps) and, when it's sold on its own, a way to ask about buying it.
+ */
+function Piece({ piece: p, priced, maker, author, postId }: { piece: PostPiece; priced: boolean; maker: string; author: PersonId; postId: string }) {
   const { c } = useTheme();
+  const [open, setOpen] = useState(false);
   const meta = [p.by ? `by ${people[p.by].name}` : null, p.time].filter(Boolean).join(' · ');
+  const forSale = priced && !!p.price;
   return (
     <View style={[styles.piece, { borderColor: c.border, backgroundColor: c.surface }]}>
-      {p.image ? (
-        <Image
-          source={p.image as never}
-          style={[styles.pieceImage, { borderColor: c.border }]}
-          contentFit="cover"
-          accessibilityLabel={`Photo of the ${p.name.toLowerCase()}`}
-        />
-      ) : null}
-      <View style={styles.pieceBody}>
-        <View style={styles.pieceHead}>
-          <Txt variant="bodyStrong" style={styles.flex}>
-            {p.name}
-          </Txt>
-          {priced && p.price ? <Txt variant="bodyStrong">{`$${p.price}`}</Txt> : null}
-        </View>
-        {meta ? (
-          <Txt variant="caption" color="inkMuted">
-            {meta}
-          </Txt>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${p.name}${forSale ? `, for sale, $${p.price}` : ''}`}
+        accessibilityHint={open ? 'Closes how it was made' : 'Opens how it was made'}
+        onPress={() => setOpen(!open)}
+        style={styles.pieceTop}>
+        {p.image ? (
+          <Image source={p.image as never} style={[styles.pieceImage, { borderColor: c.border }]} contentFit="cover" accessibilityIgnoresInvertColors />
         ) : null}
-        {p.materials.length ? <PieceLine label="Materials" items={p.materials} /> : null}
-        {p.tools?.length ? <PieceLine label="Tools" items={p.tools} /> : null}
-      </View>
+        <View style={styles.pieceBody}>
+          <Txt variant="bodyStrong">{p.name}</Txt>
+          {meta ? (
+            <Txt variant="caption" color="inkMuted">
+              {meta}
+            </Txt>
+          ) : null}
+          {forSale ? (
+            <View style={styles.pieceSale}>
+              <Tag kind="forSale" label="For sale" />
+              <Txt variant="bodyStrong">{`$${p.price}`}</Txt>
+            </View>
+          ) : null}
+        </View>
+        <Txt color="inkMuted" style={[styles.chevron, open && styles.chevronOpen]}>
+          ›
+        </Txt>
+      </Pressable>
+      {open ? (
+        <View style={styles.pieceMore}>
+          {p.materials.length ? <PieceLine label="Materials" items={p.materials} /> : null}
+          {p.tools?.length ? <PieceLine label="Tools" items={p.tools} /> : null}
+          {p.how?.length ? (
+            <View style={styles.section}>
+              <Txt variant="bodyStrong" accessibilityRole="header">
+                How it was made
+              </Txt>
+              {p.how.map((step, i) => (
+                <Txt key={step} variant="caption">
+                  {p.how!.length > 1 ? `${i + 1}. ${step}` : step}
+                </Txt>
+              ))}
+            </View>
+          ) : null}
+          {forSale ? (
+            <Button
+              label={`Ask ${maker} about buying the ${p.name.toLowerCase()}`}
+              variant="secondary"
+              small
+              block
+              onPress={() => router.push({ pathname: '/inbox/[id]', params: { id: `new-${author}`, post: postId } })}
+            />
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -279,10 +316,14 @@ const styles = StyleSheet.create({
   factLabel: { width: 72, paddingTop: 2 },
   people: { flex: 1, gap: space[8] },
   person: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  piece: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: borderWidth.default, borderRadius: radius.medium, padding: space[12], gap: space[12] },
+  piece: { borderWidth: borderWidth.default, borderRadius: radius.medium, padding: space[12], gap: space[12] },
+  pieceTop: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  pieceSale: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
+  pieceMore: { gap: space[12] },
+  chevron: { fontSize: 24, transform: [{ rotate: '0deg' }] },
+  chevronOpen: { transform: [{ rotate: '90deg' }] },
   pieceImage: { width: 72, height: 72, borderRadius: radius.small, borderWidth: borderWidth.default },
   pieceBody: { flex: 1, gap: space[4] },
-  pieceHead: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   strong: { fontWeight: '600' },
   section: { gap: space[4] },
   row: { flexDirection: 'row', gap: space[12] },
