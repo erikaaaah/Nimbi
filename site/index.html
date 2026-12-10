@@ -276,8 +276,8 @@
         </div>
         <div class="phone" id="demo-video">
           <div class="screen">
-            <video controls playsinline preload="metadata" poster="images/demo-poster.jpg" aria-label="Screen recording of the Hallola app, with a voice-over walking through it">
-              <source src="video/hallola-demo.mp4" type="video/mp4">
+            <video controls playsinline preload="metadata" poster="images/demo-poster.jpg?v=2" aria-label="Screen recording of the Hallola app, with a voice-over walking through it">
+              <source src="video/hallola-demo.mp4?v=2" type="video/mp4">
               Your browser can't play this video.
             </video>
             <div class="video-placeholder" role="img" aria-label="The app demo is coming soon">
@@ -420,8 +420,9 @@
   </footer>
 
   <script>
-    // Show the "coming soon" panel until each video file exists.
-    ['promo', 'demo-video'].forEach(function (id) {
+    // Show the "coming soon" panel until a video file exists. The demo is there now, so only the promo
+    // is checked: Safari can report "no source" before it has even tried, which hid the demo.
+    ['promo'].forEach(function (id) {
       var frame = document.getElementById(id);
       var video = frame.querySelector('video');
       var source = video.querySelector('source');
