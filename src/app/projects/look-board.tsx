@@ -6,6 +6,7 @@ import { AppScreen } from '@/components/app/app-screen';
 import { DashedButton, FieldLabel, Panel, TextLink } from '@/components/app/blocks';
 import { FitModelPicker } from '@/components/app/fit-model-picker';
 import { usePhotoPicker } from '@/components/app/photo-picker';
+import { PieceHowSheet } from '@/components/app/piece-how';
 import { SavedPosts } from '@/components/app/saved-posts';
 import { VoiceNotes, type VoiceNote } from '@/components/app/voice-notes';
 import { Button, Input, Tag } from '@/components/ds/controls';
@@ -95,9 +96,16 @@ function LookBoard({ saved }: { saved?: MyProject }) {
   // Voice notes, per piece, for when talking is easier than typing.
   const [voices, setVoices] = useState<Record<string, VoiceNote[]>>(() => byPiece(draft?.pieces, 'voices'));
 
-  // Every change is saved: to your project, or back to the New project form.
+  // Every change is saved: to your project, or back to the New project form. Not on opening,
+  // when nothing has changed yet. The line by Done says whether it worked.
+  const opened = useRef(true);
+  const [saving, setSaving] = useState<'saved' | 'failed' | null>(null);
   useEffect(() => {
     if (!fresh) return;
+    if (opened.current) {
+      opened.current = false;
+      return;
+    }
     const out: ProjectPiece[] = pieces.map((p) => ({
       name: p.name,
       how: (HOW_LABEL_TO_HOW[p.status] ?? 'Not decided') as ProjectPieceHow,
@@ -105,7 +113,11 @@ function LookBoard({ saved }: { saved?: MyProject }) {
       photos: pics[p.name]?.length ? pics[p.name] : undefined,
       voices: voices[p.name]?.length ? voices[p.name] : undefined,
     }));
-    if (params.project) updateProject(params.project, { name: title.trim() || saved?.name || 'Untitled look', pieces: out });
+    if (params.project)
+      updateProject(params.project, { name: title.trim() || saved?.name || 'Untitled look', pieces: out }).then(
+        () => setSaving('saved'),
+        () => setSaving('failed'),
+      );
     else setDraftBoard({ name: title, pieces: out });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- save when what's on the board changes
   }, [fresh, pieces, pics, voices, title, params.project]);
@@ -120,6 +132,7 @@ function LookBoard({ saved }: { saved?: MyProject }) {
     adding.current = piece;
     picker.open();
   };
+  const [choosing, setChoosing] = useState<string | null>(null);
   const addPiece = () => {
     const n = newPiece.trim();
     if (!n || pieces.some((p) => p.name === n)) return;
@@ -176,7 +189,14 @@ function LookBoard({ saved }: { saved?: MyProject }) {
             <Txt variant="headingSmall" style={styles.flex}>
               {p.name}
             </Txt>
-            <Tag kind="forSale" label={p.status} />
+            {fresh ? (
+              // Your own board: tap the tag to choose (or change) how you'll get the piece.
+              <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}: ${p.status}. Change how you'll get it`} hitSlop={8} onPress={() => setChoosing(p.name)}>
+                <Tag kind="forSale" label={`${p.status} ▾`} />
+              </Pressable>
+            ) : (
+              <Tag kind="forSale" label={p.status} />
+            )}
           </View>
           <View style={styles.pics}>
             {(pics[p.name] ?? []).map((uri, i) => (
@@ -230,9 +250,19 @@ function LookBoard({ saved }: { saved?: MyProject }) {
       ) : (
         <DashedButton label="+ Add a piece" onPress={() => setPieces([...pieces, { name: `New piece ${pieces.length - FAIRY_WINGS.length + 1}`, status: 'Not decided', note: '' }])} />
       )}
+      {saving ? (
+        <Txt variant="caption" color={saving === 'failed' ? 'alert' : 'inkMuted'} accessibilityLiveRegion="polite" style={styles.savedLine}>
+          {saving === 'failed' ? "Couldn't save that. Check you're still signed in, then try again." : 'Saved to your project'}
+        </Txt>
+      ) : null}
       <Button label={fresh ? 'Done' : 'Share with a maker'} block onPress={() => (fresh ? router.back() : router.push('/market/find-maker'))} />
       {picker.ui}
       <FitModelPicker visible={picking} onClose={() => setPicking(false)} onPick={pick} />
+      <PieceHowSheet
+        piece={choosing}
+        onClose={() => setChoosing(null)}
+        onPick={(how) => setPieces((all) => all.map((x) => (x.name === choosing ? { ...x, status: HOW_LABEL[how] } : x)))}
+      />
     </AppScreen>
   );
 }
@@ -268,6 +298,7 @@ function PiecePhoto({ uri, name, onOpen, onDelete }: { uri: string; name: string
 }
 
 const styles = StyleSheet.create({
+  savedLine: { textAlign: 'center' },
   flex: { flex: 1 },
   fit: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   head: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
