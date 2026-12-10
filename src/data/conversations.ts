@@ -99,7 +99,6 @@ export const conversations: Conversation[] = [
         image: photos.vigilanteSketch,
         imageLabel: 'Sketch of the vigilante costume: chest and back armor, forearm guards, a mask and escrima sticks',
       },
-      { mine: true, text: 'Just sent you a quote' },
       { mine: true, text: '', quote: { total: '$150', ready: 'Fri, Oct 30', fit: 'From measurements' } },
     ],
   },
