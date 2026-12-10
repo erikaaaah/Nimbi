@@ -155,9 +155,9 @@ export default function ConversationScreen() {
 
       {messages.map((m, i) =>
         m.quote ? (
-          <QuoteBubble key={i} quote={m.quote} caption={!quote && i === lastQuote ? first : undefined} />
+          <QuoteBubble key={i} quote={m.quote} caption={!quote && i === lastQuote && i === messages.length - 1 ? first : undefined} />
         ) : (
-          <Bubble key={i} mine={m.mine} text={m.text} image={m.image} imageLabel={m.imageLabel} />
+          <Bubble key={i} mine={m.mine} text={m.text} image={m.image} imageLabel={m.imageLabel} images={m.images} />
         ),
       )}
 

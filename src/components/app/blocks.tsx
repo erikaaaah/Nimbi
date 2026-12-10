@@ -711,19 +711,24 @@ export function Byline({
 /* ------------------------------------------------------------- Messages */
 
 /** One chat message. Theirs on surface, yours on ink. */
-/** A chat bubble. `image` adds a picture above the text; `imageLabel` says what it shows, for screen readers. */
+/**
+ * A chat bubble. `image` adds a picture above the text; `imageLabel` says what it shows, for screen readers.
+ * `images` is a set of pictures sent together, shown below the text in a grid of squares.
+ */
 export function Bubble({
   mine,
   text,
   from,
   image,
   imageLabel,
+  images,
 }: {
   mine?: boolean;
   text: string;
   from?: string;
   image?: ImageSourcePropType;
   imageLabel?: string;
+  images?: { image: ImageSourcePropType; label: string }[];
 }) {
   const { c } = useTheme();
   return (
@@ -743,6 +748,13 @@ export function Bubble({
         <PhotoImage source={image as never} style={styles.bubbleImage} contentFit="cover" accessibilityLabel={imageLabel} accessible={!!imageLabel} />
       ) : null}
       {text ? <Txt style={{ color: mine ? c.onInk : c.ink }}>{text}</Txt> : null}
+      {images?.length ? (
+        <View style={styles.bubbleGrid}>
+          {images.map((p, i) => (
+            <PhotoImage key={i} source={p.image as never} style={styles.bubbleGridImage} contentFit="cover" accessibilityLabel={p.label} accessible />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -959,6 +971,8 @@ const styles = StyleSheet.create({
   byline: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   bubble: { maxWidth: '85%', borderRadius: radius.large, paddingHorizontal: space[12], paddingVertical: space[8], gap: 2 },
   bubbleImage: { width: 220, maxWidth: '100%', aspectRatio: 0.9, borderRadius: radius.medium, marginVertical: space[4] },
+  bubbleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[4], width: 224, maxWidth: '100%', marginVertical: space[4] },
+  bubbleGridImage: { width: 110, height: 110, borderRadius: radius.medium },
   steps: { gap: space[8] },
   step: { flexDirection: 'row', alignItems: 'center', gap: space[12], minHeight: 24 },
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },

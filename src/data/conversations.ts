@@ -9,8 +9,11 @@ import { photos, type PersonId } from './hallola';
 /** A quote as it shows in a thread (the card the maker sends from K4). */
 export type QuoteCard = { total: string; deposit?: string; ready?: string; fit?: string | null; note?: string };
 
-/** A chat bubble, or a quote card when `quote` is set (its `text` is then unused). */
-export type Message = { mine: boolean; text: string; quote?: QuoteCard; image?: ImageSourcePropType; imageLabel?: string };
+/** A picture in a chat bubble, with what it shows for screen readers. */
+export type ChatPhoto = { image: ImageSourcePropType; label: string };
+
+/** A chat bubble, or a quote card when `quote` is set (its `text` is then unused). `images` is a set of pictures sent together. */
+export type Message = { mine: boolean; text: string; quote?: QuoteCard; image?: ImageSourcePropType; imageLabel?: string; images?: ChatPhoto[] };
 
 export type Context =
   | { kind: 'request'; label: string; title: string; rows: { label: string; value: string }[]; action: string }
@@ -82,12 +85,14 @@ export const conversations: Conversation[] = [
       ],
       action: 'Write a quote',
     },
+    // mj__rose and Domino's conversation, as written down for the demo. mj__rose is "mine".
     messages: [
       {
         mine: false,
-        text: 'Hi, love your work. I am working on a vigilante cosplay but need custom armor pieces, mask, and his iconic escrima sticks. I already have the undershirt and cargo pants. Think this can be done by Halloween?',
+        text: 'Hi, love your work. I am working on a vigilante cosplay but need custom armor pieces, mask, and his iconic escrima sticks. Think this can be done by Halloween?',
       },
-      { mine: true, text: 'Hi Domino, thank you sm! Yes, the 30th works!' },
+      { mine: true, text: 'Hi Domino, thank you! Yes, Oct 30 works.' },
+      { mine: true, text: '', quote: { total: '$150', ready: 'Fri, Oct 30', fit: 'From measurements' } },
       {
         mine: true,
         text: 'I do have spare armor pieces I can adjust to your measurements so it moves with you, a mask, and escrima sticks I could make with a PVC pipe. Which armor pieces do you need?',
@@ -99,7 +104,42 @@ export const conversations: Conversation[] = [
         image: photos.vigilanteSketch,
         imageLabel: 'Sketch of the vigilante costume: chest and back armor, forearm guards, a mask and escrima sticks',
       },
-      { mine: true, text: '', quote: { total: '$150', ready: 'Fri, Oct 30', fit: 'From measurements' } },
+      { mine: true, text: 'I like this vibe, I will see what I can do.' },
+      {
+        mine: true,
+        text: 'Here is what I was thinking, mainly used inspo from the pictures you provided. Thoughts?',
+        image: photos.dominoConcept,
+        imageLabel: 'Concept sheet: the vigilante in black with blue across the chest, the chest and back plates, mask and escrima sticks',
+      },
+      { mine: false, text: 'Great! I like the placements of the blue.' },
+      { mine: false, text: 'Work your magic!' },
+      {
+        mine: true,
+        text: 'Heyyyy! Here is the progress so far for mask, originally was gonna use felt but it felt too uncomfortable. Faux leather version is much better!',
+        image: photos.dominoMaskProgress,
+        imageLabel: 'Two black masks in progress: the felt one above, the faux leather one below',
+      },
+      { mine: false, text: 'Cool cool! Look more sleek with the faux leather.' },
+      { mine: false, text: 'YOOOOO NICE' },
+      {
+        mine: true,
+        text: 'Here are all the final pieces, shipping them tmr',
+        images: [
+          { image: photos.dominoBackArmor, label: 'Finished back plate, black with a blue top' },
+          { image: photos.dominoChestArmor, label: 'Finished chest plate, black with a blue top' },
+          { image: photos.dominoForearmGuards, label: 'Finished forearm guards, black' },
+          { image: photos.dominoMask, label: 'Finished black mask' },
+          { image: photos.dominoEscrimaSticks, label: 'Escrima sticks, crossed, glowing blue at the ends' },
+        ],
+      },
+      {
+        mine: false,
+        text: 'Got the costume! Getting so many compliments. Thank you so much mj__rose!',
+        images: [
+          { image: photos.dominoWearing1, label: 'Domino in the full costume, holding the escrima sticks' },
+          { image: photos.dominoWearing2, label: 'Domino in the mask, an escrima stick glowing over the shoulder' },
+        ],
+      },
     ],
   },
   {
