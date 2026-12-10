@@ -296,6 +296,8 @@ export const conversations: Conversation[] = [
 ];
 
 /** The inbox list (I1), in order. */
-export const inbox = ['dev', 'marisol', 'dani', 'ana', 'alex'].map((id) => conversations.find((c) => c.id === id)!);
+// The example chats in the Inbox. Marisol's (Domino's, signed in), Ana's and Alex's were cleared for the demo;
+// their conversations stay here for the screens that link to them.
+export const inbox = ['dev', 'dani'].map((id) => conversations.find((c) => c.id === id)!);
 
 export const conversationById = (id: string) => conversations.find((c) => c.id === id);
