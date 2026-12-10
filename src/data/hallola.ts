@@ -84,6 +84,8 @@ export const photos = {
   /** Market listings (Figma M1–M3). */
   velvet: require('../../assets/market/velvet.jpg') as ImageSourcePropType,
   foamOffcuts: require('../../assets/market/foam-offcuts.jpg') as ImageSourcePropType,
+  /** mj__rose's own photo of her leftover foam, for her Swap tab. */
+  roseFoamSheets: require('../../assets/market/rose-foam-sheets.jpg') as ImageSourcePropType,
   /** Reserved for Madison's demo (her user flow): not used on example profiles, posts or listings. */
   vigilanteArmor: require('../../assets/market/vigilante-armor.jpg') as ImageSourcePropType,
 };
