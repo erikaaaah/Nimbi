@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Wordmark } from '@/components/ds/brand';
@@ -83,24 +83,29 @@ export function AppScreen({
           )}
         </View>
       </View>
-      {scroll ? (
-        <ScrollView
-          style={styles.fill}
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          // iPhone: when the keyboard opens, scroll so the field you're typing in stays above it.
-          automaticallyAdjustKeyboardInsets>
-          {body}
-        </ScrollView>
-      ) : (
-        <View style={[styles.fill, styles.scroll]}>{body}</View>
-      )}
-      {footer ? (
-        <View style={[styles.footer, { borderTopColor: c.border, backgroundColor: c.background }]}>
-          <View style={styles.footerInner}>{footer}</View>
-        </View>
-      ) : null}
+      {/* iPhone: a footer (a message box, a button bar) rides up with the keyboard so you can see
+          what you type; the column above it shrinks to fit. */}
+      <KeyboardAvoidingView style={styles.fill} behavior={footer && Platform.OS === 'ios' ? 'padding' : undefined}>
+        {scroll ? (
+          <ScrollView
+            style={styles.fill}
+            contentContainerStyle={styles.scroll}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            // iPhone: when the keyboard opens, scroll so the field you're typing in stays above it.
+            // With a footer the whole area already sits above the keyboard.
+            automaticallyAdjustKeyboardInsets={!footer}>
+            {body}
+          </ScrollView>
+        ) : (
+          <View style={[styles.fill, styles.scroll]}>{body}</View>
+        )}
+        {footer ? (
+          <View style={[styles.footer, { borderTopColor: c.border, backgroundColor: c.background }]}>
+            <View style={styles.footerInner}>{footer}</View>
+          </View>
+        ) : null}
+      </KeyboardAvoidingView>
       <View style={{ backgroundColor: c.surface }}>
         <View style={styles.bar}>
           <TabBar
