@@ -16,6 +16,7 @@ import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
 import { deals } from '@/data/conversations';
+import { photos } from '@/data/hallola';
 import { useBought } from '@/lib/bought';
 import { getLastPost } from '@/lib/last-post';
 import { type MyProfile, type Socials, socialUrl, useMyProfile } from '@/lib/my-profile';
@@ -27,6 +28,8 @@ const SAM_MORE_TABS = ['Swap · 2', 'Tools · 3', 'Reviews'];
 const SAM_WORK = ['Armor', 'Workspace', 'Armor', 'Mask', 'Armor', 'Prop'];
 const MY_TABS = ['Work', 'Projects', 'Collection', 'Shop'];
 const MY_MORE_TABS = ['Swap', 'Tools', 'Reviews'];
+/** mj__rose's demo account: her leftover foam, up for swap. */
+const ROSE_SWAPS = [{ label: 'Leftover foam sheets, 11 colors', image: photos.roseFoamSheets }];
 
 /** Sam Ortega, the maker from the Figma screens: what Profile shows when nobody is logged in. */
 const SAM: MyProfile = {
@@ -84,7 +87,9 @@ export default function ProfileScreen() {
     ? (tab === 'Work' ? SAM_WORK : Array.from({ length: Number(tab.split('· ')[1] ?? 3) }, () => tab.split(' ')[0])).map((label) => ({ label, image: undefined }))
     : tab === 'Work' && last
       ? [{ label: last.title, image: last.photo ? { uri: last.photo } : undefined }]
-      : [];
+      : tab === 'Swap' && me.name === 'mj__rose'
+        ? ROSE_SWAPS
+        : [];
 
   return (
     <AppScreen title="Profile" tab="profile" home gap={space[32]} right={<HeaderIcons account />}>
