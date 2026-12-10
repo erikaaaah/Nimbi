@@ -22,8 +22,7 @@ const BUYERS = {
     name: 'Marisol',
     view: "Rosa's view",
     context: 'Marisol answered: "Yes please, she\'ll be on stairs and crossing streets. Mesh is perfect."',
-    hours: '1.5',
-    rate: '$15 / hr',
+    flat: '$23',
     materials: '$25',
     deposit: '$20',
     ready: 'Wed, Oct 29',
@@ -33,9 +32,8 @@ const BUYERS = {
   domino: {
     name: 'Domino',
     view: null,
-    context: 'Domino asked for: Vigilante armor pieces / Mask / Escrima sticks. Needed by Fri, Oct 30 · budget $150–$250.',
-    hours: '',
-    rate: '',
+    context: 'Domino asked for: Vigilante armor pieces / Mask / Escrima sticks. Needed by Fri, Oct 30 · budget $75–$150.',
+    flat: '',
     materials: '',
     deposit: '',
     ready: 'Fri, Oct 30',
@@ -48,8 +46,7 @@ export default function WriteQuoteScreen() {
   const { for: forWho } = useLocalSearchParams<{ for?: string }>();
   const b = forWho === 'domino' ? BUYERS.domino : BUYERS.marisol;
   const { c } = useTheme();
-  const [hours, setHours] = useState(b.hours);
-  const [rate, setRate] = useState(b.rate);
+  const [flat, setFlat] = useState(b.flat);
   const [materials, setMaterials] = useState(b.materials);
   const [rush, setRush] = useState('$0');
   const [deposit, setDeposit] = useState(b.deposit);
@@ -60,7 +57,7 @@ export default function WriteQuoteScreen() {
   const [sketches, setSketches] = useState<string[]>([]);
   const picker = usePhotoPicker({ title: 'Add a sketch', multiple: true, onPicked: (more) => setSketches((s) => [...s, ...more]) });
 
-  const total = num(hours) * num(rate) + num(materials) + num(rush);
+  const total = num(flat) + num(materials) + num(rush);
   const fee = total * FEE;
 
   // Marisol's quote goes on to K7 (Figma). Domino's is saved on this phone and opens Domino's
@@ -85,14 +82,7 @@ export default function WriteQuoteScreen() {
       <Panel tone="note">
         <Txt>{b.context}</Txt>
       </Panel>
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <Input label="Hours" value={hours} onChangeText={setHours} placeholder="0" inputProps={{ keyboardType: 'decimal-pad' }} />
-        </View>
-        <View style={styles.flex}>
-          <Input label="Your rate" value={rate} onChangeText={setRate} placeholder="$ / hr" />
-        </View>
-      </View>
+      <Input label="Flat rate" value={flat} onChangeText={setFlat} placeholder="$0" inputProps={{ keyboardType: 'decimal-pad' }} />
       <Input label="Materials" value={materials} onChangeText={setMaterials} placeholder="$0" inputProps={{ keyboardType: 'decimal-pad' }} />
       <Input label="Rush fee (optional)" value={rush} onChangeText={setRush} inputProps={{ keyboardType: 'decimal-pad' }} />
       <Receipt
@@ -105,7 +95,7 @@ export default function WriteQuoteScreen() {
       <Input label="Deposit" value={deposit} onChangeText={setDeposit} placeholder="$0" inputProps={{ keyboardType: 'decimal-pad' }} />
       <Input label="Ready by" value={ready} onChangeText={setReady} />
       <FieldLabel>How it will fit</FieldLabel>
-      <ChipChoice options={['From measurements', 'Try-on photo', 'In-person fitting']} value={fit} onChange={setFit} />
+      <ChipChoice options={['From measurements', 'Try-on photo']} value={fit} onChange={setFit} />
       <Input
         label={`Note to ${b.name}`}
         value={note}
@@ -133,9 +123,7 @@ export default function WriteQuoteScreen() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   fill: { width: '100%', height: '100%' },
-  row: { flexDirection: 'row', gap: space[12] },
   sketches: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12] },
   sketch: { width: SKETCH, gap: space[4], alignItems: 'center' },
   sketchBox: { width: SKETCH, height: SKETCH, borderRadius: radius.medium, borderWidth: borderWidth.default, overflow: 'hidden' },
