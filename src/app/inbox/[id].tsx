@@ -11,6 +11,7 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
 import { conversationById, deals, scripted, type Message, type QuoteCard, type ReviewCard } from '@/data/conversations';
 import { money, people, posts, type PersonId } from '@/data/hallola';
+import { deleteChat, deleteMessage, useChatEdits } from '@/lib/chat-edits';
 import { useSentQuote } from '@/lib/sent-quotes';
 
 const REPLY: Partial<Record<PersonId, string>> = {
@@ -26,7 +27,7 @@ const REPLY: Partial<Record<PersonId, string>> = {
  * which turns into I2s once sent. `offer-<person>` shows an offer you just made.
  */
 export default function ConversationScreen() {
-  const { id, post: postId, piece, price } = useLocalSearchParams<{ id: string; post?: string; piece?: string; price?: string }>();
+  const { id, post: postId, piece, price, ask = 'buy' } = useLocalSearchParams<{ id: string; post?: string; piece?: string; price?: string; ask?: string }>();
   const { c } = useTheme();
   const fresh = id.startsWith('new-') || id.startsWith('offer-');
   const who = (fresh ? id.split('-')[1] : conversationById(id)?.with ?? 'rosa') as PersonId;
@@ -34,9 +35,30 @@ export default function ConversationScreen() {
   const name = people[who].name;
   const first = name.split(' ')[0];
 
-  const [messages, setMessages] = useState<Message[]>(
-    convo?.messages ?? (id.startsWith('offer-') ? [{ mine: true, text: 'Offer sent: $38. Would you do $38 if I pick up Saturday?' }] : []),
+  // Each message keeps its place in the conversation as written (`origin`), so a deleted one stays deleted.
+  const [all, setMessages] = useState<(Message & { origin?: number })[]>(
+    convo?.messages.map((m, origin) => ({ ...m, origin })) ??
+      (id.startsWith('offer-') ? [{ mine: true, text: 'Offer sent: $38. Would you do $38 if I pick up Saturday?' }] : []),
   );
+  const edits = useChatEdits();
+  const gone = edits.messages[id] ?? [];
+  const messages = all.filter((m) => m.origin === undefined || !gone.includes(m.origin));
+  // Hold one of your messages: Delete it. The ⋯ menu: Delete the whole chat. Both ask first.
+  const [holding, setHolding] = useState<number | null>(null);
+  const [deletingChat, setDeletingChat] = useState(false);
+  const removeHeld = () => {
+    const m = holding === null ? undefined : messages[holding];
+    setHolding(null);
+    if (!m) return;
+    if (m.origin !== undefined) deleteMessage(id, m.origin);
+    else setMessages((list) => list.filter((x) => x !== m));
+  };
+  const removeChat = async () => {
+    setDeletingChat(false);
+    if (!fresh) await deleteChat(id);
+    if (router.canGoBack()) router.back();
+    else router.replace('/inbox');
+  };
   // The post you tapped Message on, attached so the maker knows what you mean. The box starts empty.
   const post = fresh ? posts.find((p) => p.id === postId) : undefined;
   const [draft, setDraft] = useState('');
@@ -52,7 +74,7 @@ export default function ConversationScreen() {
   const sentFresh = fresh && messages.some((m) => m.mine);
 
   // Asking about a piece with a demo script: they write back a moment after each message you send.
-  const script = piece ? scripted[`${who}:${piece}`] : undefined;
+  const script = piece ? scripted[`${who}:${piece}:${ask}`] : undefined;
   const step = useRef(0);
   const [typing, setTyping] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -150,7 +172,7 @@ export default function ConversationScreen() {
               <Txt variant="bodyStrong">{post.title}</Txt>
               {piece ? (
                 <Txt variant="caption" color="inkMuted">
-                  {price ? `${piece} · $${price}` : piece}
+                  {ask === 'how' ? `${piece} · asking how it was made` : price ? `${piece} · $${price}` : piece}
                 </Txt>
               ) : (
                 <Txt variant="caption" color="inkMuted" numberOfLines={3}>
@@ -189,7 +211,15 @@ export default function ConversationScreen() {
         ) : m.quote ? (
           <QuoteBubble key={i} quote={m.quote} caption={!quote && i === lastQuote && i === messages.length - 1 ? first : undefined} />
         ) : (
-          <Bubble key={i} mine={m.mine} text={m.text} image={m.image} imageLabel={m.imageLabel} images={m.images} />
+          <Bubble
+            key={i}
+            mine={m.mine}
+            text={m.text}
+            image={m.image}
+            imageLabel={m.imageLabel}
+            images={m.images}
+            onLongPress={m.mine ? () => setHolding(i) : undefined}
+          />
         ),
       )}
 
@@ -219,7 +249,30 @@ export default function ConversationScreen() {
           <ChoiceCard title="Write a quote" onPress={() => { setMenu(false); router.push(id === 'domino' ? { pathname: '/requests/quote', params: { for: 'domino' } } : '/requests/quote'); }} />
         ) : null}
         <ChoiceCard title="Mute notifications" onPress={() => setMenu(false)} />
+        <ChoiceCard
+          title="Delete chat"
+          body="Removes it from your Inbox"
+          onPress={() => {
+            setMenu(false);
+            setDeletingChat(true);
+          }}
+        />
         <ChoiceCard title="Report or block" onPress={() => { setMenu(false); router.push('/help/report'); }} />
+      </Sheet>
+
+      <Sheet visible={holding !== null} onClose={() => setHolding(null)} center title="Delete this message?" note={`It comes out of this chat on your phone. ${first} may still have a copy.`}>
+        {holding !== null && messages[holding]?.text ? (
+          <Txt color="inkMuted" numberOfLines={3}>
+            {`"${messages[holding].text}"`}
+          </Txt>
+        ) : null}
+        <Button label="Delete message" block onPress={removeHeld} />
+        <TextLink center label="Keep it" onPress={() => setHolding(null)} />
+      </Sheet>
+
+      <Sheet visible={deletingChat} onClose={() => setDeletingChat(false)} center title={`Delete your chat with ${first}?`} note={`It comes out of your Inbox. ${first} may still have a copy.`}>
+        <Button label="Delete chat" block onPress={removeChat} />
+        <TextLink center label="Keep it" onPress={() => setDeletingChat(false)} />
       </Sheet>
     </AppScreen>
   );
