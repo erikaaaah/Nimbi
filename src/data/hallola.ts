@@ -86,6 +86,8 @@ export const photos = {
   foamOffcuts: require('../../assets/market/foam-offcuts.jpg') as ImageSourcePropType,
   /** mj__rose's own photo of her leftover foam, for her Swap tab. */
   roseFoamSheets: require('../../assets/market/rose-foam-sheets.jpg') as ImageSourcePropType,
+  /** The used paint set Kai offers mj__rose for her foam fabric. */
+  kaiPaintSet: require('../../assets/market/kai-paint-set.jpg') as ImageSourcePropType,
   /** Reserved for Madison's demo (her user flow): not used on example profiles, posts or listings. */
   vigilanteArmor: require('../../assets/market/vigilante-armor.jpg') as ImageSourcePropType,
 };

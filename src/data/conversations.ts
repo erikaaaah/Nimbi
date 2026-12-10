@@ -103,6 +103,28 @@ export const conversations: Conversation[] = [
     messages: [{ mine: false, text: 'Swap offer: paint set for foam' }],
   },
   {
+    // Signed in, this takes Dev's place in the inbox: Kai offers mj__rose a used paint set for her foam fabric.
+    id: 'kai-paint',
+    with: 'kai',
+    tag: 'Swap',
+    preview: 'Swap offer: used paint set for your foam fabric',
+    when: 'Now',
+    context: { kind: 'about', label: 'Swap offer', title: 'Used paint set for your foam fabric', detail: 'Liquitex acrylic inks, Createx and Golden paints' },
+    messages: [
+      {
+        mine: false,
+        text: "Hi mj__rose! I saw your leftover foam fabric. Would you swap some for a used paint set? It's a box of Liquitex acrylic inks plus Createx and Golden airbrush paints.",
+      },
+      {
+        mine: false,
+        text: '',
+        image: photos.kaiPaintSet,
+        imageLabel: 'The used paint set: a box of Liquitex acrylic inks, three ink bottles, and bottles of Createx and Golden airbrush paint',
+      },
+      { mine: false, text: 'Happy to meet up or ship it. Let me know which colors of foam you can spare!' },
+    ],
+  },
+  {
     id: 'marisol',
     with: 'marisol',
     view: "Sam's view",

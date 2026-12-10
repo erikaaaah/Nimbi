@@ -7,10 +7,11 @@ import { Avatar, ChipChoice, Done } from '@/components/app/blocks';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, space } from '@/constants/tokens';
-import { inbox, type Message } from '@/data/conversations';
+import { conversationById, inbox, type Message } from '@/data/conversations';
 import { people, type PersonId } from '@/data/hallola';
 import { useChatEdits } from '@/lib/chat-edits';
 import { useMyChats, type MyChat } from '@/lib/my-chats';
+import { useMyProfile } from '@/lib/my-profile';
 
 const DEALS = ['Swap', 'Commission', 'Order', 'Buying'];
 
@@ -42,7 +43,9 @@ export default function InboxScreen() {
   const { c } = useTheme();
   const [show, setShow] = useState('All');
   const [read, setRead] = useState<string[]>([]);
-  const list = inbox;
+  // Signed in, Kai's swap offer to mj__rose takes the place of Dev's from the Figma demo.
+  const { signedIn } = useMyProfile();
+  const list = signedIn ? inbox.map((m) => (m.id === 'dev' ? conversationById('kai-paint') ?? m : m)) : inbox;
   const deleted = useChatEdits().chats;
   // Chats you started (asking about a post or a piece) come first, newest first.
   const mine = useMyChats().chats.map(chatRow).filter((r) => show === 'All' || (show === 'Deals' && r.tag === 'Buying'));
@@ -51,7 +54,7 @@ export default function InboxScreen() {
       !deleted.includes(m.id) &&
       (show === 'All' ||
       (show === 'Deals' && DEALS.includes(m.tag ?? '')) ||
-        (show === 'Unread' && !read.includes(m.id) && m.id === 'dev')),
+        (show === 'Unread' && !read.includes(m.id) && ['dev', 'kai-paint'].includes(m.id))),
   );
 
   return (
