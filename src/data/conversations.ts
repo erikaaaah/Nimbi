@@ -9,14 +9,17 @@ import { photos, type PersonId } from './hallola';
 /** A quote as it shows in a thread (the card the maker sends from K4). */
 export type QuoteCard = { total: string; deposit?: string; ready?: string; fit?: string | null; note?: string };
 
+/** A review left after a deal (R1): stars out of 5 and what went well. */
+export type ReviewCard = { stars: number; praise?: string[]; note?: string };
+
 /** A picture in a chat bubble, with what it shows for screen readers. */
 export type ChatPhoto = { image: ImageSourcePropType; label: string };
 
 /**
  * A chat bubble, or a quote card when `quote` is set (its `text` is then unused). `images` is a set of pictures sent
- * together. Like a text thread, a picture goes in its own message with empty `text`, and shows without a bubble.
+ * together. `review` is a review card (its `text` is then unused). Like a text thread, a picture goes in its own message with empty `text`, and shows without a bubble.
  */
-export type Message = { mine: boolean; text: string; quote?: QuoteCard; image?: ImageSourcePropType; imageLabel?: string; images?: ChatPhoto[] };
+export type Message = { mine: boolean; text: string; quote?: QuoteCard; review?: ReviewCard; image?: ImageSourcePropType; imageLabel?: string; images?: ChatPhoto[] };
 
 export type Context =
   | { kind: 'request'; label: string; title: string; rows: { label: string; value: string }[]; action: string }
@@ -147,6 +150,11 @@ export const conversations: Conversation[] = [
           { image: photos.dominoWearing1, label: 'Domino in the full costume, holding the escrima sticks' },
           { image: photos.dominoWearing2, label: 'Domino in the mask, an escrima stick glowing over the shoulder' },
         ],
+      },
+      {
+        mine: false,
+        text: '',
+        review: { stars: 5, praise: ['On time', 'As described', 'Great communication', 'Good quality', 'Would deal again'] },
       },
     ],
   },
