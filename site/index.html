@@ -129,9 +129,10 @@
     .play svg { margin-left: 5px; }
 
     /* App demo: a screen recording inside a phone frame. */
-    .demo .wrap { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; }
-    /* Two demos side by side, each with its name above the phone. */
-    .phones { display: flex; gap: 32px; align-items: flex-start; }
+    /* Three demos: the intro and steps on top, the phones in a row under them. */
+    .demo .wrap { display: grid; grid-template-columns: 1fr; gap: 48px; }
+    /* Demos side by side, each with its name above the phone. */
+    .phones { display: flex; gap: 32px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
     .phones figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .phones figcaption { font-weight: 700; text-align: center; }
     .phones figcaption small { display: block; font-weight: 400; color: var(--ink-muted); }
@@ -161,8 +162,7 @@
     ol.walk.reveal li { opacity: 0; transform: translateY(-28px); transition: opacity .6s ease, transform .7s cubic-bezier(.16, 1, .3, 1); }
     ol.walk.reveal li.in { opacity: 1; transform: none; }
     @media (max-width: 860px) {
-      .demo .wrap { grid-template-columns: 1fr; gap: 40px; }
-      .phones { justify-content: center; flex-wrap: wrap; }
+      .demo .wrap { gap: 40px; }
       .phone { margin: 0 auto; width: min(270px, 78vw); }
     }
 
@@ -288,7 +288,7 @@
           <div class="section-head">
             <p class="eyebrow">Demo</p>
             <h2>Using the app</h2>
-            <p class="muted">Two walks through Hallola on an iPhone: a costume made together with makers, and a costume commissioned from one.</p>
+            <p class="muted">Three walks through Hallola on an iPhone: a costume made together with makers, a costume commissioned from one, and posting a project.</p>
           </div>
           <ol class="walk">
             <li><div><strong>Find the idea</strong><span class="muted">Browse Discover and save what you love.</span></div></li>
@@ -323,6 +323,23 @@
                   Your browser can't play this video.
                 </video>
                 <div class="video-placeholder" role="img" aria-label="The commissioning demo is coming soon">
+                  <div class="play" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 16 18"><path d="M1 1.5v15L15 9z" fill="#fff"/></svg></div>
+                  <h3>This demo is on its way</h3>
+                </div>
+              </div>
+            </div>
+          </figure>
+          <!-- Madison's second demo: an iPhone screen recording at site/video/hallola-demo-post.mp4
+               (592×1286, H.264, with sound) and a still at site/images/demo-post-poster.jpg. -->
+          <figure>
+            <figcaption>Post a project<small>Madison's demo</small></figcaption>
+            <div class="phone" id="demo-post">
+              <div class="screen">
+                <video controls playsinline preload="metadata" poster="images/demo-post-poster.jpg" aria-label="Screen recording of posting a project in Hallola">
+                  <source src="video/hallola-demo-post.mp4" type="video/mp4">
+                  Your browser can't play this video.
+                </video>
+                <div class="video-placeholder" role="img" aria-label="The posting demo is coming soon">
                   <div class="play" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 16 18"><path d="M1 1.5v15L15 9z" fill="#fff"/></svg></div>
                   <h3>This demo is on its way</h3>
                 </div>
