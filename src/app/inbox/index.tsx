@@ -19,16 +19,16 @@ export default function InboxScreen() {
   const { c } = useTheme();
   const [show, setShow] = useState('All');
   const [read, setRead] = useState<string[]>([]);
-  // Signed in, Domino's commission (a stand-in) takes the place of Marisol's from the Figma demo.
+  // Signed in, Domino's commission (a stand-in) takes the place of Marisol's from the Figma demo, and Kai's swap offer takes Dev's.
   const { signedIn } = useMyProfile();
-  const list = signedIn ? inbox.map((m) => (m.id === 'marisol' ? conversationById('domino') ?? m : m)) : inbox;
+  const list = signedIn ? inbox.map((m) => (m.id === 'marisol' ? conversationById('domino') ?? m : m.id === 'dev' ? conversationById('kai-paint') ?? m : m)) : inbox;
   const deleted = useChatEdits().chats;
   const items = list.filter(
     (m) =>
       !deleted.includes(m.id) &&
       (show === 'All' ||
       (show === 'Deals' && DEALS.includes(m.tag ?? '')) ||
-        (show === 'Unread' && !read.includes(m.id) && ['dev', 'marisol', 'domino'].includes(m.id))),
+        (show === 'Unread' && !read.includes(m.id) && ['dev', 'marisol', 'domino', 'kai-paint'].includes(m.id))),
   );
 
   return (
