@@ -258,9 +258,8 @@
       </div>
     </section>
 
-    <!-- App demo. Record the iPhone screen (Control Center → Screen Recording) while using the app,
-         then put the file at site/video/hallola-demo.mp4 (and a still at site/images/demo-poster.jpg).
-         A portrait recording fills the phone frame. -->
+    <!-- App demo: an iPhone screen recording with Erika's voice-over, at site/video/hallola-demo.mp4
+         (592×1280, H.264) with a still at site/images/demo-poster.jpg. Not muted, so the voice-over plays. -->
     <section class="demo" id="demo">
       <div class="wrap">
         <div>
@@ -277,7 +276,7 @@
         </div>
         <div class="phone" id="demo-video">
           <div class="screen">
-            <video controls playsinline muted preload="metadata" poster="images/demo-poster.jpg" aria-label="Screen recording of the Hallola app">
+            <video controls playsinline preload="metadata" poster="images/demo-poster.jpg" aria-label="Screen recording of the Hallola app, with a voice-over walking through it">
               <source src="video/hallola-demo.mp4" type="video/mp4">
               Your browser can't play this video.
             </video>
