@@ -196,6 +196,16 @@
     figure.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     figure img { border-radius: 12px; border: 1px solid var(--border); width: 100%; aspect-ratio: 1; object-fit: cover; }
     figcaption { grid-column: 1 / -1; font-size: 15px; color: var(--ink-muted); }
+    /* App screenshots: shown whole, at the phone's own shape, never cropped to a square. */
+    figure.screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    figure.screens img { height: auto; aspect-ratio: 618 / 1336; object-fit: contain; border-radius: 18px; background: #1B1B24; }
+    @media (max-width: 520px) { figure.screens { gap: 8px; } figure.screens img { border-radius: 10px; } }
+    /* What the team concluded, set apart from the story around it. */
+    .insight { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--surface); padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .insight > .label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-pressed); }
+    .insight p, .insight ul { margin: 0; }
+    blockquote cite { display: block; margin-top: 10px; font-family: 'DM Sans', system-ui, sans-serif; font-style: normal; font-size: 15px; color: var(--ink-muted); }
+    .insight ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
     .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
     .swatch { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 12px 6px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
     .swatch i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.12); }
@@ -371,7 +381,16 @@
           <div class="body">
             <blockquote>How might we help people turn a costume idea into a fitted custom design, using materials they can find and afford, to build themselves or commission?</blockquote>
             <p class="muted">Store-bought costumes come in a handful of characters and sizes. The costume a kid actually asks for usually isn't one of them, and the person who has to make it often can't picture step one.</p>
-            <p class="todo">What did your research show? Add the interviews or survey, how many people, and the two or three findings that shaped the app.</p>
+            <div class="insight">
+              <span class="label">Insight</span>
+              <p>People already make and remix their costumes. They just have no tool for it.</p>
+              <ul>
+                <li><strong>Demand is big:</strong> 51% of Americans dress up for Halloween and spend $4.3B on costumes (NRF, 2025).</li>
+                <li><strong>Sizes don't fit:</strong> 90.8% of 677 scanned bodies varied across bust, waist and hip (Alhassawi et al., 2025), and 45% of costume shops see inconsistent sizing within a single brand (National Costumers Association).</li>
+                <li><strong>The habit is there:</strong> 22% reuse costumes from past years and 20% make their own at home (Empower survey of 2,000 US adults, 2025).</li>
+                <li><strong>The skill is fading:</strong> school home ec enrollment dropped 38% from 2002 to 2012 (Werhan, via NPR), so fewer people learn to sew.</li>
+              </ul>
+            </div>
           </div>
         </article>
 
@@ -403,12 +422,37 @@
           <h3>What changed</h3>
           <div class="body">
             <p>The first version was a studio you talked to: a fairy assistant guided you through designing a costume on an avatar, then sold you the plan. The Week 8 redesign put people at the center instead: a place to find makers, design together, and buy, sell or swap materials.</p>
-            <figure class="pair">
-              <img src="images/fairy-sketch.jpg" alt="A maker's pencil sketch of a child's fairy costume with notes" width="849" height="900" loading="lazy">
-              <img src="images/butterfly-wings.jpg" alt="Finished butterfly wings" width="731" height="900" loading="lazy">
-              <figcaption>A maker's sketch from a quote, and the finished wings. The app follows one project like this from idea to delivery.</figcaption>
+            <div class="insight">
+              <span class="label">Insight · why we dropped the assistant</span>
+              <p>The assistant was a lofty idea. What we learned is that creative makers want to connect with real people in their community. We wanted the brand to be human: about making things by hand, learning something new, and having a real person to bounce ideas off.</p>
+              <blockquote>“Match with a maker, I love that.”<cite>Dezirae, interview</cite></blockquote>
+              <p>We also couldn't trust an AI agent to get it right. In our own validation, one costume's AI plan came back at $45–$90, $32 and $14, and two screens disagreed on whether it needed a sewing machine. Peer testers called the assistant redundant and asked for real people instead of cartoons. So a person who has made costumes now makes the plan.</p>
+              <blockquote>“I would just add real people here, no cartoons. Cartoons make me feel like I can’t really see myself in it, or imagine making it.”<cite>Sharon, interview</cite></blockquote>
+            </div>
+          </div>
+        </article>
+
+        <article class="chapter">
+          <h3>Designing fit models</h3>
+          <div class="body">
+            <p>Every costume starts with a body, so measurements are the first thing a maker needs and the easiest thing for a parent to get wrong. The first version measured each person for an avatar inside the AI studio. Validation found problems: a 71-inch waist typed in the wrong unit went straight through, and asking for body photos of a child felt like too much.</p>
+            <p>We rebuilt it as <strong>Your fit models</strong>: you set someone up once, whether that's you, your kid or the dog, and every project for them uses their latest measurements.</p>
+            <ul>
+              <li><strong>Pick a figure, not a photo.</strong> Two child figures, eight adult body shapes, and a dog, cat and rabbit, drawn in Figma and exported straight into the app so they work in light and dark. A photo is optional, only to tell people apart, and it stays on the phone.</li>
+              <li><strong>Measure with a guide.</strong> Tap a measurement and the figure shows where the tape goes, with one plain sentence on how. People get six measurements; pets get their own: neck, chest, back length, belly, height and front leg.</li>
+              <li><strong>One place to update.</strong> A request points to the fit model instead of copying the numbers, so the maker always sees the latest ones.</li>
+              <li><strong>Private by default.</strong> A child appears only by first name. Only makers you send a request to see the measurements, and their access ends if they decline.</li>
+            </ul>
+            <figure class="screens">
+              <img src="images/fit-models-list.jpg" alt="Your fit models: Marisol, Mia, Leo and Lola the dog, each with a drawn figure and their number of measurements" width="618" height="1336" loading="lazy">
+              <img src="images/fit-models-add.jpg" alt="Add a fit model: choose Person or Pet, then a body shape such as Petite, Slim, Athletic, Hourglass, Pear or Apple" width="618" height="1336" loading="lazy">
+              <img src="images/fit-models-measure.jpg" alt="How to measure: the figure shows a tape across the waist, with a note on where to measure" width="618" height="1336" loading="lazy">
+              <figcaption>Your fit models, choosing a body shape, and the measuring guide, from the app.</figcaption>
             </figure>
-            <p class="todo">Why did you drop the assistant? Add what you heard or tested that led to the redesign.</p>
+            <div class="insight">
+              <span class="label">Insight</span>
+              <p>Pointing at a figure is faster and kinder than typing numbers about your body, and it works the same for a kid, a parent and a dog. Peer testers liked the human and animal figures from the start, so we kept them and dropped the photos.</p>
+            </div>
           </div>
         </article>
 
@@ -432,14 +476,26 @@
           <h3>Building it</h3>
           <div class="body">
             <p>The app is one Expo codebase for iPhone, Android and the web, with Supabase for accounts and data. We kept the design and the code in step: each screen is named after its Figma frame, and every change goes through a pull request.</p>
-            <p class="todo">Add two or three screenshots of the finished app, and a line about what was hardest to build.</p>
+            <!-- More app screenshots go here (figure.screens, like the fit models above). -->
+            <div class="insight">
+              <span class="label">Insight</span>
+              <p>The hardest part was putting all the pieces together and finding the right flow. Discover, fit models, requests, quotes, projects and the inbox each made sense alone; the work was making one path through them that a family can follow from idea to finished costume.</p>
+              <blockquote>“I get it now, but it doesn’t make sense right away. I wouldn’t have gotten that if you hadn’t told me. I probably wouldn’t have clicked it to figure it out.”<cite>Dezirae, interview</cite></blockquote>
+            </div>
           </div>
         </article>
 
         <article class="chapter">
           <h3>What's next</h3>
           <div class="body">
-            <p class="todo">What would you test or build next? What did you learn as a team?</p>
+            <div class="insight">
+              <span class="label">Insight · what's next</span>
+              <ul>
+                <li><strong>Tutorials:</strong> step-by-step guides from makers, so "make it yourself" always has a place to start.</li>
+                <li><strong>Costume party planning:</strong> one theme for a whole group, so a family, a friend group or a crew going to a convention can plan everyone's costume together.</li>
+                <li><strong>Character cards:</strong> a card for each finished costume that shows who made it and how, ready to share.</li>
+              </ul>
+            </div>
           </div>
         </article>
       </div>
