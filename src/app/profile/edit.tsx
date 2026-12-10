@@ -139,7 +139,7 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
       ) : null}
       <TagsField label="Skills · also added when you tag your work" value={skills} onChange={setSkills} />
 
-      <FieldLabel>Styles you're into</FieldLabel>
+      <FieldLabel>{"Styles you're into"}</FieldLabel>
       {/* Tiles from onboarding, plus anything you typed there. */}
       <ChipChoice
         options={[...STYLES.map((t) => t.title), ...likes.filter((l) => !STYLES.some((t) => t.title === l))]}
@@ -147,7 +147,7 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
         multi
         onChange={(o) => setLikes(toggle(likes, o))}
       />
-      <FieldLabel>What you'd like to do</FieldLabel>
+      <FieldLabel>{"What you'd like to do"}</FieldLabel>
       <ChipChoice options={GOALS.map((g) => g.title)} value={goals} multi onChange={(o) => setGoals(toggle(goals, o))} />
       <Txt variant="caption" color="inkMuted">
         Your For you feed on Discover follows these and your skills.
