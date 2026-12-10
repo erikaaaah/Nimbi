@@ -1,14 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ChipChoice, DashedButton, FieldLabel, notYet, Panel, Receipt } from '@/components/app/blocks';
+import { ChipChoice, DashedButton, FieldLabel, notYet, Panel, Receipt, TextLink } from '@/components/app/blocks';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Button, Input, Tag } from '@/components/ds/controls';
-import { Txt } from '@/components/ds/theme';
-import { space } from '@/constants/tokens';
+import { Txt, useTheme } from '@/components/ds/theme';
+import { borderWidth, radius, space } from '@/constants/tokens';
 
 const FEE = 0.08;
+const SKETCH = 96;
 const num = (s: string) => Number(s.replace(/[^0-9.]/g, '')) || 0;
 const usd = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
@@ -46,6 +48,7 @@ const BUYERS = {
 export default function WriteQuoteScreen() {
   const { for: forWho } = useLocalSearchParams<{ for?: string }>();
   const b = forWho === 'domino' ? BUYERS.domino : BUYERS.marisol;
+  const { c } = useTheme();
   const [hours, setHours] = useState(b.hours);
   const [rate, setRate] = useState(b.rate);
   const [materials, setMaterials] = useState(b.materials);
@@ -54,7 +57,9 @@ export default function WriteQuoteScreen() {
   const [ready, setReady] = useState(b.ready);
   const [fit, setFit] = useState<string | null>(null);
   const [note, setNote] = useState(b.note);
-  const [sketch, setSketch] = useState(false);
+  // Sketches to send with the quote: picked from the camera or the photo library.
+  const [sketches, setSketches] = useState<string[]>([]);
+  const picker = usePhotoPicker({ title: 'Add a sketch', multiple: true, onPicked: (more) => setSketches((s) => [...s, ...more]) });
 
   const total = num(hours) * num(rate) + num(materials) + num(rush);
   const fee = total * FEE;
@@ -93,7 +98,20 @@ export default function WriteQuoteScreen() {
         placeholder={`What you'll make, and anything ${b.name} should know`}
         multiline
       />
-      {sketch ? <Txt variant="caption">✓ Sketch attached</Txt> : <DashedButton label="+ Add a sketch" onPress={() => setSketch(true)} />}
+      {sketches.length ? (
+        <View style={styles.sketches}>
+          {sketches.map((uri, i) => (
+            <View key={uri} style={styles.sketch}>
+              <View style={[styles.sketchBox, { borderColor: c.border, backgroundColor: c.subtle }]}>
+                <Image source={{ uri }} style={styles.fill} resizeMode="cover" accessibilityLabel={`Sketch ${i + 1}`} />
+              </View>
+              <TextLink label="Remove" underline={false} tone="inkMuted" onPress={() => setSketches((s) => s.filter((u) => u !== uri))} />
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <DashedButton label={sketches.length ? '+ Add another sketch' : '+ Add a sketch'} onPress={picker.open} />
+      {picker.ui}
       <Button label="Send quote" block disabled={total <= 0} onPress={b.sent} />
     </AppScreen>
   );
@@ -101,5 +119,9 @@ export default function WriteQuoteScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  fill: { width: '100%', height: '100%' },
   row: { flexDirection: 'row', gap: space[12] },
+  sketches: { flexDirection: 'row', flexWrap: 'wrap', gap: space[12] },
+  sketch: { width: SKETCH, gap: space[4], alignItems: 'center' },
+  sketchBox: { width: SKETCH, height: SKETCH, borderRadius: radius.medium, borderWidth: borderWidth.default, overflow: 'hidden' },
 });
