@@ -71,6 +71,16 @@ export const photos = {
   wingProgress: require('../../assets/projects/wing-progress.jpg') as ImageSourcePropType,
   /** Marisol's Vigilante sketch. Reserved for Madison's demo; MU1 now marks up the fairy sketch. */
   vigilanteSketch: require('../../assets/projects/vigilante-sketch.jpg') as ImageSourcePropType,
+  /** Domino's commission with mj__rose (Madison's demo): her concept sheet, the mask in progress, the finished pieces, and Domino wearing them. */
+  dominoConcept: require('../../assets/projects/domino-concept.jpg') as ImageSourcePropType,
+  dominoMaskProgress: require('../../assets/projects/domino-mask-progress.jpg') as ImageSourcePropType,
+  dominoBackArmor: require('../../assets/projects/domino-back-armor.jpg') as ImageSourcePropType,
+  dominoChestArmor: require('../../assets/projects/domino-chest-armor.jpg') as ImageSourcePropType,
+  dominoForearmGuards: require('../../assets/projects/domino-forearm-guards.jpg') as ImageSourcePropType,
+  dominoMask: require('../../assets/projects/domino-mask.jpg') as ImageSourcePropType,
+  dominoEscrimaSticks: require('../../assets/projects/domino-escrima-sticks.jpg') as ImageSourcePropType,
+  dominoWearing1: require('../../assets/projects/domino-wearing-1.jpg') as ImageSourcePropType,
+  dominoWearing2: require('../../assets/projects/domino-wearing-2.jpg') as ImageSourcePropType,
   /** Market listings (Figma M1–M3). */
   velvet: require('../../assets/market/velvet.jpg') as ImageSourcePropType,
   foamOffcuts: require('../../assets/market/foam-offcuts.jpg') as ImageSourcePropType,
