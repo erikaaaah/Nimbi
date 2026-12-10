@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, Bubble, ChoiceCard, Panel, Receipt, TextLink, Thumb } from '@/components/app/blocks';
@@ -8,7 +9,7 @@ import { Sheet } from '@/components/app/sheet';
 import { Button, Tag } from '@/components/ds/controls';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space, type } from '@/constants/tokens';
-import { conversationById, type Message, type QuoteCard } from '@/data/conversations';
+import { conversationById, type Message, type QuoteCard, type ReviewCard } from '@/data/conversations';
 import { people, posts, type PersonId } from '@/data/hallola';
 import { useSentQuote } from '@/lib/sent-quotes';
 
@@ -154,7 +155,9 @@ export default function ConversationScreen() {
       ) : null}
 
       {messages.map((m, i) =>
-        m.quote ? (
+        m.review ? (
+          <ReviewBubble key={i} review={m.review} mine={m.mine} from={first} />
+        ) : m.quote ? (
           <QuoteBubble key={i} quote={m.quote} caption={!quote && i === lastQuote && i === messages.length - 1 ? first : undefined} />
         ) : (
           <Bubble key={i} mine={m.mine} text={m.text} image={m.image} imageLabel={m.imageLabel} images={m.images} />
@@ -227,6 +230,32 @@ function QuoteBubble({ quote, sketches = [], caption }: { quote: QuoteCard; sket
   );
 }
 
+const STAR = 'M19.02 0l5.64 12.23 13.38 1.59-9.89 9.15 2.63 13.21-11.76-6.58-11.75 6.58 2.62-13.21L0 13.82l13.38-1.59L19.02 0Z';
+
+/** A review from the other person (R1), as a card in the thread: stars, what went well, and their note. */
+function ReviewBubble({ review, mine, from }: { review: ReviewCard; mine: boolean; from: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.review, { alignSelf: mine ? 'flex-end' : 'flex-start' }]}>
+      <Panel>
+        <Tag kind="done" label={mine ? 'Review sent' : `Review from ${from}`} />
+        <View style={styles.stars} accessible accessibilityLabel={`${review.stars} of 5 stars`}>
+          {[1, 2, 3, 4, 5].map((n) => {
+            const on = n <= review.stars;
+            return (
+              <Svg key={n} width={24} height={24} viewBox="-1 -1 40.04 40.04">
+                <Path d={STAR} fill={on ? c.star : 'none'} stroke={on ? c.starEdge : c.ink} strokeWidth={1.5} strokeLinejoin="round" />
+              </Svg>
+            );
+          })}
+        </View>
+        {review.praise?.length ? <Txt variant="caption">{review.praise.join(' · ')}</Txt> : null}
+        {review.note ? <Txt>{review.note}</Txt> : null}
+      </Panel>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: space[8] },
@@ -235,6 +264,8 @@ const styles = StyleSheet.create({
   attach: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   links: { flexDirection: 'row', gap: space[16] },
   quote: { alignSelf: 'flex-end', width: '85%' },
+  review: { width: '85%' },
+  stars: { flexDirection: 'row', gap: space[4] },
   sent: { alignSelf: 'flex-end' },
   sketches: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   sketch: { width: 72, height: 72, borderRadius: radius.medium, borderWidth: borderWidth.default, overflow: 'hidden' },
