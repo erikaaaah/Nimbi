@@ -15,7 +15,7 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 import { posts } from '@/data/hallola';
-import { onDraftWho, saveProject } from '@/lib/my-projects';
+import { onDraftBoard, onDraftWho, saveProject, setDraftBoard, type ProjectPiece } from '@/lib/my-projects';
 import { addSave } from '@/lib/saves';
 
 type How = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
@@ -42,7 +42,7 @@ export default function StartProjectScreen() {
   const [name, setName] = useState('');
   const [who, setWho] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
-  const [pieces, setPieces] = useState<{ name: string; how: How }[]>([]);
+  const [pieces, setPieces] = useState<ProjectPiece[]>([]);
   const [newPiece, setNewPiece] = useState('');
   const [choosing, setChoosing] = useState<number | null>(null);
   // The name a piece had when its sheet opened, so clearing the field by accident doesn't lose it.
@@ -60,6 +60,17 @@ export default function StartProjectScreen() {
   const [whoOpen, setWhoOpen] = useState(false);
   // A fit model chosen on this project's look board shows here too.
   useEffect(() => onDraftWho(setWho), []);
+  // Pieces, notes, pictures and voice notes added on the look board come back here too.
+  useEffect(
+    () =>
+      onDraftBoard((b) => {
+        setName(b.name);
+        setPieces(b.pieces);
+      }),
+    [],
+  );
+  // Starting fresh: no board from an earlier New project.
+  useEffect(() => setDraftBoard(null), []);
   const [visibility, setVisibility] = useState<string | null>(null);
 
   const { models: fitModels } = useMyFitModels();
@@ -81,7 +92,10 @@ export default function StartProjectScreen() {
         style={[styles.photos, { backgroundColor: c.subtle }]}
         onPress={() =>
           // A new project starts its own, blank look board: what you've typed so far carries over.
-          router.push({ pathname: '/projects/look-board', params: { fresh: '1', name: name.trim(), model: who ?? '', pieces: pieces.map((p) => p.name).join('|') } })
+          {
+            setDraftBoard({ name, pieces }, false);
+            router.push({ pathname: '/projects/look-board', params: { fresh: '1', name: name.trim(), model: who ?? '', pieces: pieces.map((p) => p.name).join('|') } });
+          }
         }>
         <Txt color="inkMuted">+ Add pictures for the look</Txt>
         {/* The screen's one pin, level along the empty box's top edge, as on Share work. */}
@@ -163,6 +177,7 @@ export default function StartProjectScreen() {
 
       <Button label="Create project" block disabled={!name.trim()} onPress={async () => {
           const project = await saveProject({ name: name.trim(), who, notes: notes.trim(), pieces, visibility });
+          setDraftBoard(null);
           if (inspo) await addSave(inspo.id, 'project', { id: project.id, name: project.name });
           router.replace('/projects');
         }} />
