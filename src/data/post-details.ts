@@ -18,6 +18,8 @@ export type PostPiece = {
   price?: number;
   /** A photo of just this piece, shown beside it. */
   image?: ImageSourcePropType;
+  /** How it was made, step by step, shown when the piece is opened. */
+  how?: string[];
 };
 
 export type PostDetails = {
@@ -61,12 +63,48 @@ export const postDetails: Record<string, PostDetails> = {
   'glowing-mushroom': {
     madeFor: 'family', forWho: 'her niece', time: 'About 12 hours',
     pieces: [
-      // Each photo is cropped from the post's own picture.
-      { name: 'Wings', materials: ['Iridescent white elastic nylon', 'Elastic straps', 'A heart centerpiece'], image: require('../../assets/app/meadow-fairy-wings.jpg') },
-      { name: 'Flower headband', materials: ['Ribbon', 'Silk flowers'], image: require('../../assets/app/meadow-fairy-headband.jpg') },
-      { name: 'Tiered maxi dress', materials: ['Lightweight muslin in soft blush pink', 'Layered, flowy bohemian tiers'], image: require('../../assets/app/meadow-fairy-dress.jpg') },
-      { name: 'Flip-flops', materials: [], image: require('../../assets/app/meadow-fairy-flip-flops.jpg') },
+      // A photo of each piece on its own, from Figma (Week 8 Build Clean Up).
+      {
+        name: 'Wings', time: '4 hours', price: 40,
+        materials: ['Iridescent white elastic nylon', 'Elastic straps', 'A heart centerpiece'],
+        tools: ['Pliers', 'Hot glue gun'],
+        image: require('../../assets/app/meadow-fairy-wings.jpg'),
+        how: [
+          'Bent wire into four wing shapes, two big and two small.',
+          'Stretched the iridescent nylon over each frame and glued it along the back of the wire.',
+          'Joined the wings at the center with a fabric heart to hide the seams.',
+          'Sewed elastic straps on the back so she can slip them on like a backpack.',
+        ],
+      },
+      {
+        name: 'Flower headband', time: '1 hour', price: 18,
+        materials: ['Ribbon', 'Silk flowers'], tools: ['Hot glue gun'],
+        image: require('../../assets/app/meadow-fairy-headband.jpg'),
+        how: [
+          'Wrapped a plain headband in ribbon, end to end.',
+          'Trimmed the silk flowers off their stems and glued them on, big ones first, then small ones in the gaps.',
+          'Left ribbon tails at the back to tie in her hair.',
+        ],
+      },
+      {
+        name: 'Tiered maxi dress', time: '7 hours', price: 65,
+        materials: ['Lightweight muslin in soft blush pink', 'Layered, flowy bohemian tiers'],
+        tools: ['Sewing machine', 'Iron'],
+        image: require('../../assets/app/meadow-fairy-dress.jpg'),
+        how: [
+          'Washed and ironed the muslin first so it wouldn’t shrink later.',
+          'Cut a simple bodice and three tiers, each one about half again as wide as the last.',
+          'Gathered each tier and sewed it to the one above.',
+          'Left the hems raw for a soft, meadow look, and added an elastic waist so it twirls.',
+        ],
+      },
+      {
+        name: 'Leather sandals with brass buckles', price: 24, materials: ['Leather straps', 'Brass buckles', 'Cork sole'],
+        image: require('../../assets/app/meadow-fairy-sandals.jpg'),
+        how: ['Bought, not made: earthy sandals that go with the meadow look. Worn once, for the photos.'],
+      },
     ],
+    sale: { as: 'pieces' },
   },
   'fox-mask': {
     madeFor: 'collection', with: ['dev'], time: 'About 20 hours',
