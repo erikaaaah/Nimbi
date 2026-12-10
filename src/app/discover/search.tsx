@@ -64,7 +64,7 @@ export default function SearchScreen() {
         ? { q: term.trim(), shop: '1', cats: picked.Category.join('|'), types: picked['Item type'].join('|'), cond: cond.join('|') }
         : scope.length === 1 && scope[0] === 'Tutorials'
           ? { q: term.trim(), tutorials: '1' }
-          : { q: term.trim() || 'foam' },
+          : { q: term.trim() },
     });
   const clearAll = () => {
     setScope([]);

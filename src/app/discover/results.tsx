@@ -3,18 +3,14 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
-import { ListingRow, Segmented, TextLink, Thumb } from '@/components/app/blocks';
+import { FieldLabel, ListingRow, Segmented, TextLink, Thumb } from '@/components/app/blocks';
+import { PostCard } from '@/components/app/feed';
 import { ListingItem } from '@/components/app/market';
 import { Txt } from '@/components/ds/theme';
 import { space } from '@/constants/tokens';
 import { findListings, people } from '@/data/hallola';
 import { useMyTutorials } from '@/lib/my-tutorials';
-
-const RESULTS = [
-  { id: 'foam-offcuts', tag: 'Swap', kind: 'forSale' as const, label: 'Materials', title: 'EVA foam offcuts, 10mm', meta: 'Dev Patel · 2 mi', fact: 'Pickup this week', href: '/market/listing/foam-offcuts' as const },
-  { id: 'foam-clay', tag: 'For sale', kind: 'forSale' as const, label: 'Materials', title: 'Foam clay, 4 tubs', meta: 'Ana Lopez · 6 mi · unopened', fact: 'Ships in 1–2 days', price: '$22', href: '/market/listing/foam-clay' as const },
-  { id: 'foam-armor', label: 'Armor', title: 'Foam armor commissions', meta: 'Sam Ortega', fact: 'Made in 2–3 weeks', price: '$120–$600', href: '/market/maker/sam' as const },
-];
+import { searchListings, searchPosts } from '@/lib/search';
 
 /** The tutorial that ships with the app (TU1). */
 const SAMPLE = { title: 'Sew a simple lined cape' };
@@ -25,7 +21,7 @@ const split = (v?: string) => (v ? v.split('|').filter(Boolean) : []);
 export default function ResultsScreen() {
   const p = useLocalSearchParams<{ q?: string; shop?: string; cats?: string; types?: string; cond?: string; tutorials?: string }>();
   const mine = useMyTutorials();
-  const q = p.q ?? (p.shop ? '' : 'foam');
+  const q = (p.q ?? '').trim();
   const [view, setView] = useState<'list' | 'map'>('list');
   if (p.tutorials) {
     // Tutorials: the sample in the app (Dani's wig) plus any you've published.
@@ -60,8 +56,12 @@ export default function ResultsScreen() {
       </AppScreen>
     );
   }
+  // Everything: posts in the feed that fit, best first, then what's in the Market.
+  const found = searchPosts(q);
+  const forSale = searchListings(q);
+  const count = found.length + forSale.length;
   return (
-    <AppScreen title={`"${q}" · 18`} tab="discover">
+    <AppScreen title={q ? `"${q}" · ${count}` : 'Everything'} tab="discover">
       <Segmented
         options={[
           { value: 'list', label: 'List' },
@@ -71,18 +71,31 @@ export default function ResultsScreen() {
         onChange={setView}
       />
       {view === 'list' ? (
-        RESULTS.map((r) => (
-          <ListingRow
-            key={r.id}
-            imageLabel={r.label}
-            tag={r.tag}
-            title={r.title}
-            meta={r.meta}
-            fact={r.fact}
-            price={r.price}
-            href={r.href}
-          />
-        ))
+        count ? (
+          <>
+            {found.length ? (
+              <View style={styles.section}>
+                <FieldLabel>{`Posts · ${found.length}`}</FieldLabel>
+                {found.map((post) => (
+                  <PostCard key={post.id} post={post} />
+                ))}
+              </View>
+            ) : null}
+            {forSale.length ? (
+              <View style={styles.section}>
+                <FieldLabel>{`In the Market · ${forSale.length}`}</FieldLabel>
+                {forSale.map((l) => (
+                  <ListingItem key={l.id} listing={{ ...l, feature: false }} />
+                ))}
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Txt color="inkMuted">{`Nothing matches "${q}" yet. Try one word, like "ears" or "wings".`}</Txt>
+            <TextLink center label="Back to Discover ›" underline={false} onPress={() => router.navigate('/discover')} />
+          </>
+        )
       ) : (
         <View style={styles.map}>
           <Thumb label="Map · results within 10 miles" height={420} />
@@ -97,4 +110,5 @@ export default function ResultsScreen() {
 
 const styles = StyleSheet.create({
   map: { gap: space[8] },
+  section: { gap: space[16] },
 });
