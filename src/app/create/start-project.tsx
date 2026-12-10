@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppScreen } from '@/components/app/app-screen';
 import { ChipChoice, ChoiceCard, FieldLabel, Panel, SelectField, TextLink, Thumb } from '@/components/app/blocks';
 import { FitModelPicker } from '@/components/app/fit-model-picker';
+import { PIECE_HOW, pieceQuestion } from '@/components/app/piece-how';
+import { usePhotoPicker } from '@/components/app/photo-picker';
 import { Sheet } from '@/components/app/sheet';
 import { Button, Input, Tag, type TagKind } from '@/components/ds/controls';
 import { Notion } from '@/components/ds/notions';
@@ -15,23 +17,12 @@ import { Txt, useTheme } from '@/components/ds/theme';
 import { borderWidth, radius, space } from '@/constants/tokens';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 import { posts } from '@/data/hallola';
-import { onDraftBoard, onDraftWho, saveProject, setDraftBoard, type ProjectPiece } from '@/lib/my-projects';
+import { keepFile, onDraftBoard, onDraftWho, saveProject, setDraftBoard, type ProjectPiece } from '@/lib/my-projects';
 import { addSave } from '@/lib/saves';
 
 type How = 'Commission' | 'Me' | 'Buy' | 'Swap' | 'Not decided';
-const HOW: { how: How; title: string; body: string; detail: string }[] = [
-  { how: 'Commission', title: 'Commission it', body: 'Find a maker to make it for you', detail: 'Commission from a maker' },
-  { how: 'Me', title: 'Make it yourself', body: 'Tips, tutorials, or ask the community', detail: "I'll make it" },
-  { how: 'Buy', title: 'Buy it', body: 'Search the Market', detail: 'Buy it on the Market' },
-  { how: 'Swap', title: 'Swap for it', body: 'Pieces others are trading or giving away', detail: 'Swap for them' },
-];
+const HOW = PIECE_HOW;
 const TONE: Record<How, TagKind> = { Commission: 'project', Me: 'new', Buy: 'forSale', Swap: 'forSale', 'Not decided': 'forSale' };
-
-/** "How will you get the wings?" for the piece you tapped; "it" while the name is empty. */
-const pieceQuestion = (name?: string) => {
-  const n = name?.trim();
-  return n ? `How will you get the ${n.charAt(0).toLowerCase()}${n.slice(1)}?` : 'How will you get it?';
-};
 
 /** P6 · Start a project, and P6b · How will you get it? (one piece at a time). */
 export default function StartProjectScreen() {
@@ -76,6 +67,18 @@ export default function StartProjectScreen() {
   const { models: fitModels } = useMyFitModels();
   const found = fitModels.find((f) => f.id === who);
   const model = found ? { name: found.name, detail: fitModelDetail(found), photo: found.photo } : undefined;
+  // + Picture on a piece: take one or choose from your photos. They go on the look board too.
+  const addingTo = useRef(-1);
+  const picker = usePhotoPicker({
+    title: 'Add pictures',
+    multiple: true,
+    onPicked: (uris) =>
+      setPieces((all) => all.map((p, i) => (i === addingTo.current ? { ...p, photos: [...(p.photos ?? []), ...uris.map(keepFile)] } : p))),
+  });
+  const addPictures = (i: number) => {
+    addingTo.current = i;
+    picker.open();
+  };
   const addPiece = () => {
     const n = newPiece.trim();
     if (!n) return;
@@ -150,21 +153,53 @@ export default function StartProjectScreen() {
         </View>
       ) : null}
       {pieces.map((p, i) => (
-        <Pressable
-          key={`${p.name}${i}`}
-          accessibilityRole="button"
-          accessibilityLabel={`${p.name}. ${p.how}. Edit`}
-          onPress={() => openPiece(i)}
-          style={[styles.piece, { borderColor: c.border, backgroundColor: c.surface }]}>
-          <View style={styles.flex}>
-            <Txt variant="bodyStrong">{p.name}</Txt>
-            <Txt variant="caption" color="inkMuted">
-              {p.how === 'Not decided' ? 'Not decided yet · tap to choose or edit' : HOW.find((h) => h.how === p.how)?.detail}
-            </Txt>
+        <View key={`${p.name}${i}`} style={[styles.piece, { borderColor: c.border, backgroundColor: c.surface }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}. ${p.how}. Edit`} onPress={() => openPiece(i)} style={styles.pieceTop}>
+            <View style={styles.flex}>
+              <Txt variant="bodyStrong">{p.name}</Txt>
+              <Txt variant="caption" color="inkMuted">
+                {p.how === 'Not decided' ? 'Not decided yet · tap to choose or edit' : HOW.find((h) => h.how === p.how)?.detail}
+              </Txt>
+            </View>
+            <Tag kind={TONE[p.how]} label={p.how} />
+          </Pressable>
+          {/* Pictures and a description of this piece; both go on the look board too. */}
+          <View style={styles.pics}>
+            {(p.photos ?? []).map((uri, n) => (
+              <View key={uri}>
+                <Image source={{ uri }} style={styles.pic} accessibilityLabel={`${p.name}, picture ${n + 1}`} />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${p.name}, picture ${n + 1}`}
+                  hitSlop={8}
+                  onPress={() => setPieces((all) => all.map((x, j) => (j === i ? { ...x, photos: (x.photos ?? []).filter((u) => u !== uri) } : x)))}
+                  style={[styles.picDelete, { backgroundColor: c.ink }]}>
+                  <Txt variant="caption" style={{ color: c.onInk }}>
+                    ✕
+                  </Txt>
+                </Pressable>
+              </View>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Add pictures for ${p.name}`}
+              onPress={() => addPictures(i)}
+              style={[styles.picAdd, { backgroundColor: c.subtle }]}>
+              <Txt variant="headingSmall">+</Txt>
+              <Txt variant="caption" color="inkMuted">
+                Picture
+              </Txt>
+            </Pressable>
           </View>
-          <Tag kind={TONE[p.how]} label={p.how} />
-        </Pressable>
+          <Input
+            label="Description"
+            value={p.note ?? ''}
+            onChangeText={(t) => setPieces((all) => all.map((x, j) => (j === i ? { ...x, note: t } : x)))}
+            multiline
+          />
+        </View>
       ))}
+      {picker.ui}
       <View style={styles.addRow}>
         <View style={styles.flex}>
           <Input label="+ Add a piece" value={newPiece} onChangeText={setNewPiece} inputProps={{ onSubmitEditing: addPiece, returnKeyType: 'done' }} />
@@ -175,6 +210,11 @@ export default function StartProjectScreen() {
       <FieldLabel>Who can see it</FieldLabel>
       <ChipChoice options={['Only me', 'Makers I send it to', 'Everyone']} value={visibility} onChange={setVisibility} />
 
+      {name.trim() ? null : (
+        <Txt variant="caption" color="inkMuted">
+          Give it a name at the top to create it.
+        </Txt>
+      )}
       <Button label="Create project" block disabled={!name.trim()} onPress={async () => {
           const project = await saveProject({ name: name.trim(), who, notes: notes.trim(), pieces, visibility });
           setDraftBoard(null);
@@ -242,6 +282,11 @@ const styles = StyleSheet.create({
   pin: { position: 'absolute', top: -2, right: space[12] },
   photos: { height: 160, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   intro: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
-  piece: { flexDirection: 'row', alignItems: 'center', gap: space[12], padding: space[12], borderRadius: radius.medium, borderWidth: borderWidth.default },
+  piece: { gap: space[12], padding: space[12], borderRadius: radius.medium, borderWidth: borderWidth.default },
+  pieceTop: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
+  pics: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  pic: { width: 72, height: 72, borderRadius: radius.medium },
+  picDelete: { position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  picAdd: { width: 72, height: 72, borderRadius: radius.medium, alignItems: 'center', justifyContent: 'center' },
   addRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space[12] },
 });

@@ -41,24 +41,45 @@ async function currentUserId() {
   return data.session?.user.id ?? null;
 }
 
+/**
+ * The projects in memory, for whoever is signed in, so every screen and every save works from the
+ * same, newest copy rather than re-reading the phone's storage each time.
+ */
+let cache: { userId: string | null; projects: MyProject[] } | null = null;
+
 async function load(userId: string | null): Promise<MyProject[]> {
   if (!userId) return signedOut;
-  try {
-    const raw = await AsyncStorage.getItem(keyFor(userId));
-    return raw ? (JSON.parse(raw) as MyProject[]) : [];
-  } catch {
-    return [];
-  }
+  if (cache?.userId === userId) return cache.projects;
+  // A read that fails throws, so a save never writes an empty list over your projects.
+  const raw = await AsyncStorage.getItem(keyFor(userId));
+  const projects = raw ? (JSON.parse(raw) as MyProject[]) : [];
+  cache = { userId, projects };
+  return projects;
 }
 
-export async function saveProject(p: Omit<MyProject, 'id' | 'createdAt'>) {
-  const project: MyProject = { ...p, id: `p${Date.now()}`, createdAt: new Date().toISOString() };
-  const userId = await currentUserId();
-  const next = [project, ...(await load(userId))];
-  if (userId) await AsyncStorage.setItem(keyFor(userId), JSON.stringify(next));
-  else signedOut = next;
+async function write(userId: string | null, projects: MyProject[]) {
+  if (userId) {
+    cache = { userId, projects };
+    await AsyncStorage.setItem(keyFor(userId), JSON.stringify(projects));
+  } else signedOut = projects;
   listeners.forEach((l) => l());
-  return project;
+}
+
+/** Saves run one at a time, in order, so an older save can never finish last and undo a newer one. */
+let queue: Promise<unknown> = Promise.resolve();
+function inTurn<T>(run: () => Promise<T>): Promise<T> {
+  const next = queue.then(run);
+  queue = next.catch(() => undefined);
+  return next;
+}
+
+export function saveProject(p: Omit<MyProject, 'id' | 'createdAt'>) {
+  return inTurn(async () => {
+    const project: MyProject = { ...p, id: `p${Date.now()}`, createdAt: new Date().toISOString() };
+    const userId = await currentUserId();
+    await write(userId, [project, ...(await load(userId))]);
+    return project;
+  });
 }
 
 /**
@@ -116,12 +137,11 @@ export function keepFile(uri: string): string {
 }
 
 /** Changes one of your projects: who wears it, its name, or its pieces (from its look board). */
-export async function updateProject(id: string, patch: Partial<Pick<MyProject, 'who' | 'name' | 'pieces'>>) {
-  const userId = await currentUserId();
-  const next = (await load(userId)).map((p) => (p.id === id ? { ...p, ...patch } : p));
-  if (userId) await AsyncStorage.setItem(keyFor(userId), JSON.stringify(next));
-  else signedOut = next;
-  listeners.forEach((l) => l());
+export function updateProject(id: string, patch: Partial<Pick<MyProject, 'who' | 'name' | 'pieces'>>) {
+  return inTurn(async () => {
+    const userId = await currentUserId();
+    await write(userId, (await load(userId)).map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  });
 }
 
 /** Your projects, newest first. `ready` is false until they've loaded. */
@@ -130,8 +150,12 @@ export function useMyProjects(): { ready: boolean; projects: MyProject[] } {
   useEffect(() => {
     let live = true;
     const refresh = async () => {
-      const projects = await load(await currentUserId());
-      if (live) setState({ ready: true, projects });
+      try {
+        const projects = await load(await currentUserId());
+        if (live) setState({ ready: true, projects });
+      } catch {
+        if (live) setState((s) => ({ ...s, ready: true }));
+      }
     };
     refresh();
     listeners.add(refresh);
