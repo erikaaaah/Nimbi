@@ -15,6 +15,8 @@ import { SewnButton } from '@/components/ds/icons';
 import { SewingPin } from '@/components/ds/sewing-pin';
 import { Txt, useTheme } from '@/components/ds/theme';
 import { radius, space } from '@/constants/tokens';
+import { deals } from '@/data/conversations';
+import { useBought } from '@/lib/bought';
 import { getLastPost } from '@/lib/last-post';
 import { type MyProfile, type Socials, socialUrl, useMyProfile } from '@/lib/my-profile';
 import { useSaves } from '@/lib/saves';
@@ -233,6 +235,9 @@ export default function ProfileScreen() {
  */
 function MyCollection({ made }: { made: ReturnType<typeof getLastPost> }) {
   const { saves } = useSaves();
+  const bought = useBought()
+    .map((id) => deals[id])
+    .filter(Boolean);
   const shelf = (place: 'love' | 'learn') => saves.filter((s) => s.place === place).map((s) => s.postId);
   return (
     <View style={styles.shelves}>
@@ -252,9 +257,20 @@ function MyCollection({ made }: { made: ReturnType<typeof getLastPost> }) {
       </View>
       <View style={styles.shelf}>
         <FieldLabel>Bought</FieldLabel>
-        <Txt variant="caption" color="inkMuted">
-          What you buy in the Market and commissions you receive show here.
-        </Txt>
+        {bought.length ? (
+          <View style={styles.grid}>
+            {bought.map((d) => (
+              <View key={d.id} style={styles.cell}>
+                <Thumb label={d.title} image={d.image} height={120} />
+                <Txt variant="caption">{d.title}</Txt>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <Txt variant="caption" color="inkMuted">
+            What you buy in the Market and commissions you receive show here.
+          </Txt>
+        )}
       </View>
       <View style={styles.shelf}>
         <FieldLabel>{`Learn · only you see this`}</FieldLabel>

@@ -1,5 +1,6 @@
 import { router, type Href } from 'expo-router';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode } from 'react';
+import { useRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -43,6 +44,8 @@ type Props = {
   scroll?: boolean;
   /** Extra space between blocks. Default 16. */
   gap?: number;
+  /** A chat: scroll to the newest thing at the bottom whenever something is added. */
+  stickToEnd?: boolean;
   children: ReactNode;
 };
 
@@ -63,8 +66,10 @@ export function AppScreen({
   background,
   scroll = true,
   gap = space[16],
+  stickToEnd,
   children,
 }: Props) {
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const goBack = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace(tab ? TAB_HOME[tab] : '/discover')));
@@ -88,6 +93,8 @@ export function AppScreen({
       <KeyboardAvoidingView style={styles.fill} behavior={footer && Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (
           <ScrollView
+            ref={scroller}
+            onContentSizeChange={stickToEnd ? () => scroller.current?.scrollToEnd({ animated: true }) : undefined}
             style={styles.fill}
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"

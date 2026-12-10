@@ -7,6 +7,7 @@ import { DashedButton, FieldLabel, Panel, TextLink } from '@/components/app/bloc
 import { FitModelPicker } from '@/components/app/fit-model-picker';
 import { usePhotoPicker } from '@/components/app/photo-picker';
 import { PieceHowSheet } from '@/components/app/piece-how';
+import { Sheet } from '@/components/app/sheet';
 import { SavedPosts } from '@/components/app/saved-posts';
 import { VoiceNotes, type VoiceNote } from '@/components/app/voice-notes';
 import { Button, Input, Tag } from '@/components/ds/controls';
@@ -134,6 +135,14 @@ function LookBoard({ saved }: { saved?: MyProject }) {
     picker.open();
   };
   const [choosing, setChoosing] = useState<string | null>(null);
+  // Remove piece asks first: its pictures, notes and voice notes go with it.
+  const [removing, setRemoving] = useState<string | null>(null);
+  const removePiece = (name: string) => {
+    setPieces((all) => all.filter((x) => x.name !== name));
+    setPics(({ [name]: _gone, ...rest }) => rest);
+    setVoices(({ [name]: _gone, ...rest }) => rest);
+    setRemoving(null);
+  };
   const addPiece = () => {
     const n = newPiece.trim();
     if (!n || pieces.some((p) => p.name === n)) return;
@@ -238,6 +247,9 @@ function LookBoard({ saved }: { saved?: MyProject }) {
               router.push('/projects/markup');
             }}
           />
+          {fresh ? (
+            <TextLink label="Remove piece" tone="inkMuted" underline={false} onPress={() => setRemoving(p.name)} />
+          ) : null}
         </Panel>
       ))}
 
@@ -264,6 +276,15 @@ function LookBoard({ saved }: { saved?: MyProject }) {
         onClose={() => setChoosing(null)}
         onPick={(how) => setPieces((all) => all.map((x) => (x.name === choosing ? { ...x, status: HOW_LABEL[how] } : x)))}
       />
+      <Sheet
+        visible={removing !== null}
+        onClose={() => setRemoving(null)}
+        center
+        title={removing ? `Remove the ${removing.charAt(0).toLowerCase()}${removing.slice(1)}?` : 'Remove this piece?'}
+        note="Its pictures, notes and voice notes come off the board too.">
+        <Button label="Remove piece" block onPress={() => removing && removePiece(removing)} />
+        <TextLink center label="Keep it" onPress={() => setRemoving(null)} />
+      </Sheet>
     </AppScreen>
   );
 }
