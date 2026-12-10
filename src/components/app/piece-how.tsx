@@ -11,6 +11,7 @@ export const PIECE_HOW: { how: Exclude<ProjectPieceHow, 'Not decided'>; title: s
   { how: 'Me', title: 'Make it yourself', body: 'Tips, tutorials, or ask the community', detail: "I'll make it" },
   { how: 'Buy', title: 'Buy it', body: 'Search the Market', detail: 'Buy it on the Market' },
   { how: 'Swap', title: 'Swap for it', body: 'Pieces others are trading or giving away', detail: 'Swap for them' },
+  { how: 'Collaborate', title: 'Collaborate on it', body: 'Make it together with a maker or a friend', detail: 'Make it together' },
 ];
 
 /** "How will you get the wings?" for the piece you tapped; "it" while the name is empty. */
