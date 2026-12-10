@@ -16,7 +16,7 @@ import { radius, space } from '@/constants/tokens';
 import { people, type PersonId } from '@/data/hallola';
 import { fitModelDetail, useMyFitModels } from '@/lib/my-fit-models';
 import { markUp, useMarked } from '@/lib/markup';
-import { getDraftBoard, keepFile, pickDraftWho, setDraftBoard, updateProject, useMyProjects, type MyProject, type ProjectPiece, type ProjectPieceHow } from '@/lib/my-projects';
+import { deleteProject, getDraftBoard, keepFile, pickDraftWho, setDraftBoard, updateProject, useMyProjects, type MyProject, type ProjectPiece, type ProjectPieceHow } from '@/lib/my-projects';
 import { useSaves } from '@/lib/saves';
 
 type Piece = { name: string; status: string; note: string; with?: string[] };
@@ -101,6 +101,15 @@ function LookBoard({ saved }: { saved?: MyProject }) {
 
   // Every change is saved: to your project, or back to the New project form. Not on opening,
   // when nothing has changed yet. The line by Done says whether it worked.
+  // Delete project, at the bottom of one of your projects. Asks first.
+  const [deleting, setDeleting] = useState(false);
+  const removeProject = async () => {
+    setDeleting(false);
+    if (params.project) await deleteProject(params.project);
+    if (router.canGoBack()) router.back();
+    else router.replace('/projects');
+  };
+
   const opened = useRef(true);
   const [saving, setSaving] = useState<'saved' | 'failed' | null>(null);
   useEffect(() => {
@@ -282,6 +291,9 @@ function LookBoard({ saved }: { saved?: MyProject }) {
         </Txt>
       ) : null}
       <Button label={fresh ? 'Done' : 'Share with a maker'} block onPress={() => (fresh ? router.back() : router.push('/market/find-maker'))} />
+      {params.project && saved ? (
+        <TextLink center label="Delete project" tone="alert" underline={false} onPress={() => setDeleting(true)} />
+      ) : null}
       {picker.ui}
       <FitModelPicker visible={picking} onClose={() => setPicking(false)} onPick={pick} />
       <PieceHowSheet
@@ -297,6 +309,15 @@ function LookBoard({ saved }: { saved?: MyProject }) {
         note="Its pictures, notes and voice notes come off the board too.">
         <Button label="Remove piece" block onPress={() => removing && removePiece(removing)} />
         <TextLink center label="Keep it" onPress={() => setRemoving(null)} />
+      </Sheet>
+      <Sheet
+        visible={deleting}
+        onClose={() => setDeleting(false)}
+        center
+        title={`Delete ${title.trim() || saved?.name || 'this project'}?`}
+        note="Its pieces, pictures, notes and voice notes are deleted too. You can't undo this.">
+        <Button label="Delete project" block onPress={removeProject} />
+        <TextLink center label="Keep it" onPress={() => setDeleting(false)} />
       </Sheet>
     </AppScreen>
   );

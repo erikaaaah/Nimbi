@@ -146,6 +146,14 @@ export function updateProject(id: string, patch: Partial<Pick<MyProject, 'who' |
   });
 }
 
+/** Deletes one of your projects, with its pieces, pictures and notes. */
+export function deleteProject(id: string) {
+  return inTurn(async () => {
+    const userId = await currentUserId();
+    await write(userId, (await load(userId)).filter((p) => p.id !== id));
+  });
+}
+
 /** Your projects, newest first. `ready` is false until they've loaded. */
 export function useMyProjects(): { ready: boolean; projects: MyProject[] } {
   const [state, setState] = useState<{ ready: boolean; projects: MyProject[] }>({ ready: false, projects: [] });
