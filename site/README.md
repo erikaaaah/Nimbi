@@ -18,10 +18,11 @@ To use YouTube or Vimeo instead, replace the `<video>` in `index.html` with the 
 
 ## The app demos
 
-Two iPhone screen recordings play in phone frames, side by side:
+Three iPhone screen recordings play in phone frames, side by side:
 
 - Erika's demo, a collaborative project: `site/video/hallola-demo.mp4`, still at `site/images/demo-poster.jpg`.
 - Madison's demo, commissioning a costume: `site/video/hallola-demo-commission.mp4`, still at `site/images/demo-commission-poster.jpg`.
+- Madison's demo, posting a project: `site/video/hallola-demo-post.mp4`, still at `site/images/demo-post-poster.jpg`.
 
 To replace one, record the iPhone screen (Control Center → Screen Recording), trim it, and export it as H.264 MP4 at about 592 px wide. Keep the same file name, or bump the `?v=` on its `src` so browsers fetch the new one.
 
