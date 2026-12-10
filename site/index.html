@@ -312,8 +312,8 @@
               </div>
             </div>
           </figure>
-          <!-- Madison's demo: put the file at site/video/hallola-demo-commission.mp4 (and a still at
-               site/images/demo-commission-poster.jpg). Until it's there, the phone says it's on its way. -->
+          <!-- Madison's demo: an iPhone screen recording at site/video/hallola-demo-commission.mp4
+               (592×1286, H.264, with sound) and a still at site/images/demo-commission-poster.jpg. -->
           <figure>
             <figcaption>Commissioning a costume<small>Madison's demo</small></figcaption>
             <div class="phone" id="demo-commission">
@@ -510,17 +510,8 @@
   </footer>
 
   <script>
-    // Show the "coming soon" panel until a video file exists. Erika's demo and the promo are there now, so
-    // they aren't checked: Safari can report "no source" before it has even tried, which hid the demo.
-    ['demo-commission'].forEach(function (id) {
-      var frame = document.getElementById(id);
-      var video = frame.querySelector('video');
-      var source = video.querySelector('source');
-      function empty() { frame.classList.add('empty'); }
-      source.addEventListener('error', empty);
-      video.addEventListener('error', empty);
-      if (video.networkState === 3) empty(); // NETWORK_NO_SOURCE
-    });
+    // Every video is in place now, so the "coming soon" panels are no longer switched on. (A check here once hid
+    // a demo in Safari, which can report "no source" before it has even tried.) Add `empty` to a frame to show one.
 
     // Demo steps: each slides down into place when it scrolls into view. Steps that arrive together
     // still come in one after another. Skipped when the visitor has asked for less motion.
