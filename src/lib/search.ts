@@ -87,13 +87,30 @@ function rank<T>(items: T[], title: (x: T) => string, body: (x: T) => string, q:
     .map((r) => r.x);
 }
 
-/** Posts that fit the search, best first. Posts kept out of public feeds never show. */
+/**
+ * Mixes makers: keeps the best-first order, but never two posts by the same maker in a row while
+ * someone else's post is still waiting, so one busy maker doesn't fill the whole screen.
+ */
+function mixMakers(found: Post[]) {
+  const left = [...found];
+  const out: Post[] = [];
+  while (left.length) {
+    const last = out[out.length - 1]?.author;
+    const next = left.findIndex((p) => p.author !== last);
+    out.push(...left.splice(next === -1 ? 0 : next, 1));
+  }
+  return out;
+}
+
+/** Posts that fit the search, best first, with makers mixed. Posts kept out of public feeds never show. */
 export const searchPosts = (q: string) =>
-  rank(
-    posts.filter((p) => !p.demoOnly),
-    (p) => p.title,
-    postText,
-    q,
+  mixMakers(
+    rank(
+      posts.filter((p) => !p.demoOnly),
+      (p) => p.title,
+      postText,
+      q,
+    ),
   );
 
 /** Market listings that fit the search, best first. */
