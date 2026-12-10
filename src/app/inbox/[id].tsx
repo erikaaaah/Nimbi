@@ -12,12 +12,9 @@ import { borderWidth, radius, space, type } from '@/constants/tokens';
 import { conversationById, deals, scripted, type MeetInvite, type Message, type QuoteCard, type ReviewCard } from '@/data/conversations';
 import { money, people, posts, type PersonId } from '@/data/hallola';
 import { deleteChat, deleteMessage, useChatEdits } from '@/lib/chat-edits';
+import { getChat, loadChats, removeChat as forgetChat, saveChat } from '@/lib/my-chats';
 import { updateProject, useMyProjects, type MyProject } from '@/lib/my-projects';
 import { useSentQuote } from '@/lib/sent-quotes';
-
-type Kept = { messages: (Message & { origin?: number })[]; step: number };
-/** A new chat you started, kept until the app closes, so you can leave (to add a photo, say) and pick up where you were. */
-const kept = new Map<string, Kept>();
 
 const REPLY: Partial<Record<PersonId, string>> = {
   rosa: 'Rosa usually replies in about 3 hours',
@@ -44,14 +41,29 @@ export default function ConversationScreen() {
   const keepKey = `${id}:${piece ?? ''}:${ask}`;
   const [all, setMessages] = useState<(Message & { origin?: number })[]>(
     () =>
-      (fresh ? kept.get(keepKey)?.messages : undefined) ??
+      (fresh ? getChat(keepKey)?.messages : undefined) ??
       convo?.messages.map((m, origin) => ({ ...m, origin })) ??
       (id.startsWith('offer-') ? [{ mine: true, text: 'Offer sent: $38. Would you do $38 if I pick up Saturday?' }] : []),
   );
-  const step = useRef(kept.get(keepKey)?.step ?? 0);
+  // A new chat you started is saved to your Inbox once you've sent something, and picks up where you left off.
+  const step = useRef(getChat(keepKey)?.step ?? 0);
+  const restored = useRef(!!getChat(keepKey));
   useEffect(() => {
-    if (fresh) kept.set(keepKey, { messages: all, step: step.current });
-  }, [fresh, keepKey, all]);
+    if (!fresh || restored.current) return;
+    // Opened before your chats were read from the phone: fill them in once they are.
+    loadChats().then(() => {
+      const saved = getChat(keepKey);
+      if (!saved || restored.current) return;
+      restored.current = true;
+      step.current = saved.step;
+      setMessages((now) => (now.some((m) => m.mine) ? now : saved.messages));
+    });
+  }, [fresh, keepKey]);
+  useEffect(() => {
+    if (!fresh || !all.some((m) => m.mine)) return;
+    restored.current = true;
+    saveChat({ key: keepKey, id, who, post: postId, piece, price, ask, messages: all, step: step.current, updated: Date.now() });
+  }, [fresh, keepKey, all, id, who, postId, piece, price, ask]);
   const edits = useChatEdits();
   const gone = edits.messages[id] ?? [];
   const messages = all.filter((m) => m.origin === undefined || !gone.includes(m.origin));
@@ -67,7 +79,7 @@ export default function ConversationScreen() {
   };
   const removeChat = async () => {
     setDeletingChat(false);
-    if (fresh) kept.delete(keepKey);
+    if (fresh) await forgetChat(keepKey);
     else await deleteChat(id);
     if (router.canGoBack()) router.back();
     else router.replace('/inbox');
