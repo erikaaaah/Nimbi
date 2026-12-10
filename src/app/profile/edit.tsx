@@ -7,6 +7,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { AppScreen } from '@/components/app/app-screen';
 import { Avatar, ChipChoice, FieldLabel, TextLink, toggle } from '@/components/app/blocks';
 import { usePhotoPicker } from '@/components/app/photo-picker';
+import { GOALS, STYLES } from '@/components/app/onboarding';
 import { PhotoAdjuster, ProfilePhoto } from '@/components/app/profile-photo';
 import { TagsField } from '@/components/app/tags-field';
 import { Button, Input } from '@/components/ds/controls';
@@ -38,6 +39,8 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
   const [bio, setBio] = useState(initial.bio ?? '');
   const [area, setArea] = useState(initial.area ?? '');
   const [skills, setSkills] = useState(initial.skills ?? []);
+  const [likes, setLikes] = useState(initial.styles ?? []);
+  const [goals, setGoals] = useState(initial.goals ?? []);
   const [photo, setPhoto] = useState(initial.photo);
   const [crop, setCrop] = useState(initial.photoCrop);
   const [adjusting, setAdjusting] = useState(false);
@@ -103,7 +106,7 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
     if (!signedIn) return router.back();
     setSaving(true);
     setProblem(undefined);
-    const result = await saveProfile({ name: name.trim(), studio: studio.trim(), bio: bio.trim(), area: area.trim(), skills, photo, photoCrop: crop, socials });
+    const result = await saveProfile({ name: name.trim(), studio: studio.trim(), bio: bio.trim(), area: area.trim(), skills, styles: likes, goals, photo, photoCrop: crop, socials });
     setSaving(false);
     if (result.ok) router.back();
     else setProblem(result.message);
@@ -135,6 +138,20 @@ function EditProfileForm({ initial, signedIn }: { initial: MyProfile; signedIn: 
         </Txt>
       ) : null}
       <TagsField label="Skills · also added when you tag your work" value={skills} onChange={setSkills} />
+
+      <FieldLabel>Styles you're into</FieldLabel>
+      {/* Tiles from onboarding, plus anything you typed there. */}
+      <ChipChoice
+        options={[...STYLES.map((t) => t.title), ...likes.filter((l) => !STYLES.some((t) => t.title === l))]}
+        value={likes}
+        multi
+        onChange={(o) => setLikes(toggle(likes, o))}
+      />
+      <FieldLabel>What you'd like to do</FieldLabel>
+      <ChipChoice options={GOALS.map((g) => g.title)} value={goals} multi onChange={(o) => setGoals(toggle(goals, o))} />
+      <Txt variant="caption" color="inkMuted">
+        Your For you feed on Discover follows these and your skills.
+      </Txt>
 
       <FieldLabel>Show on my profile</FieldLabel>
       <ChipChoice

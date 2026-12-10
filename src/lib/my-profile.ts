@@ -26,6 +26,10 @@ export type MyProfile = {
   area?: string;
   level?: string;
   skills?: string[];
+  /** Styles picked in onboarding (O3) or Edit profile, plus anything typed. They shape Discover's For you. */
+  styles?: string[];
+  /** What you'd like to do (O4): commission, make it yourself, sell, swap. Also shapes For you. */
+  goals?: string[];
   photo?: string;
   photoCrop?: PhotoCrop;
   socials?: Socials;
@@ -34,7 +38,7 @@ export type MyProfile = {
 /** Signed in or not (null while checking), and what you've entered so far. */
 export type MyProfileState = { signedIn: boolean | null; profile: MyProfile; email?: string };
 
-const FIELDS: (keyof MyProfile)[] = ['name', 'studio', 'bio', 'area', 'level', 'skills', 'photo', 'photoCrop', 'socials'];
+const FIELDS: (keyof MyProfile)[] = ['name', 'studio', 'bio', 'area', 'level', 'skills', 'styles', 'goals', 'photo', 'photoCrop', 'socials'];
 
 function pick(meta: Record<string, unknown> | undefined): MyProfile {
   const out: Record<string, unknown> = {};

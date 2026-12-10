@@ -105,6 +105,28 @@ export function OptionList({
 
 export type Tile = { title: string; body: string };
 
+/** O3 · the style tiles. Also in Edit profile; Discover's For you reads them. */
+export const STYLES: Tile[] = [
+  { title: 'Fantasy', body: 'Elves, fairies and enchanted armor' },
+  { title: 'Sci-fi', body: 'Robots, space suits and cyberpunk' },
+  { title: 'Spooky', body: 'Witches, ghosts and skeletons' },
+  { title: 'Whimsical', body: 'Storybook and fairytale looks' },
+  { title: 'Historical', body: 'Period gowns and uniforms' },
+  { title: 'Anime', body: 'Anime, manga and game cosplay' },
+  { title: 'Heroes and villains', body: 'Superheroes, villains and vigilantes' },
+  { title: 'Creatures', body: 'Masks, monsters and fursuits' },
+  { title: 'Cute and cozy', body: 'Soft, playful looks for all ages' },
+];
+
+/** O4 · what you'd like to do. Also in Edit profile; Discover's For you reads them. */
+export const GOALS = [
+  { title: 'Get a costume made', body: 'Find a maker and commission it' },
+  { title: 'Make it myself, with help', body: "Plans, tips and makers who'll guide you" },
+  { title: 'Sell or take commissions', body: "Open a shop when you're ready" },
+  { title: 'Shop', body: 'Buy costumes, pieces and supplies' },
+  { title: 'Swap materials', body: 'Trade leftovers with other makers' },
+];
+
 const linen = require('../../../assets/textures/linen.jpg');
 
 /**
