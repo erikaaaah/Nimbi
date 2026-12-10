@@ -224,7 +224,9 @@ export function ZoomablePhoto({ image, label, height, fit }: { image?: ImageSour
           </Pressable>
         </GestureDetector>
       </GestureHandlerRootView>
-      <PhotoViewer image={image} label={label} visible={open} onClose={() => setOpen(false)} />
+      {/* Mounted only while open: the viewer's gestures hold animated values, and keeping it mounted
+          behind every post made Reanimated warn about reading them on each render. */}
+      {open ? <PhotoViewer image={image} label={label} visible onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

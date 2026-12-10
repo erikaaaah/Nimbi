@@ -174,14 +174,14 @@ export const posts: Post[] = [
     id: 'glowing-mushroom',
     author: 'rosa',
     meta: 'Costumes · Berkeley · 5h',
-    blurb: 'A meadow fairy dress in layered tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
+    blurb: 'A meadow fairy dress made to twirl: a tiered blush-pink muslin maxi, iridescent wings with a heart at the center, and a ribbon headband of silk flowers.',
     // The old flower/butterfly photo is in Figma's Do not use frame.
     image: lib.fairyMeadow.image,
     credit: lib.fairyMeadow.credit,
     imageLabel: 'Meadow fairy dress',
     title: 'Meadow fairy dress',
     // Figma D1 v3 caption; the detail shows the caption until its D2 screen is built.
-    description: 'A meadow fairy dress in layered tulle with felt petals around the hem, made to twirl. Bright enough for a spring parade.',
+    description: 'A meadow fairy dress made to twirl: a tiered blush-pink muslin maxi, iridescent wings with a heart at the center, and a ribbon headband of silk flowers.',
     materials: [],
     steps: [],
     tools: [],
