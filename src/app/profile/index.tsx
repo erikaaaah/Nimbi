@@ -20,6 +20,7 @@ import { photos } from '@/data/hallola';
 import { useBought } from '@/lib/bought';
 import { getLastPost } from '@/lib/last-post';
 import { type MyProfile, type Socials, socialUrl, useMyProfile } from '@/lib/my-profile';
+import { useMyProjects, type MyProject } from '@/lib/my-projects';
 import { useSaves } from '@/lib/saves';
 
 // The tabs that matter most get the big row; the rest sit in a quiet line under it.
@@ -62,7 +63,9 @@ export default function ProfileScreen() {
   const me = demo ? SAM : profile;
   const about = [me.studio, me.area, me.level].filter(Boolean).join(' · ');
   const socials = (Object.entries(me.socials ?? {}) as [keyof Socials, string][]).filter(([, v]) => v?.trim());
-  const tabs = demo ? SAM_TABS : MY_TABS;
+  // Your own projects, the same ones as in the Projects tab: the finished photo, else the first piece photo.
+  const { projects } = useMyProjects();
+  const tabs = demo ? SAM_TABS : MY_TABS.map((t) => (t === 'Projects' && projects.length ? `Projects · ${projects.length}` : t));
   const moreTabs = demo ? SAM_MORE_TABS : MY_MORE_TABS;
   const last = demo ? null : getLastPost();
 
@@ -83,11 +86,13 @@ export default function ProfileScreen() {
     router.push(path);
   };
 
-  const work = demo
+  const work: { label: string; image?: Parameters<typeof Thumb>[0]['image']; open?: () => void }[] = demo
     ? (tab === 'Work' ? SAM_WORK : Array.from({ length: Number(tab.split('· ')[1] ?? 3) }, () => tab.split(' ')[0])).map((label) => ({ label, image: undefined }))
     : tab === 'Work' && last
       ? [{ label: last.title, image: last.photo ? { uri: last.photo } : undefined }]
-      : tab === 'Swap' && me.name === 'mj__rose'
+      : tab.startsWith('Projects')
+        ? projects.map((p) => ({ label: p.name, image: projectPhoto(p), open: () => openProject(p) }))
+        : tab === 'Swap' && me.name === 'mj__rose'
         ? ROSE_SWAPS
         : [];
 
@@ -186,12 +191,30 @@ export default function ProfileScreen() {
             ) : work.length ? (
               <View style={styles.grid}>
                 {work.map((w, i) => (
-                  <View key={i} style={[styles.cell, { transform: [{ rotate: TILT[i % TILT.length] }] }]}>
+                  <Pressable
+                    key={i}
+                    disabled={!w.open}
+                    accessibilityRole={w.open ? 'button' : undefined}
+                    accessibilityLabel={w.open ? `${w.label}. Open the project` : undefined}
+                    onPress={w.open}
+                    style={[styles.cell, { transform: [{ rotate: TILT[i % TILT.length] }] }]}>
                     <Thumb label={w.label} image={w.image} height={120} />
+                    {w.open && w.image ? (
+                      <Txt variant="caption" numberOfLines={1}>
+                        {w.label}
+                      </Txt>
+                    ) : null}
                     {/* Used sparingly: only the first swatch is pinned. */}
                     {i === 0 ? <SewingPin size={78} angle={183} style={styles.pin} /> : null}
-                  </View>
+                  </Pressable>
                 ))}
+              </View>
+            ) : tab.startsWith('Projects') ? (
+              <View style={styles.empty}>
+                <Txt variant="caption" color="inkMuted">
+                  No projects yet.
+                </Txt>
+                <Button label="+ Start a project" variant="secondary" small onPress={() => router.push('/create/start-project')} />
               </View>
             ) : tab === 'Work' ? (
               // The empty state carries its own button, so it never points somewhere else on the screen.
@@ -233,6 +256,14 @@ export default function ProfileScreen() {
     </AppScreen>
   );
 }
+
+/** A project's picture on your profile: its finished photo, else the first photo on a piece. */
+const projectPhoto = (p: MyProject) => {
+  const uri = p.finished?.photos[0] ?? p.pieces.find((x) => x.photos?.length)?.photos?.[0];
+  return uri ? { uri } : undefined;
+};
+const openProject = (p: MyProject) =>
+  router.push({ pathname: '/projects/look-board', params: { fresh: '1', project: p.id, name: p.name, model: p.who ?? '', pieces: p.pieces.map((x) => x.name).join('|') } });
 
 /**
  * Your Collection, on four shelves. Made and Bought fill in from what you do in the app; Want to
